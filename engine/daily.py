@@ -8,10 +8,11 @@ day = sys.argv[1]; outdir = sys.argv[2]; count = int(sys.argv[3]) if len(sys.arg
 os.makedirs(outdir, exist_ok=True)
 base = int(datetime.date.fromisoformat(day).strftime('%Y%m%d')) * 10
 rnd = random.Random(base)
-ALL = ['grow', 'escape', 'multiply', 'colorwar', 'shrink']
+ALL = ['duo', 'grow', 'escape', 'multiply', 'colorwar', 'shrink']
 modes = []
 while len(modes) < count:
     batch = ALL[:]; rnd.shuffle(batch)
+    if not modes and day <= '2026-11-28': batch.remove('duo'); batch.insert(0, 'duo')  # Karthik asked: next video uses the FAAAH voice
     if modes and batch[0] == modes[-1]: batch.append(batch.pop(0))
     modes += batch
 modes = modes[:count]

@@ -298,6 +298,92 @@ class Multiply(Base):
         self.stats = ("BALLS", str(cnt), "BOUNCES", str(nb), cnt / self.cap, bc)
 
 
+
+class Duo(Base):
+    title = ("EVERY TIME THEY TOUCH =", "FAAAH!")
+    hook, pill = "Watch them touch...", "Wait for the last one..."
+    def simulate(self):
+        rng = self.rng; R = self.R = 430
+        for attempt in range(30):
+            self.events = []
+            G = rng.uniform(1200, 1500); r = 36.0; grow = rng.uniform(9, 12) * (1 if attempt == 0 else (0.85 + 0.3*rng.random()))
+            A = [CX - 150, CY - 150, rng.uniform(250, 450), 0.0]; B = [CX + 150, CY - 60, -rng.uniform(250, 450), 0.0]
+            sub = 16; dt = 1/(FPS*sub); t = 0; n = 0; fr = []; cool = 0
+            while True:
+                fr.append(((A[0], A[1]), (B[0], B[1]), r, n))
+                for _ in range(sub):
+                    t += dt
+                    for b in (A, B):
+                        b[3] += G*dt; b[0] += b[2]*dt; b[1] += b[3]*dt
+                        dx, dy = b[0] - CX, b[1] - CY; d = math.hypot(dx, dy)
+                        if d + r >= R:
+                            nx, ny = dx/d, dy/d; vn = b[2]*nx + b[3]*ny
+                            if vn > 0:
+                                b[2] -= 2*vn*nx; b[3] -= 2*vn*ny; sp = math.hypot(b[2], b[3])
+                                ns = max(800, min(sp*1.01, 2600)); b[2], b[3] = b[2]/sp*ns, b[3]/sp*ns
+                                self.events.append((t, 'note', b[0] + nx*r, b[1] + ny*r, self.hue0 + n*20))
+                            b[0], b[1] = CX + nx*(R - r), CY + ny*(R - r)
+                    dx, dy = B[0] - A[0], B[1] - A[1]; d = math.hypot(dx, dy) or 1e-6
+                    if d < 2*r:
+                        nx, ny = dx/d, dy/d
+                        rel = (A[2] - B[2])*nx + (A[3] - B[3])*ny
+                        if rel > 0:
+                            A[2] -= rel*nx; A[3] -= rel*ny; B[2] += rel*nx; B[3] += rel*ny
+                            for b in (A, B):
+                                sp = math.hypot(b[2], b[3]); ns = max(700, sp); b[2], b[3] = b[2]/sp*ns, b[3]/sp*ns
+                            if t - cool > 0.12:
+                                n += 1; cool = t; r = min(r + grow, R/2 - 2)
+                                self.events.append((t, 'faah', (A[0] + B[0])/2, (A[1] + B[1])/2, self.hue0 + n*20))
+                        ov = 2*r - d
+                        A[0] -= nx*ov/2; A[1] -= ny*ov/2; B[0] += nx*ov/2; B[1] += ny*ov/2
+                if r >= R/2 - 4 or t > 36: break
+            if 16 <= t <= 30: break
+        fr.append(((CX - R/2 + 2, CY), (CX + R/2 - 2, CY), R/2 - 2, n))
+        self.fr = fr; self.t_end = t; self.r0 = 36.0
+        return len(fr)
+    def world(self, c, f, ph, u, pulse, since):
+        R = self.R; t = f / FPS
+        if ph == 'sim': a, b, r, n = self.fr[f]
+        elif ph == 'hold': a, b, r, n = self.fr[-1]
+        else:
+            (ea, eb, er, en) = self.fr[-1]; (sa, sb, sr, _) = self.fr[0]; e = ease_io(u)
+            a = (ea[0] + (sa[0]-ea[0])*e, ea[1] + (sa[1]-ea[1])*e); b = (eb[0] + (sb[0]-eb[0])*e, eb[1] + (sb[1]-eb[1])*e)
+            r = er + (sr - er)*e; n = round(en*(1 - e))
+        ca, cb = hsv(self.hue0), hsv(self.hue0 + 180)
+        # screen-shake on touches
+        shake = 0
+        for ev in reversed(self.events):
+            if ev[1] != 'faah' or ev[0] > t: continue
+            v = t - ev[0]
+            if v < 0.25: shake = 14*(1 - v/0.25)
+            break
+        if ph == 'sim' and shake:
+            c.translate(math.sin(t*90)*shake, math.cos(t*77)*shake)
+        c.save(); c.translate(CX, CY); c.scale(pulse, pulse); c.translate(-CX, -CY)
+        draw_ring(c, CX, CY, R + 7, hsv(self.hue0 + n*20), 90 + 140*math.exp(-since*9)); c.restore()
+        if ph == 'sim':
+            for k in range(12, 0, -3):
+                if f - k < 0: continue
+                pa, pb, pr, _ = self.fr[f - k]
+                c.drawCircle(pa[0], pa[1], pr, AA(Style=STROKE, StrokeWidth=4, Color=C(ca, 140*(1 - k/13))))
+                c.drawCircle(pb[0], pb[1], pr, AA(Style=STROKE, StrokeWidth=4, Color=C(cb, 140*(1 - k/13))))
+        draw_ball(c, a[0], a[1], r, ca); draw_ball(c, b[0], b[1], r, cb)
+        # FAAAH! pop text at each touch
+        if ph == 'sim':
+            for ev in self.events:
+                if ev[1] != 'faah' or ev[0] > t: continue
+                v = (t - ev[0]) / 0.7
+                if v >= 1: continue
+                rot = ((ev[0]*997) % 30) - 15
+                c.save(); c.translate(ev[2], ev[3] - 40 - 60*ease_out(v)); c.rotate(rot)
+                sc = 0.6 + 0.6*ease_out(min(1, v*4))
+                text_c(c, "FAAAH!", 0, 0, ANTON, 110, skia.Color(255, 255, 255, int(255*(1 - v**2))), sc)
+                c.restore()
+        if ph == 'hold':
+            text_c(c, "FAAAAAH!!", CX, CY + 50, ANTON, 190, skia.Color(255, 255, 255), 1 + 0.4*math.exp(-u*7))
+        size = 100 if ph == 'hold' else int(100 * (r - self.r0) / (R/2 - 2 - self.r0))
+        self.stats = ("TOUCHES", str(n), "SIZE", f"{max(0, size)}%", max(0, size)/100, hsv(self.hue0 + n*20))
+
 TEAMS = [(('RED', (255, 70, 85)), ('BLUE', (60, 140, 255))),
          (('GREEN', (60, 220, 120)), ('PURPLE', (170, 90, 255))),
          (('ORANGE', (255, 150, 40)), ('CYAN', (40, 220, 235))),
@@ -484,14 +570,14 @@ class ShrinkSquare(Base):
         size = round(100 * (L - s/2 - 6) / (self.L0 - s/2 - 6))
         self.stats = ("BOUNCES", str(n), "SPACE LEFT", f"{max(0, size)}%", 1 - max(0, size)/100, bc)
 
-MODES = {'grow': Grow, 'escape': Escape, 'multiply': Multiply, 'colorwar': ColorWar, 'shrink': ShrinkSquare}
+MODES = {'grow': Grow, 'escape': Escape, 'multiply': Multiply, 'colorwar': ColorWar, 'shrink': ShrinkSquare, 'duo': Duo}
 
 # ------------------------------------------------------------------ render
 def render(mode, seed, out, meta_path):
     rng = np.random.default_rng(seed)
     m = MODES[mode](rng)
     n_sim = m.simulate()
-    m.hit_t = np.array([e[0] for e in m.events if e[1] in ('note', 'break')])
+    m.hit_t = np.array([e[0] for e in m.events if e[1] in ('note', 'break', 'faah')])
     HOLD, BACK = int(m.HOLD*FPS), int(m.BACK*FPS)
     total = n_sim + HOLD + BACK; dur = total / FPS
     t_end = n_sim / FPS
@@ -572,6 +658,23 @@ def render(mode, seed, out, meta_path):
             th = 0.6*np.sin(2*np.pi*(90*tt + 60*(1-np.exp(-tt*10))/10))*np.exp(-tt*9)
             sp = inst('bell', mfreq(seq[j - 1] + 24), 0.5, 0.18)
             out_a[st:st + n] += th; out_a[st:st + len(sp)] += sp
+    faahs = [e for e in m.events if e[1] == 'faah']
+    if faahs:
+        fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'faah.wav')
+        with wave.open(fp) as fw:
+            fa = np.frombuffer(fw.readframes(fw.getnframes()), np.int16).astype(np.float32) / 32768
+        fa = fa / (np.abs(fa).max() + 1e-6)
+        track = np.zeros_like(out_a)
+        for e in faahs:
+            st = int(e[0]*SR); seg = fa[:max(0, len(track) - st)]
+            track[st:] = 0; track[st:st + len(seg)] = seg * 0.95
+        # duck the melody under the voice
+        env = np.convolve(np.abs(track), np.ones(2000)/2000, mode='same')
+        out_a = out_a * (1 - 0.55*np.clip(env*4, 0, 1)) + track
+        st = int(t_end*SR) + int(0.05*SR)
+        big = np.concatenate([fa, np.zeros(int(0.5*SR))]); dl = int(0.13*SR)
+        big[dl:dl + len(fa)] += 0.45*fa; big[2*dl:2*dl + len(fa)] += 0.2*fa  # echo, no pitch change
+        out_a[st:st + len(big)] += big[:max(0, len(out_a) - st)] * 0.9
     st = int(t_end*SR); n = int(SR*1.6); tt = np.arange(n)/SR
     root = seq[max(0, j - 1)] % 12 + 48
     chord = sum(inst(instrument if instrument != 'pluck' else 'mallet', mfreq(root + iv), 1.6, 0.3) for iv in (0, 12, 15 if song == 'In the Hall of the Mountain King' else 16, 19, 24))
@@ -610,6 +713,8 @@ def render(mode, seed, out, meta_path):
                      f"Pong Wars: {getattr(m, 'na', '')} vs {getattr(m, 'nb', '')} 😳"],
         'shrink': ["Bouncing square but the border gets smaller 🤯",
                    "Bouncing square but every bounce the border shrinks (Wait for the end!)"],
+        'duo': ["Every time they touch... FAAAH 😭 (Wait for the end!)",
+                "2 balls but every time they touch they get bigger 🤯 FAAAH"],
         'multiply': ["Multiplying balls inside a circle (Wait for the end!)",
                      "Every bounce = +1 ball 🤯 (Wait for the end!)"],
     }[mode]
