@@ -12,7 +12,7 @@ ffmpeg must be on PATH.
 ## Render
 ```bash
 cd /home/claude/ball-simulator
-python3 engine/daily.py YYYY-MM-DD /home/claude/out 6    # date in Asia/Kolkata
+python3 engine/daily.py YYYY-MM-DD /home/claude/out 2    # date in Asia/Kolkata
 ```
 Check `/home/claude/out/manifest.json`: every entry needs a `title` and no `error`. Re-run a failed index with
 `python3 engine/bounce.py --seed <base+i> --mode <mode> --out ... --meta ...` (different seed if it fails again).
@@ -33,8 +33,9 @@ Verify one with `curl -sIL <url> | grep -i -E "^HTTP|content-length"` (expect 20
 ## Schedule in Buffer
 - Organization id `6b056e5720c50a222653dd91`; channel **Ball_simulator** id `6b0942f78541f09ecbbecb42`
   (re-check with list_channels; NEVER post to Nuke In Action).
-- Slots (IST, +05:30): 08:00, 11:00, 14:00, 17:30, 20:30, 23:30 -> video 1..6. Skip slots already in the past.
+- Buffer allows only 2 YouTube posts per channel per day. Slots (IST, +05:30): 17:30 -> v1, 20:30 -> v2. Skip a slot already in the past.
+- metadata.youtube.type must be "short".
 - create_post: mode `customScheduled`, schedulingType `automatic`, `dueAt` e.g. `2026-11-28T08:00:00+05:30`,
   text = manifest description, assets `[{video:{url}}]`,
-  metadata.youtube = {title: manifest title, categoryId: "24", privacy: "public", madeForKids: false, notifySubscribers: true}.
+  metadata.youtube = {type: "short", title: manifest title, categoryId: "24", privacy: "public", madeForKids: false, notifySubscribers: true}.
 - Buffer free plan holds max 10 scheduled posts: check list_posts first; if the queue is full, schedule what fits and report.
