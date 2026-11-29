@@ -34,12 +34,11 @@ Verify one with `curl -sIL <url> | grep -i -E "^HTTP|content-length"` (expect 20
 - Organization id `6b056e5720c50a222653dd91`; channel **Ball_simulator** id `6b0942f78541f09ecbbecb42`
   (re-check with list_channels; NEVER post to Nuke In Action).
 - Buffer allows only 2 YouTube posts per channel in any rolling 24 hours (it counts sent posts, not calendar days).
-  Normal slots (IST, +05:30): 14:00 -> v1, 19:00 -> v2. Skip a slot already in the past.
-  Before scheduling, list the channel's sent posts from the last 48 h. A slot is allowed only if fewer than 2 posts were
-  sent in the 24 h before it (count posts scheduled earlier today too). If a slot is blocked, move it to 10 minutes after
-  the moment the older of those two posts turns 24 h old (same day if possible; otherwise save that video as a Buffer
-  draft and say so in the summary). Never schedule two posts less than ~5 hours apart.
-- metadata.youtube.type must be "short".
+  Normal slots (IST, +05:30): 11:00 -> v1, 14:00 -> v2. Skip a slot already in the past.
+  First list the channel's posts (scheduled + sent) for the last 48 h. If a post is already scheduled in today's slot, don't add another.
+  A slot is allowed only if fewer than 2 posts were sent in the 24 h before it. If blocked, use the first allowed time:
+  2 minutes after the older of those two posts' sentAt + 24 h. If that pushes a slot more than 2 h late, post only v1 today
+  (save v2 as a Buffer draft) so the next day starts clean at 11:00 / 14:00.
 - create_post: mode `customScheduled`, schedulingType `automatic`, `dueAt` e.g. `2026-11-28T08:00:00+05:30`,
   text = manifest description, assets `[{video:{url}}]`,
   metadata.youtube = {type: "short", title: manifest title, categoryId: "24", privacy: "public", madeForKids: false, notifySubscribers: true}.
