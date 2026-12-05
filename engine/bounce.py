@@ -103,7 +103,8 @@ def draw_ring(c, x, y, R, rgb, glow_a, sw=12):
 
 # ------------------------------------------------------------------ modes
 class Base:
-    HOLD, BACK = 0.8, 1.0
+    HOLD, BACK = 0.5, 0.4   # end right on the payoff (long post-payoff tails lost viewers)
+    TRIM_START = True       # cut the silent drop before the first hit (hook in the first frame)
     NOTE_GAP, RIPPLES = 0.035, True
     def __init__(self, rng):
         self.rng = rng
@@ -158,6 +159,7 @@ class Grow(Base):
         self.stats = ("BOUNCES", str(n), "FILLED", f"{fill}%", fill / 100, bc)
 
 class Escape(Base):
+    TRIM_START = False  # world() uses absolute time; already hits within ~0.5 s
     title = ("WILL THE BALL", "ESCAPE?")
     hook, pill = "Only one way out...", "Wait for the last ring..."
     def simulate(self):
@@ -300,6 +302,7 @@ class Multiply(Base):
 
 
 class Duo(Base):
+    HOLD, BACK = 0.8, 0.4   # let the final FAAAH land, then snap back
     title = ("EVERY TIME THEY TOUCH =", "FAAAH!")
     hook, pill = "Watch them touch...", "Wait for the last one..."
     def simulate(self):
@@ -390,6 +393,7 @@ TEAMS = [(('RED', (255, 70, 85)), ('BLUE', (60, 140, 255))),
          (('PINK', (255, 90, 190)), ('YELLOW', (255, 215, 50)))]
 
 class ColorWar(Base):
+    TRIM_START = False  # world() uses absolute time; already hits within ~0.5 s
     hook, pill = "Pick a side...", "Comment your color..."
     NOTE_GAP, RIPPLES = 0.11, False
     N, X0, Y0, S = 24, 120, 540, 840
@@ -573,10 +577,16 @@ class ShrinkSquare(Base):
 MODES = {'grow': Grow, 'escape': Escape, 'multiply': Multiply, 'colorwar': ColorWar, 'shrink': ShrinkSquare, 'duo': Duo}
 
 # ------------------------------------------------------------------ render
-def render(mode, seed, out, meta_path):
+def render(mode, seed, out, meta_path, title_idx=None):
     rng = np.random.default_rng(seed)
     m = MODES[mode](rng)
     n_sim = m.simulate()
+    hits0 = sorted(e[0] for e in m.events if e[1] in ('note', 'break', 'faah'))
+    skip = int(max(0, hits0[0] - 0.25) * FPS) if (m.TRIM_START and hits0) else 0
+    if skip:
+        m.fr = m.fr[skip:]; n_sim -= skip; dt0 = skip / FPS
+        m.events = [(e[0] - dt0,) + tuple(e[1:]) for e in m.events]
+        if hasattr(m, 't_end'): m.t_end -= dt0
     m.hit_t = np.array([e[0] for e in m.events if e[1] in ('note', 'break', 'faah')])
     HOLD, BACK = int(m.HOLD*FPS), int(m.BACK*FPS)
     total = n_sim + HOLD + BACK; dur = total / FPS
@@ -685,6 +695,7 @@ def render(mode, seed, out, meta_path):
     wn = np.convolve(np.random.default_rng(seed+1).standard_normal(n2), np.ones(40)/40, mode='same')
     out_a[st2:st2 + n2] += 0.6*wn*np.sin(np.pi*tt2/tt2[-1])
     out_a = np.tanh(out_a[:L]*1.2)*0.85
+    fo = int(0.02*SR); out_a[-fo:] *= np.linspace(1, 0, fo)
     wav = out + '.wav'
     with wave.open(wav, 'wb') as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out_a*32767).astype(np.int16).tobytes())
@@ -704,21 +715,60 @@ def render(mode, seed, out, meta_path):
 
     # ---- metadata (title formats copied from the genre's most-viewed Shorts)
     short_song = song.replace('In the Hall of the ', '')
+    n_hits = len(m.hit_t); nr = getattr(m, 'nr', 0); na, nb_ = getattr(m, 'na', ''), getattr(m, 'nb', '')
+    final = getattr(m, 'final', 0)
     titles = {
         'grow': ["Bouncing ball but every time it bounces it gets bigger and faster 🤯",
-                 f"Bouncing ball but every bounce plays {short_song} 🎵"],
-        'escape': ["Will the ball escape? 😳",
-                   f"Can the ball escape all {getattr(m, 'nr', 0)} rings? (Wait for the end!)"],
-        'colorwar': [f"{getattr(m, 'na', '')} vs {getattr(m, 'nb', '')} - who will win? 🤯 (Wait for the end!)",
-                     f"Pong Wars: {getattr(m, 'na', '')} vs {getattr(m, 'nb', '')} 😳"],
+                 f"Bouncing ball but every bounce plays {short_song} 🎵",
+                 f"This ball needed {n_hits} bounces to fill the circle 😳",
+                 "Will it fill the whole circle? (Watch the last bounce) 🤯",
+                 f"Every bounce = bigger ball 🎵 {short_song} edition",
+                 "Tiny ball vs giant circle... who wins? 😳",
+                 f"It took exactly {n_hits} bounces 🤯 (I didn't expect that)",
+                 "Growing ball but it speeds up every bounce 😵‍💫"],
+        'escape': [f"Can the ball escape all {nr} rings? 😳",
+                   f"{nr} spinning rings, 1 tiny gap 🤯 Will it escape?",
+                   f"Ball escapes {nr} rings to {short_song} 🎵",
+                   "Only one way out... can the ball find it? 😳",
+                   f"Escape {nr} rings in under 30 seconds? 🤯",
+                   "The last ring was the hardest 😭",
+                   f"Bouncing ball vs {nr} rotating rings 😳",
+                   "Every ring it breaks plays a note 🎵 Will it escape?"],
+        'colorwar': [f"{na} vs {nb_} - who will win? 🤯",
+                     f"Pong Wars: {na} vs {nb_} 😳",
+                     f"Team {na} or team {nb_}? Pick now 👇",
+                     f"{na} vs {nb_} but every hit steals a tile 🎵",
+                     f"I bet you can't guess the winner: {na} vs {nb_} 😳",
+                     f"{na} vs {nb_} territory war 🤯 Who wins?",
+                     f"{na} vs {nb_} to {short_song} 🎵",
+                     f"The comeback in {na} vs {nb_} 😭"],
         'shrink': ["Bouncing square but the border gets smaller 🤯",
-                   "Bouncing square but every bounce the border shrinks (Wait for the end!)"],
-        'duo': ["Every time they touch... FAAAH 😭 (Wait for the end!)",
-                "2 balls but every time they touch they get bigger 🤯 FAAAH"],
-        'multiply': ["Multiplying balls inside a circle (Wait for the end!)",
-                     "Every bounce = +1 ball 🤯 (Wait for the end!)"],
+                   f"Every bounce the walls close in 😳 ({n_hits} bounces)",
+                   "Will the square get trapped? 😳",
+                   f"Shrinking box but every hit plays {short_song} 🎵",
+                   "The walls close in on every bounce 🤯",
+                   "Bouncing square vs shrinking border... who wins? 😳",
+                   f"{n_hits} bounces until the walls close 😵‍💫",
+                   "This square has nowhere left to go 😭"],
+        'duo': ["Every time they touch... FAAAH 😭",
+                "2 balls but every time they touch they get bigger 🤯 FAAAH",
+                "Every touch = FAAAH 😭 (I can't stop laughing)",
+                "They keep touching and it keeps getting louder 😭 FAAAH",
+                f"2 balls, {n_hits} hits, 1 FAAAH ending 😭",
+                "Wait for the final FAAAH 😭🤣",
+                "Bouncing balls but every hit is FAAAH 🤣",
+                "They grow every time they touch... FAAAH 😭"],
+        'multiply': ["Multiplying balls inside a circle 🤯",
+                     "Every bounce = +1 ball 🤯",
+                     f"1 ball became {final} balls 😳",
+                     "Guess how many balls by the end? 🤯",
+                     f"Every bounce adds a ball 🎵 {short_song} edition",
+                     f"From 1 to {final} balls in seconds 😵‍💫",
+                     "One ball turns into chaos 🤯",
+                     f"Every bounce = +1 ball 🎵 played on {short_song}"],
     }[mode]
-    title = titles[int(rng.integers(len(titles)))] + " #satisfying #simulation #shorts"
+    if title_idx is None: title_idx = int(rng.integers(len(titles)))
+    title = titles[title_idx % len(titles)] + " #satisfying #simulation #shorts"
     desc = (f"{m.title[0]} {m.title[1]} 🎵 Every hit plays the next note of {song}.\n\n"
             "Satisfying physics simulations made to relax your brain and keep you watching till the end. "
             "New simulation every day. Subscribe so you never miss the ending!\n\n"
@@ -734,6 +784,7 @@ if __name__ == '__main__':
     ap.add_argument('--mode', choices=list(MODES), required=True)
     ap.add_argument('--out', required=True)
     ap.add_argument('--meta', required=True)
+    ap.add_argument('--title-idx', type=int, default=None)
     a = ap.parse_args()
-    meta, *_ = render(a.mode, a.seed, a.out, a.meta)
+    meta, *_ = render(a.mode, a.seed, a.out, a.meta, a.title_idx)
     print(json.dumps(meta, ensure_ascii=False))
