@@ -14,9 +14,13 @@ ffmpeg must be on PATH.
 cd /home/claude/ball-simulator
 python3 engine/daily.py YYYY-MM-DD /home/claude/out 2    # date in Asia/Kolkata
 ```
+Since 2026-12-06 each day is one `evolve` (emoji merge-evolution in a neon flask) + one `stairs`
+(character bounces down neon stairs playing 3 songs, "Guess all 3 songs"), rendered by `engine/viral.py`;
+chains, songs, characters and titles rotate by day automatically. The classic modes stay in `engine/bounce.py`.
 Check `/home/claude/out/manifest.json`: every entry needs a `title` and no `error`. Re-run a failed index with
-`python3 engine/bounce.py --seed <base+i> --mode <mode> --out ... --meta ...` (different seed if it fails again).
-QA: for each video, ffprobe duration 15-35 s, 1080x1920; grab a mid frame and look at it.
+`python3 engine/viral.py --seed <base+i+100> --mode <mode> --title-idx <same as before> --out ... --meta ...`
+(classic modes: `engine/bounce.py`, same arguments).
+QA: for each video, ffprobe duration 15-35 s, 1080x1920; grab a mid frame and look at it (emoji visible, nothing cut off).
 
 ## Host (public raw URLs)
 Videos go on an orphan branch `media` that is force-pushed each day (keeps the repo small):
