@@ -7,7 +7,8 @@ from concurrent.futures import ThreadPoolExecutor
 day = sys.argv[1]; outdir = sys.argv[2]; count = int(sys.argv[3]) if len(sys.argv) > 3 else 6
 os.makedirs(outdir, exist_ok=True)
 ALL = ['duo', 'grow', 'escape', 'multiply', 'colorwar', 'shrink']   # classic engine (bounce.py)
-NEW = ['evolve', 'stairs']                                          # character engine (viral.py), from 2026-12-06
+NEW = ['evolve', 'marble']   # evolve: viral.py (2D, ~1 min); marble: marble.py (3D Blender/Cycles, ~60-70 min)
+# ('stairs' = 2D guess-the-song in viral.py, still available)
 NEW_FROM = datetime.date(2026, 12, 6)
 def day_modes(d, count):
     if d >= NEW_FROM:  # every day: one merge-evolution + one guess-the-song, order alternates
@@ -36,9 +37,14 @@ for m in modes: tidx.append(used.get(m, 0)); used[m] = used.get(m, 0) + 1
 here = os.path.dirname(os.path.abspath(__file__))
 def job(i):
     m = modes[i]; v = os.path.join(outdir, f'v{i+1}.mp4'); j = os.path.join(outdir, f'v{i+1}.json')
-    eng = 'viral.py' if m in NEW else 'bounce.py'
-    r = subprocess.run([sys.executable, os.path.join(here, eng), '--seed', str(base + i), '--mode', m,
-                        '--out', v, '--meta', j, '--title-idx', str(tidx[i])], capture_output=True, text=True)
+    if m == 'marble':
+        r = subprocess.run([sys.executable, os.path.join(here, 'marble.py'), 'all', '--seed', str(base + i),
+                            '--variant', str(tidx[i]), '--title-idx', str(tidx[i]), '--work', os.path.join(outdir, f'work{i+1}'),
+                            '--out', v, '--meta', j], capture_output=True, text=True)
+    else:
+        eng = 'viral.py' if m in ('evolve', 'stairs') else 'bounce.py'
+        r = subprocess.run([sys.executable, os.path.join(here, eng), '--seed', str(base + i), '--mode', m,
+                            '--out', v, '--meta', j, '--title-idx', str(tidx[i])], capture_output=True, text=True)
     if r.returncode != 0: return dict(index=i+1, mode=m, error=r.stderr[-800:])
     d = json.load(open(j)); d.update(index=i+1, file=os.path.basename(v), title_idx=tidx[i]); return d
 with ThreadPoolExecutor(max_workers=3) as ex:
