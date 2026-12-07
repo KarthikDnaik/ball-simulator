@@ -12,7 +12,7 @@ NEW = ['evolve', 'marble']   # evolve: viral.py (2D, ~1 min); marble: marble.py 
 NEW_FROM = datetime.date(2026, 12, 6)
 def day_modes(d, count):
     if d >= NEW_FROM:  # every day: one merge-evolution + one guess-the-song, order alternates
-        ms = NEW[:] if d.toordinal() % 2 == 0 else NEW[::-1]
+        ms = ['marble', 'evolve']  # Karthik: everyone loved the marble video -> marble every day, in the 11:00 slot
         while len(ms) < count: ms += ms
         return ms[:count]
     rnd = random.Random(int(d.strftime('%Y%m%d')) * 10); ms = []
