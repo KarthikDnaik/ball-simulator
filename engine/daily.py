@@ -11,7 +11,12 @@ NEW = ['evolve', 'marble']   # evolve: viral.py (2D, ~1 min); marble: marble.py 
 # ('stairs' = 2D guess-the-song in viral.py, still available)
 NEW_FROM = datetime.date(2026, 12, 6)
 MARBLE_ONLY_FROM = datetime.date(2026, 12, 8)  # Karthik (8 Dec): only marble videos from now on
+MOSAIC_FROM = datetime.date(2026, 12, 9)  # 9 Dec: 11:00 = mosaic fill (competitor's top format), 14:00 = marble
 def day_modes(d, count):
+    if d >= MOSAIC_FROM:
+        ms = ['mosaic', 'marble']
+        while len(ms) < count: ms += ms
+        return ms[:count]
     if d >= MARBLE_ONLY_FROM:
         return ['marble'] * count
     if d >= NEW_FROM:  # every day: one merge-evolution + one guess-the-song, order alternates
@@ -44,13 +49,18 @@ def job(i):
         r = subprocess.run([sys.executable, os.path.join(here, 'marble.py'), 'all', '--seed', str(base + i),
                             '--variant', str(tidx[i]), '--title-idx', str(tidx[i]), '--work', os.path.join(outdir, f'work{i+1}'),
                             '--out', v, '--meta', j], capture_output=True, text=True)
+    elif m == 'mosaic':
+        sys.path.insert(0, here); import mosaic as _mo
+        cp = _mo.EMOJIS[(tidx[i] * 7) % len(_mo.EMOJIS)][0]   # step 7 through the list so animals/faces/objects alternate
+        r = subprocess.run([sys.executable, os.path.join(here, 'mosaic.py'), '--seed', str(base + i), '--emoji', cp,
+                            '--title-idx', str(tidx[i]), '--out', v, '--meta', j], capture_output=True, text=True)
     else:
         eng = 'viral.py' if m in ('evolve', 'stairs') else 'bounce.py'
         r = subprocess.run([sys.executable, os.path.join(here, eng), '--seed', str(base + i), '--mode', m,
                             '--out', v, '--meta', j, '--title-idx', str(tidx[i])], capture_output=True, text=True)
     if r.returncode != 0: return dict(index=i+1, mode=m, error=r.stderr[-800:])
     d = json.load(open(j)); d.update(index=i+1, file=os.path.basename(v), title_idx=tidx[i]); return d
-with ThreadPoolExecutor(max_workers=1 if all(m == 'marble' for m in modes) else 3) as ex:  # marbles one after another so v1 is ready first
+with ThreadPoolExecutor(max_workers=1 if modes.count('marble') > 1 else 3) as ex:  # marbles one after another so v1 is ready first
     res = list(ex.map(job, range(count)))
 json.dump(res, open(os.path.join(outdir, 'manifest.json'), 'w'), ensure_ascii=False, indent=1)
 for r in res: print(r.get('index'), r.get('mode'), r.get('duration'), r.get('title') or r.get('error'))

@@ -11,9 +11,11 @@ pip install --break-system-packages -q bpy==5.3.0      # Blender as a Python mod
 ffmpeg must be on PATH.
 
 ## Render
-Since 8 Dec 2026 every day is TWO `marble` videos (3D marble music machine, "Guess all songs", Blender/Cycles in
-`engine/marble.py`, **~60-70 min each on 2 CPUs**, rendered one after the other so v1 is ready first).
-Songs, instruments and titles rotate automatically. (evolve / classic modes still exist but are no longer used.)
+Since 9 Dec 2026 each day is: v1 (11:00) = `mosaic` (balls multiply inside an emoji-shaped neon outline until it is
+packed, then a colour wave turns them into the emoji picture; `engine/mosaic.py`, ~30 s to render, 15-17 s long; the format
+and titles come from the most-viewed competitor channel) + v2 (14:00) = `marble` (3D marble music machine, "Guess all songs",
+Blender/Cycles in `engine/marble.py`, ~40-70 min on 2 CPUs). Emojis, songs, instruments and titles rotate automatically.
+QA for mosaic: look at the last frames - the emoji picture must be clearly recognisable and no balls outside the outline.
 Shell commands time out after 10 min, so run it in the background and poll:
 ```bash
 cd /home/claude/ball-simulator
