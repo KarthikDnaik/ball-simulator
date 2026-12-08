@@ -33,6 +33,12 @@ Check `/home/claude/out/manifest.json`: every entry needs a `title` and no `erro
 QA: for each video, ffprobe duration 15-35 s, 1080x1920; grab a mid frame and look at it (nothing cut off).
 Host step: `git clean` must not delete /home/claude/out (it is outside the repo, fine).
 
+## Already done?
+Before rendering, list today's Ball_simulator posts in Buffer. If both of today's slots (11:00 and 14:00) already have a
+scheduled or sent post (Claude sometimes prepares a day in advance), do nothing else: no render, no push to `media`.
+If only one slot is taken, render and post just the other one, and add its file to the `media` branch with a normal
+commit on top (never force-push the branch that day, so the earlier file stays online).
+
 ## Host (public raw URLs)
 Videos go on an orphan branch `media` that is force-pushed each day (keeps the repo small):
 ```bash
