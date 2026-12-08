@@ -11,9 +11,9 @@ pip install --break-system-packages -q bpy==5.3.0      # Blender as a Python mod
 ffmpeg must be on PATH.
 
 ## Render
-Each day is one `evolve` (emoji merge-evolution in a neon flask, `engine/viral.py`, ~1 min) + one `marble`
-(3D marble music machine, "Guess all songs", Blender/Cycles in `engine/marble.py`, **~60-70 min on 2 CPUs**).
-Order alternates by day; chains, songs, instruments and titles rotate automatically.
+Since 8 Dec 2026 every day is TWO `marble` videos (3D marble music machine, "Guess all songs", Blender/Cycles in
+`engine/marble.py`, **~60-70 min each on 2 CPUs**, rendered one after the other so v1 is ready first).
+Songs, instruments and titles rotate automatically. (evolve / classic modes still exist but are no longer used.)
 Shell commands time out after 10 min, so run it in the background and poll:
 ```bash
 cd /home/claude/ball-simulator
@@ -23,8 +23,8 @@ nohup python3 engine/daily.py YYYY-MM-DD /home/claude/out 2 > /home/claude/out.l
 The marble frames are resumable: if the process dies, rerun
 `python3 engine/marble.py render --work /home/claude/out/workN` then
 `python3 engine/marble.py final --work /home/claude/out/workN --out /home/claude/out/vN.mp4 --meta /home/claude/out/vN.json --title-idx <idx>`
-and patch manifest.json from vN.json. If the marble video is not ready ~10 min before its slot, schedule the
-evolve video normally and the marble one at the first allowed time after it is ready (same limit rules).
+and patch manifest.json from vN.json. If a marble video is not ready ~10 min before its slot, schedule it at the first allowed
+time after it is ready (same limit rules).
 Check `/home/claude/out/manifest.json`: every entry needs a `title` and no `error`. Re-run a failed evolve with
 `python3 engine/viral.py --seed <base+i+100> --mode evolve --title-idx <title_idx from manifest> --out ... --meta ...`
 (classic modes: `engine/bounce.py`, same arguments; 2D guess-the-song: `--mode stairs`).

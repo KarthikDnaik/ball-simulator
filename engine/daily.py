@@ -10,7 +10,10 @@ ALL = ['duo', 'grow', 'escape', 'multiply', 'colorwar', 'shrink']   # classic en
 NEW = ['evolve', 'marble']   # evolve: viral.py (2D, ~1 min); marble: marble.py (3D Blender/Cycles, ~60-70 min)
 # ('stairs' = 2D guess-the-song in viral.py, still available)
 NEW_FROM = datetime.date(2026, 12, 6)
+MARBLE_ONLY_FROM = datetime.date(2026, 12, 8)  # Karthik (8 Dec): only marble videos from now on
 def day_modes(d, count):
+    if d >= MARBLE_ONLY_FROM:
+        return ['marble'] * count
     if d >= NEW_FROM:  # every day: one merge-evolution + one guess-the-song, order alternates
         ms = ['marble', 'evolve']  # Karthik: everyone loved the marble video -> marble every day, in the 11:00 slot
         while len(ms) < count: ms += ms
@@ -47,7 +50,7 @@ def job(i):
                             '--out', v, '--meta', j, '--title-idx', str(tidx[i])], capture_output=True, text=True)
     if r.returncode != 0: return dict(index=i+1, mode=m, error=r.stderr[-800:])
     d = json.load(open(j)); d.update(index=i+1, file=os.path.basename(v), title_idx=tidx[i]); return d
-with ThreadPoolExecutor(max_workers=3) as ex:
+with ThreadPoolExecutor(max_workers=1 if all(m == 'marble' for m in modes) else 3) as ex:  # marbles one after another so v1 is ready first
     res = list(ex.map(job, range(count)))
 json.dump(res, open(os.path.join(outdir, 'manifest.json'), 'w'), ensure_ascii=False, indent=1)
 for r in res: print(r.get('index'), r.get('mode'), r.get('duration'), r.get('title') or r.get('error'))
