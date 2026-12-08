@@ -11,12 +11,7 @@ NEW = ['evolve', 'marble']   # evolve: viral.py (2D, ~1 min); marble: marble.py 
 # ('stairs' = 2D guess-the-song in viral.py, still available)
 NEW_FROM = datetime.date(2026, 12, 6)
 MARBLE_ONLY_FROM = datetime.date(2026, 12, 8)  # Karthik (8 Dec): only marble videos from now on
-MOSAIC_FROM = datetime.date(2026, 12, 9)  # 9 Dec: 11:00 = mosaic fill (competitor's top format), 14:00 = marble
 def day_modes(d, count):
-    if d >= MOSAIC_FROM:
-        ms = ['mosaic', 'marble']
-        while len(ms) < count: ms += ms
-        return ms[:count]
     if d >= MARBLE_ONLY_FROM:
         return ['marble'] * count
     if d >= NEW_FROM:  # every day: one merge-evolution + one guess-the-song, order alternates
@@ -43,12 +38,22 @@ while d < D:
 tidx = []
 for m in modes: tidx.append(used.get(m, 0)); used[m] = used.get(m, 0) + 1
 here = os.path.dirname(os.path.abspath(__file__))
+learned = []
+if 'marble' in modes:
+    lp = subprocess.run([sys.executable, os.path.join(here, 'learn.py'), 'pick', day, str(modes.count('marble'))], capture_output=True, text=True)
+    try: learned = json.loads(lp.stdout); json.dump(learned, open(os.path.join(outdir, 'learned_plan.json'), 'w'), ensure_ascii=False, indent=1)
+    except Exception: learned = []
 def job(i):
     m = modes[i]; v = os.path.join(outdir, f'v{i+1}.mp4'); j = os.path.join(outdir, f'v{i+1}.json')
     if m == 'marble':
+        extra = []
+        if i < len(learned):  # songs / instruments / title chosen by learn.py from past views
+            L = learned[i]; extra = ['--songs', '|'.join(L['songs']), '--fams', ','.join(L['fams'])]
+            ti = L['title_idx']
+        else: ti = tidx[i]
         r = subprocess.run([sys.executable, os.path.join(here, 'marble.py'), 'all', '--seed', str(base + i),
-                            '--variant', str(tidx[i]), '--title-idx', str(tidx[i]), '--work', os.path.join(outdir, f'work{i+1}'),
-                            '--out', v, '--meta', j], capture_output=True, text=True)
+                            '--variant', str(tidx[i]), '--title-idx', str(ti), '--work', os.path.join(outdir, f'work{i+1}'),
+                            '--out', v, '--meta', j] + extra, capture_output=True, text=True)
     elif m == 'mosaic':
         sys.path.insert(0, here); import mosaic as _mo
         cp = _mo.EMOJIS[(tidx[i] * 7) % len(_mo.EMOJIS)][0]   # step 7 through the list so animals/faces/objects alternate

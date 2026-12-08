@@ -11,11 +11,17 @@ pip install --break-system-packages -q bpy==5.3.0      # Blender as a Python mod
 ffmpeg must be on PATH.
 
 ## Render
-Since 9 Dec 2026 each day is: v1 (11:00) = `mosaic` (balls multiply inside an emoji-shaped neon outline until it is
-packed, then a colour wave turns them into the emoji picture; `engine/mosaic.py`, ~30 s to render, 15-17 s long; the format
-and titles come from the most-viewed competitor channel) + v2 (14:00) = `marble` (3D marble music machine, "Guess all songs",
-Blender/Cycles in `engine/marble.py`, ~40-70 min on 2 CPUs). Emojis, songs, instruments and titles rotate automatically.
-QA for mosaic: look at the last frames - the emoji picture must be clearly recognisable and no balls outside the outline.
+Since 9 Dec 2026 BOTH daily slots are `marble` (3D marble music machine, "Guess all songs", Blender/Cycles in
+`engine/marble.py`, ~40-70 min each on 2 CPUs, rendered one after the other). Karthik: marble only, nothing else.
+
+### Learn from the numbers first (every run)
+1. Buffer `list_posts` for channel Ball_simulator, status sent, last 21 days, `includeMetrics: true`. Write
+   `[{post_id, views, likes, sent_at}]` to /tmp/metrics.json and run `python3 engine/learn.py update /tmp/metrics.json`.
+2. `engine/daily.py` calls `learn.py pick` itself: songs, instrument families and title template come from what got
+   the most views (70% best, 30% something new). The choice is saved in the output folder as learned_plan.json.
+3. After each Buffer post is created: `python3 engine/learn.py add YYYY-MM-DD 11:00|14:00 <post_id> <vN.json>`.
+4. Commit `data/history.json` to main and push. Put `python3 engine/learn.py report` output in the summary to Karthik.
+Retention is not available through Buffer; views and likes/views are the signals.
 Shell commands time out after 10 min, so run it in the background and poll:
 ```bash
 cd /home/claude/ball-simulator

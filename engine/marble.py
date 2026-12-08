@@ -23,7 +23,7 @@ G = np.array([0, 0, -13.0])
 HOLD_S, BACK_S = 1.7, 0.35
 
 # ----------------------------------------------------------------------------- plan (pure python)
-def make_plan(seed, variant):
+def make_plan(seed, variant, songs_override=None, fams_override=None):
     from viral import SONGS
     rng = np.random.default_rng(seed)
     names = list(SONGS)
@@ -31,6 +31,8 @@ def make_plan(seed, variant):
     songs = [names[(k + j) % len(names)] for j in range(3)]
     fams_all = ['cymbal', 'speaker', 'handpan', 'pad', 'bar']
     fams = [fams_all[(variant * 2 + j) % 5] for j in range(3)]
+    if songs_override: songs = [x for x in songs_override if x in SONGS][:3] or songs
+    if fams_override: fams = [x for x in fams_override if x in fams_all][:3] or fams
     notes = []; t = 0.55
     for si, name in enumerate(songs):
         beat, mel = SONGS[name]; tot = 0.0
@@ -491,7 +493,7 @@ def finalize(work, out_path, meta_path, title_idx=None):
             "Satisfying music simulations, new one every day. Subscribe for tomorrow's songs!\n\n"
             "#guessthesong #marblemusic #satisfying #simulation #oddlysatisfying #shorts")
     meta = dict(mode='marble', seed=plan['seed'], duration=round(total, 2), title=title[:100], description=desc,
-                songs=plan['songs'], instruments=plan['fams'])
+                songs=plan['songs'], instruments=plan['fams'], title_idx=title_idx % len(titles))
     json.dump(meta, open(meta_path, 'w'), ensure_ascii=False, indent=1)
     return meta
 
@@ -503,9 +505,11 @@ if __name__ == '__main__':
     ap.add_argument('--work', required=True); ap.add_argument('--out'); ap.add_argument('--meta')
     ap.add_argument('--start', type=int, default=0); ap.add_argument('--end', type=int, default=10 ** 6)
     ap.add_argument('--title-idx', type=int, default=None)
+    ap.add_argument('--songs', default=None, help='"A|B|C" exact song names (learn.py picks them)')
+    ap.add_argument('--fams', default=None, help='"cymbal,speaker,pad"')
     a = ap.parse_args(); os.makedirs(a.work, exist_ok=True)
     if a.cmd in ('build', 'all'):
-        plan = make_plan(a.seed, a.variant)
+        plan = make_plan(a.seed, a.variant, a.songs.split('|') if a.songs else None, a.fams.split(',') if a.fams else None)
         nfr = int(plan['total'] * FPS) + 1; plan['nfr'] = nfr
         json.dump(plan, open(os.path.join(a.work, 'plan.json'), 'w'), ensure_ascii=False)
         build(plan, a.work); print('built', nfr, 'frames', plan['songs'], plan['fams'])
