@@ -39,19 +39,23 @@ def pick_ranked(options, tab, n, rng, explore):
         pool_new = [o for o in unknown if o not in out]; pool_best = [o for o in known if o not in out]
         if pool_new and (rng.random() < explore or not pool_best): out.append(pool_new[0])
         elif pool_best: out.append(pool_best[0] if rng.random() < 0.75 or len(pool_best) == 1 else pool_best[1])
-        else: out.append(rng.choice([o for o in options if o not in out]))
+        else:
+            rest = [o for o in options if o not in out]
+            if not rest: break
+            out.append(rng.choice(rest))
     return out
 
 def pick(day, count):
     from viral import SONGS
     h = load(); rng = random.Random(day)
     ts, tf, tt = table(h, 'songs'), table(h, 'fams'), table(h, 'title_idx')
-    recent = [x for x in h if x.get('mode') == 'marble'][-4:]
+    recent = [x for x in h if x.get('mode') == 'marble'][-1:]   # don't repeat yesterday's last songs
     recent_songs = {s for x in recent for s in x['songs']}
     plans = []
     for i in range(count):
         explore = 0.3
-        options = [s for s in SONGS if s not in recent_songs] or list(SONGS)
+        options = [s for s in SONGS if s not in recent_songs]
+        if len(options) < 3: options = list(SONGS)
         songs = pick_ranked(options, ts, 3, rng, explore)
         fams = pick_ranked(FAMS, tf, 3, rng, explore)
         ti = pick_ranked(list(range(NTITLES)), tt, 1, rng, explore if i == 0 else 0.5)[0]

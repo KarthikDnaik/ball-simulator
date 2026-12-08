@@ -41,7 +41,7 @@ here = os.path.dirname(os.path.abspath(__file__))
 learned = []
 if 'marble' in modes:
     lp = subprocess.run([sys.executable, os.path.join(here, 'learn.py'), 'pick', day, str(modes.count('marble'))], capture_output=True, text=True)
-    try: learned = json.loads(lp.stdout); json.dump(learned, open(os.path.join(outdir, 'learned_plan.json'), 'w'), ensure_ascii=False, indent=1)
+    try: learned = json.loads(lp.stdout[lp.stdout.index('['):]); json.dump(learned, open(os.path.join(outdir, 'learned_plan.json'), 'w'), ensure_ascii=False, indent=1)
     except Exception: learned = []
 def job(i):
     m = modes[i]; v = os.path.join(outdir, f'v{i+1}.mp4'); j = os.path.join(outdir, f'v{i+1}.json')
