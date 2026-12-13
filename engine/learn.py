@@ -49,17 +49,35 @@ def pick(day, count):
     from viral import SONGS
     h = load(); rng = random.Random(day)
     ts, tf, tt = table(h, 'songs'), table(h, 'fams'), table(h, 'title_idx')
-    recent = [x for x in h if x.get('mode') == 'marble'][-1:]   # don't repeat yesterday's last songs
-    recent_songs = {s for x in recent for s in x['songs']}
-    plans = []
+    # Karthik (13 Dec): never the same music every time -> a song may not come back until 12 other videos have gone out
+    recent = [x for x in h if x.get('mode') == 'marble'][-12:]
+    used = {s for x in recent for s in x['songs']}
+    from viral import CHRISTMAS
+    month = int(day[5:7])
+    plans = []; today = set()
     for i in range(count):
         explore = 0.3
-        options = [s for s in SONGS if s not in recent_songs]
-        if len(options) < 3: options = list(SONGS)
-        songs = pick_ranked(options, ts, 3, rng, explore)
+        fresh = [s for s in SONGS if s not in used]
+        if len(fresh) < 3:  # library nearly exhausted: allow the songs used longest ago
+            order = [s for x in recent for s in x['songs']]
+            fresh = [s for s in SONGS if s not in set(order[-18:]) | today] or [s for s in SONGS if s not in today]
+        rng.shuffle(fresh)
+        # songs that already did well earlier (outside the no-repeat window) go first, then the rest
+        fresh.sort(key=lambda s: -(ts[s][0] if s in ts else 0) if rng.random() < 0.7 else 0)
+        songs = []
+        if month == 12:  # one Christmas song per video in December
+            xm = [s for s in fresh if s in CHRISTMAS]
+            if xm: songs.append(xm[0])
+        for s_ in fresh:
+            if len(songs) == 3: break
+            if s_ not in songs and not (month == 12 and s_ in CHRISTMAS and any(x in CHRISTMAS for x in songs)): songs.append(s_)
+        for s_ in fresh:
+            if len(songs) == 3: break
+            if s_ not in songs: songs.append(s_)
+        rng.shuffle(songs)
+        used |= set(songs); today |= set(songs)
         fams = pick_ranked(FAMS, tf, 3, rng, explore)
         ti = pick_ranked(list(range(NTITLES)), tt, 1, rng, explore if i == 0 else 0.5)[0]
-        recent_songs |= set(songs)
         why = (f"songs avg views {[round(ts[s][0]) if s in ts else 'new' for s in songs]}, "
                f"title #{ti} avg {round(tt[ti][0]) if ti in tt else 'new'}")
         plans.append(dict(songs=songs, fams=fams, title_idx=ti, why=why))

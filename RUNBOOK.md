@@ -17,8 +17,9 @@ Since 9 Dec 2026 BOTH daily slots are `marble` (3D marble music machine, "Guess 
 ### Learn from the numbers first (every run)
 1. Buffer `list_posts` for channel Ball_simulator, status sent, last 21 days, `includeMetrics: true`. Write
    `[{post_id, views, likes, sent_at}]` to /tmp/metrics.json and run `python3 engine/learn.py update /tmp/metrics.json`.
-2. `engine/daily.py` calls `learn.py pick` itself: songs, instrument families and title template come from what got
-   the most views (70% best, 30% something new). The choice is saved in the output folder as learned_plan.json.
+2. `engine/daily.py` calls `learn.py pick` itself. Songs: 36 public-domain melodies, and a song never returns until ~12 other
+   videos have gone out (Karthik: don't use the same music every time); in December each video has one Christmas song.
+   Instrument families and title template come from what got the most views (70% best, 30% something new). The choice is saved in the output folder as learned_plan.json.
 3. After each Buffer post is created: `python3 engine/learn.py add YYYY-MM-DD 11:00|14:00 <post_id> <vN.json>`.
 4. Commit `data/history.json` to main and push. Put `python3 engine/learn.py report` output in the summary to Karthik.
 Retention is not available through Buffer; views and likes/views are the signals.
