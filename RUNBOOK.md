@@ -12,7 +12,10 @@ ffmpeg must be on PATH.
 
 ## Render
 Since 9 Dec 2026 BOTH daily slots are `marble` (3D marble music machine, "Guess all songs", Blender/Cycles in
-`engine/marble.py`, ~40-70 min each on 2 CPUs, rendered one after the other). Karthik: marble only, nothing else.
+`engine/marble.py`, rendered one after the other). Karthik: marble only, nothing else.
+Since 14 Dec the render is higher quality (640x1138, 8 spp, motion blur, sharpened 1080p): ~2-2.5 h PER VIDEO on 2 CPUs,
+so the task starts at 04:07 IST. Render in background chunks (`marble.py render --start A --end B` is resumable) and poll;
+never lower the quality to save time - if v1 is late, post it at the first allowed time after 11:00.
 
 ### Learn from the numbers first (every run)
 1. Buffer `list_posts` for channel Ball_simulator, status sent, last 21 days, `includeMetrics: true`. Write

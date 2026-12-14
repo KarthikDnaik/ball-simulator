@@ -10,14 +10,19 @@ depth of field in front of a blurry bright-windowed hall.
   render: python3 marble.py render --work DIR --start A --end B      (chunkable, resumable)
   final : python3 marble.py final  --work DIR --out v.mp4 --meta v.json [--title-idx K]
   all   : python3 marble.py all    --seed N --variant K --work DIR --out v.mp4 --meta v.json
-Renders at 432x768 (Cycles, 4 spp + OpenImageDenoise, ~5 s/frame on 2 CPU cores) and upscales to 1080x1920.
+Renders at 640x1138 (Cycles, 8 spp + OpenImageDenoise with albedo/normal, light motion blur, ~12 s/frame on 2 CPU cores)
+and upscales to 1080x1920 with a light sharpen. Env MARBLE_RES / MARBLE_SPP / MARBLE_MBLUR / MARBLE_SHUTTER override.
 """
 import sys, os, json, math, argparse, subprocess, glob, wave
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-FPS = 30; RW, RH = 432, 768; W, H = 1080, 1920; SR = 44100
+FPS = 30; W, H = 1080, 1920; SR = 44100
+# render quality (Karthik 14 Dec: 'quality low, not smooth') - sharper render, motion blur, more samples
+RW, RH = [int(x) for x in os.environ.get('MARBLE_RES', '640x1138').split('x')]
+SPP = int(os.environ.get('MARBLE_SPP', '8'))
+MBLUR = os.environ.get('MARBLE_MBLUR', '1') == '1'
 RB = 0.22           # marble radius
 G = np.array([0, 0, -13.0])
 HOLD_S, BACK_S = 1.7, 0.35
@@ -337,8 +342,15 @@ def build(plan, work):
     # ---------- render settings
     r = sc.render
     r.engine = 'CYCLES'; r.resolution_x = RW; r.resolution_y = RH; r.resolution_percentage = 100
-    r.use_persistent_data = True; r.use_motion_blur = False
-    cy = sc.cycles; cy.device = 'CPU'; cy.samples = 4; cy.use_adaptive_sampling = True; cy.adaptive_threshold = 0.04
+    r.use_persistent_data = True; r.use_motion_blur = MBLUR
+    if MBLUR:
+        r.motion_blur_shutter = float(os.environ.get('MARBLE_SHUTTER', '0.2'))
+        try: sc.cycles.motion_blur_position = 'CENTER'
+        except Exception: pass
+    cy = sc.cycles; cy.device = 'CPU'; cy.samples = SPP; cy.use_adaptive_sampling = True; cy.adaptive_threshold = 0.03
+    try:
+        cy.denoiser = 'OPENIMAGEDENOISE'; cy.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; cy.denoising_prefilter = 'ACCURATE'
+    except Exception: pass
     cy.use_denoising = True; cy.max_bounces = 3; cy.glossy_bounces = 2; cy.diffuse_bounces = 1
     cy.transmission_bounces = 0; cy.transparent_max_bounces = 2; cy.caustics_reflective = False; cy.caustics_refractive = False
     cy.blur_glossy = 1.0
@@ -440,7 +452,7 @@ def finalize(work, out_path, meta_path, title_idx=None):
         wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(SR); wf.writeframes((a * 32767).astype(np.int16).tobytes())
     tmp = out_path + '.tmp.mp4'
     p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{W}x{H}',
-                          '-r', str(FPS), '-i', '-', '-i', wav, '-c:v', 'libx264', '-crf', '18', '-preset', 'veryfast',
+                          '-r', str(FPS), '-i', '-', '-i', wav, '-vf', 'unsharp=5:5:0.45:5:5:0.0', '-c:v', 'libx264', '-crf', '16', '-preset', 'medium',
                           '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-level', '4.1', '-c:a', 'aac', '-b:a', '192k',
                           '-shortest', '-movflags', '+faststart', tmp], stdin=subprocess.PIPE)
     surf = skia.Surface(W, H)
