@@ -72,7 +72,8 @@ Verify one with `curl -sIL <url> | grep -i -E "^HTTP|content-length"` (expect 20
   (save v2 as a Buffer draft) so the next day starts clean at 11:00 / 14:00.
 - 15 Dec 2026: Buffer refused v1 at 11:03 and again at 11:15 IST ("daily posting limit for this channel") although only one
   post had been sent in the 24 h before; it went out at 14:05 IST, 24 h + 5 min after the newest of yesterday's two posts.
-  So when yesterday had 2 posts, assume today's first post can only go 24 h + 5 min after yesterday's SECOND post.
+  Cause unknown (on 9 Dec a post 2 min after the rule's limit worked). If a post errors with this message, reschedule it
+  rather than retrying every few minutes, and check it went out.
 - create_post: mode `customScheduled`, schedulingType `automatic`, `dueAt` e.g. `2026-11-28T08:00:00+05:30`,
   text = manifest description, assets `[{video:{url}}]`,
   metadata.youtube = {type: "short", title: manifest title, categoryId: "24", privacy: "public", madeForKids: false, notifySubscribers: true}.
