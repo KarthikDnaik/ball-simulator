@@ -70,6 +70,9 @@ Verify one with `curl -sIL <url> | grep -i -E "^HTTP|content-length"` (expect 20
   A slot is allowed only if fewer than 2 posts were sent in the 24 h before it. If blocked, use the first allowed time:
   2 minutes after the older of those two posts' sentAt + 24 h. If that pushes a slot more than 2 h late, post only v1 today
   (save v2 as a Buffer draft) so the next day starts clean at 11:00 / 14:00.
+- 15 Dec 2026: Buffer refused v1 at 11:03 and again at 11:15 IST ("daily posting limit for this channel") although only one
+  post had been sent in the 24 h before; it went out at 14:05 IST, 24 h + 5 min after the newest of yesterday's two posts.
+  So when yesterday had 2 posts, assume today's first post can only go 24 h + 5 min after yesterday's SECOND post.
 - create_post: mode `customScheduled`, schedulingType `automatic`, `dueAt` e.g. `2026-11-28T08:00:00+05:30`,
   text = manifest description, assets `[{video:{url}}]`,
   metadata.youtube = {type: "short", title: manifest title, categoryId: "24", privacy: "public", madeForKids: false, notifySubscribers: true}.
