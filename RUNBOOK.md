@@ -74,6 +74,10 @@ Verify one with `curl -sIL <url> | grep -i -E "^HTTP|content-length"` (expect 20
   post had been sent in the 24 h before; it went out at 14:05 IST, 24 h + 5 min after the newest of yesterday's two posts.
   Cause unknown (on 9 Dec a post 2 min after the rule's limit worked). If a post errors with this message, reschedule it
   rather than retrying every few minutes, and check it went out.
+- 16 Dec 2026: with v1 scheduled, create_post for v2 was refused: "already scheduled the maximum number of posts YouTube
+  allows in a day (1)". So Buffer's cap was 1 per day, not 2; a rolling 24 h window of 1 also fits the 15 Dec refusals.
+  v1 was moved to 24 h + 5 min after the previous post, v2 saved as a draft. (upload_asset failed for lack of permission;
+  create_post with the video url still worked.)
 - create_post: mode `customScheduled`, schedulingType `automatic`, `dueAt` e.g. `2026-11-28T08:00:00+05:30`,
   text = manifest description, assets `[{video:{url}}]`,
   metadata.youtube = {type: "short", title: manifest title, categoryId: "24", privacy: "public", madeForKids: false, notifySubscribers: true}.
