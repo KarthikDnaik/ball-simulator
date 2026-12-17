@@ -78,6 +78,8 @@ Verify one with `curl -sIL <url> | grep -i -E "^HTTP|content-length"` (expect 20
   allows in a day (1)". So Buffer's cap was 1 per day, not 2; a rolling 24 h window of 1 also fits the 15 Dec refusals.
   v1 was moved to 24 h + 5 min after the previous post, v2 saved as a draft. (upload_asset failed for lack of permission;
   create_post with the video url still worked.)
+- 17 Dec 2026: same refusal ("maximum ... in a day (1)") for v2 at 15:30 with v1 scheduled for 14:15 (24 h + 5 min after the
+  16 Dec post); v2 saved as a draft. The unposted drafts' files (15, 16, 17 Dec v2) were kept on the `media` branch.
 - create_post: mode `customScheduled`, schedulingType `automatic`, `dueAt` e.g. `2026-11-28T08:00:00+05:30`,
   text = manifest description, assets `[{video:{url}}]`,
   metadata.youtube = {type: "short", title: manifest title, categoryId: "24", privacy: "public", madeForKids: false, notifySubscribers: true}.
