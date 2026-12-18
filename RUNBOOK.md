@@ -80,6 +80,8 @@ Verify one with `curl -sIL <url> | grep -i -E "^HTTP|content-length"` (expect 20
   create_post with the video url still worked.)
 - 17 Dec 2026: same refusal ("maximum ... in a day (1)") for v2 at 15:30 with v1 scheduled for 14:15 (24 h + 5 min after the
   16 Dec post); v2 saved as a draft. The unposted drafts' files (15, 16, 17 Dec v2) were kept on the `media` branch.
+- 18 Dec 2026: v1 scheduled straight at 14:20 (24 h + 5 min after the 17 Dec post), v2 saved as a draft without trying
+  (cap 1/24 h). media branch rebuilt keeping the draft files (15-17 Dec v2) + 18 Dec v1/v2.
 - create_post: mode `customScheduled`, schedulingType `automatic`, `dueAt` e.g. `2026-11-28T08:00:00+05:30`,
   text = manifest description, assets `[{video:{url}}]`,
   metadata.youtube = {type: "short", title: manifest title, categoryId: "24", privacy: "public", madeForKids: false, notifySubscribers: true}.
