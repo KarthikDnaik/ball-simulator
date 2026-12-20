@@ -42,16 +42,25 @@ def make_plan(seed, songs=None, fams=None, genre='PHONK'):
     while len(fams) < 2: fams.append([f for f in FAMS if f not in fams][0])
     notes = []; t = 1.0; beats = []
     for si, name in enumerate(songs):
-        beat, mel = SONGS[name]; beat = max(0.22, min(beat, 0.34)); tot = 0.0; t0 = t
-        for m, b in mel:
-            notes.append((t, m, si)); t += b * beat; tot += b * beat
-            if tot > 6.4 and b >= 1.0: break
+        beat, mel = SONGS[name]; beat = max(0.22, min(beat, 0.34)); t0 = t
+        # play whole musical phrases: stop where a 2-bar phrase ends (cum beats % 8 == 0), longest one that fits in 10 s
+        cum = 0.0; stop = None
+        for i, (m, b) in enumerate(mel):
+            cum += b
+            if abs(cum / 8 - round(cum / 8)) < 1e-6 and cum * beat <= 10.0: stop = i
+        if stop is None or sum(b for _, b in mel[:stop + 1]) * beat < 4.5:
+            stop = len(mel) - 1; cum = 0.0
+            for i, (m, b) in enumerate(mel):
+                cum += b
+                if cum * beat > 6.4 and b >= 1.0: stop = i; break
+        for m, b in mel[:stop + 1]:
+            notes.append((t, m, si, b * beat)); t += b * beat
         beats.append((t0, t, beat))
         t += 1.1 if si == 0 else 0.0   # rail between the songs
     t_end = notes[-1][0]
     # hit points: zig-zag down the wall
     pts = []; x = -0.6; z = 0.0; dirx = 1
-    for i, (tn, m, si) in enumerate(notes):
+    for i, (tn, m, si, _d) in enumerate(notes):
         if i:
             dt = tn - notes[i - 1][0]; trans = notes[i - 1][2] != si
             if trans:
@@ -237,7 +246,7 @@ def build(plan, work):
     notes, Pts = plan['notes'], np.array(plan['pts'])
     occupied = [(p[0], p[2], RB + 0.05) for p in Pts]   # (x, z, radius): marble positions; instruments added below
     hits = []
-    for i, (tn, mnote, si) in enumerate(notes):
+    for i, (tn, mnote, si, *_r) in enumerate(notes):
         fam = plan['fams'][si]
         probe = instrument(fam, (0, 0, 0), i)
         root, fm, top = probe
@@ -433,40 +442,100 @@ def clap(amp=0.3):
     e = np.exp(-t * 30) + 0.6 * np.exp(-np.maximum(t - 0.012, 0) * 40) * (t > 0.012)
     return amp * x * e
 
+MAJ = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88]
+MIN = [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17]
+# hand-checked keys of the melodies in viral.SONGS (pitch class of the tonic, major?)
+KEYS = {'Jingle Bells': (0, True), 'We Wish You a Merry Christmas': (7, True), 'Ode to Joy': (0, True),
+        'Twinkle Twinkle Little Star': (0, True), 'Für Elise': (9, False), 'In the Hall of the Mountain King': (11, False),
+        'Happy Birthday': (0, True), 'Mary Had a Little Lamb': (0, True), 'Old MacDonald Had a Farm': (7, True),
+        'Silent Night': (0, True), 'Deck the Halls': (0, True), 'Joy to the World': (0, True), 'Carol of the Bells': (9, False),
+        'O Christmas Tree': (0, True), 'Hark the Herald Angels Sing': (7, True), 'O Come All Ye Faithful': (7, True),
+        'Good King Wenceslas': (7, True), 'Auld Lang Syne': (5, True), 'Tetris Theme (Korobeiniki)': (9, False),
+        'Can-Can': (0, True), 'Turkish March (Mozart)': (9, False), 'Eine kleine Nachtmusik': (7, True),
+        'The Entertainer': (0, True), 'Here Comes the Bride': (5, True), 'Greensleeves': (9, False), 'Amazing Grace': (0, True),
+        'When the Saints Go Marching In': (0, True), 'Oh! Susanna': (0, True), 'Row Row Row Your Boat': (0, True),
+        'Frère Jacques': (0, True), 'London Bridge Is Falling Down': (0, True), 'Brahms Lullaby': (0, True),
+        'Pop Goes the Weasel': (0, True), 'La Cucaracha': (5, True), 'Morning Mood (Grieg)': (0, True), 'Yankee Doodle': (0, True)}
+def song_key(ns):
+    """Krumhansl key finding from (midi, seconds): returns (tonic pitch class, is_major)"""
+    h = np.zeros(12)
+    for m, d in ns: h[m % 12] += d
+    best = None
+    for k in range(12):
+        for maj, prof in ((True, MAJ), (False, MIN)):
+            c = np.corrcoef(h, np.roll(prof, k))[0, 1]
+            if best is None or c > best[0]: best = (c, k, maj)
+    return best[1], best[2]
+def chords_for(k, maj):
+    """diatonic triads usable for simple accompaniment: (root pc, [pcs])"""
+    if maj: degs = [(0, [0, 4, 7]), (5, [5, 9, 0]), (7, [7, 11, 2]), (9, [9, 0, 4]), (2, [2, 5, 9])]
+    else:   degs = [(0, [0, 3, 7]), (5, [5, 8, 0]), (7, [7, 11, 2]), (3, [3, 7, 10]), (8, [8, 0, 3])]
+    return [((r + k) % 12, [(x + k) % 12 for x in pcs]) for r, pcs in degs]
+def lead_tone(f, dur, amp=0.32):
+    """bright piano/celesta lead: harmonics with a soft hammer, rings for the note's length"""
+    n = int(SR * (dur + 0.35)); t = np.arange(n) / SR
+    s = (np.sin(2 * np.pi * f * t) + 0.45 * np.sin(2 * np.pi * 2 * f * t) * np.exp(-t * 3)
+         + 0.18 * np.sin(2 * np.pi * 3 * f * t) * np.exp(-t * 6) + 0.08 * np.sin(2 * np.pi * 4.01 * f * t) * np.exp(-t * 9))
+    env = np.minimum(1, t / 0.004) * np.exp(-t / max(0.35, dur * 0.9))
+    rel = np.clip((dur + 0.35 - t) / 0.12, 0, 1)
+    return amp * s * env * rel
+def pad_chord(fs, dur, amp=0.06):
+    n = int(SR * dur); t = np.arange(n) / SR
+    s = sum(np.sin(2 * np.pi * f * t) + 0.3 * np.sin(2 * np.pi * 2 * f * t + 1) for f in fs)
+    env = np.minimum(1, t / 0.08) * np.clip((dur - t) / 0.15, 0, 1)
+    return amp * s * env
+def sub_bass(f, dur, amp=0.32):
+    n = int(SR * dur); t = np.arange(n) / SR
+    return amp * np.tanh(1.3 * np.sin(2 * np.pi * f * t)) * np.minimum(1, t / 0.01) * np.clip((dur - t) / 0.08, 0, 1) * np.exp(-t * 0.8)
+def snare(amp=0.18):
+    n = int(SR * 0.18); t = np.arange(n) / SR
+    x = np.random.default_rng(11).standard_normal(n); x = x - np.convolve(x, np.ones(6) / 6, mode='same')
+    return amp * (x * np.exp(-t * 28) + 0.6 * np.sin(2 * np.pi * 190 * t) * np.exp(-t * 35))
+
 def make_audio(plan, total):
+    """Karthik (21 Dec) hated the cowbell/clap 'phonk' version: now the tune itself leads, clearly, with real harmony.
+    melody = piano/celesta that rings for each note's length; chords + bass picked per half-bar from the song's key;
+    soft kick/snare groove; sleigh bells on 8ths (jingle-bells trend)."""
     from bounce import mfreq
     L = int(SR * (total + 2)); out = np.zeros(L)
     def at(t, s, g=1.0):
         st = int(t * SR)
-        if st >= L: return
+        if st >= L or st < 0: return
         e = min(L, st + len(s)); out[st:e] += g * s[:e - st]
     notes = plan['notes']
-    # melody: cowbell an octave up (phonk lead) + soft sine body, one per marble hit
-    for (tn, m, si) in notes:
-        mm = m + 12 if m < 72 else m
-        at(tn, cowbell(mfreq(mm)) + np.pad(0.18 * np.sin(2 * np.pi * mfreq(m) * np.arange(int(SR * .3)) / SR) * np.exp(-np.arange(int(SR * .3)) / SR / 0.12), (0, int(SR * .12))))
-        n = int(SR * 0.03); at(tn, 0.05 * np.random.default_rng(int(tn * 99)).standard_normal(n) * np.exp(-np.arange(n) / SR * 120))
-    # beat: kick + 808 on the downbeats, clap on 2 & 4, hats on 8ths, sleigh bells on 16ths
+    for (tn, m, si, *d) in notes:
+        dur = d[0] if d else 0.3
+        mm = m + 12 if m < 64 else m
+        at(tn, lead_tone(mfreq(mm), dur))
     for si, (t0, t1, beat) in enumerate(plan['beats']):
-        ms = [m for (tn, m, s) in notes if s == si]
-        root = min(ms) % 12 + 36
-        k = 0; t = t0
-        while t < t1 + beat * 0.5:
-            if k % 4 == 0:
-                at(t, kick()); bar_notes = [m for (tn, m, s) in notes if s == si and t <= tn < t + 4 * beat]
-                r = (min(bar_notes) % 12 + 36) if bar_notes else root
-                at(t, bass808(mfreq(r), beat * 3.6))
-            if k % 4 == 2: at(t, kick(0.6))
-            if k % 4 in (1, 3): at(t, clap())
-            at(t, hat(0.10)); at(t + beat / 2, hat(0.07, open_=(k % 4 == 3)))
-            for j in range(4): at(t + j * beat / 4, sleigh(0.11 if j == 0 else 0.07, seed=k * 4 + j))
-            t += beat; k += 1
+        sn = [(tn, m, (d[0] if d else beat)) for (tn, m, s, *d) in notes if s == si]
+        from viral import SONGS
+        full = SONGS[plan['songs'][si]][1]   # key from the whole song; the final note (usually the tonic) counts extra
+        name = plan['songs'][si]
+        k, maj = KEYS[name] if name in KEYS else song_key([(m, b) for m, b in full] + [(full[-1][0], 4.0)])
+        ch = chords_for(k, maj)
+        span = 2 * beat; t = t0; k_ = 0
+        while t < t1 - 1e-6:
+            seg = [(m, max(0.0, min(tn + d, t + span) - max(tn, t))) for tn, m, d in sn if tn < t + span and tn + d > t]
+            if seg:
+                sc = lambda c: sum(w for m, w in seg if m % 12 in c[1]) + (0.15 if c[0] == k else 0)
+                root, pcs = max(ch, key=sc)
+            else: root, pcs = ch[0]
+            dd = min(span, t1 - t) + 0.05
+            at(t, pad_chord([mfreq(48 + (p - 48) % 12 + 12) if p >= 0 else 0 for p in pcs], dd))
+            at(t, sub_bass(mfreq(36 + root), dd))
+            for j in range(2):
+                tb = t + j * beat
+                if tb >= t1 - 1e-6: break
+                at(tb, kick(0.55) if (k_ + j) % 2 == 0 else snare())
+                at(tb, sleigh(0.07, seed=(k_ + j) * 2)); at(tb + beat / 2, sleigh(0.045, seed=(k_ + j) * 2 + 1))
+            t += span; k_ += 2
     # rail rolling rumble between the songs
-    t0 = notes[[i for i in range(1, len(notes)) if notes[i][2] != notes[i - 1][2]][0] - 1][0] if len(plan['songs']) > 1 else None
-    if t0 is not None:
-        t1 = [n[0] for n in notes if n[2] == 1][0]; n = int((t1 - t0) * SR); tt = np.arange(n) / SR
+    idx = [i for i in range(1, len(notes)) if notes[i][2] != notes[i - 1][2]]
+    if idx:
+        t0 = plan['beats'][0][1]; t1 = notes[idx[0]][0]; n = int(max(t1 - t0, 0.2) * SR); tt = np.arange(n) / SR
         wn = np.convolve(np.random.default_rng(3).standard_normal(n), np.ones(50) / 50, mode='same')
-        at(t0 + 0.08, 0.6 * wn * np.sin(np.pi * tt / max(tt[-1], 1e-3)))
+        at(t0 + 0.05, 0.35 * wn * np.sin(np.pi * tt / max(tt[-1], 1e-3)))
     return out
 
 # ----------------------------------------------------------------------------- final video
