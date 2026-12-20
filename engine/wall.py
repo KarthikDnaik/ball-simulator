@@ -64,10 +64,10 @@ def make_plan(seed, songs=None, fams=None, genre='PHONK'):
         if i:
             dt = tn - notes[i - 1][0]; trans = notes[i - 1][2] != si
             if trans:
-                x = 0.85 if x < 0 else -0.85; z -= 1.25
+                x = 0.65 if x < 0 else -0.65; z -= 1.25
             else:
-                step = rng.uniform(0.55, 0.85) * dirx
-                if abs(x + step) > 0.9: dirx = -dirx; step = -step
+                step = rng.uniform(0.45, 0.7) * dirx
+                if abs(x + step) > 0.7: dirx = -dirx; step = -step
                 if rng.random() < 0.25: dirx = -dirx
                 x += step; z -= 0.62 + 0.6 * min(dt, 0.9)
         pts.append([x, 0.0, z])
@@ -256,13 +256,21 @@ def build(plan, work):
         hits.append((root, fm, tn))
     # decorative instruments of the same song's family, away from the marble's path (fill the frame like the reference)
     di = 1000
+    # keep empty patches of wall for the lettering all the way down (beside the marble path, opposite side)
+    reserved = []; zr_ = Pts[0][2] - 2.6
+    while zr_ > Pts[-1][2] - 0.5:
+        nb = [p[0] for p in Pts if abs(p[2] - zr_) < 0.5] or [Pts[int(np.argmin([abs(p[2] - zr_) for p in Pts]))][0]]
+        xr_ = 1.15 if min(abs(1.15 - x_) for x_ in nb) > min(abs(-1.15 - x_) for x_ in nb) else -1.15
+        reserved.append((xr_, zr_, 0.72, 0.36)); zr_ -= rng.uniform(1.4, 1.9)
+    def in_reserved(x, z, m=0.0):
+        return any(abs(x - a) < w + m and abs(z - b) < h + m for (a, b, w, h) in reserved)
     for si in range(2):
         idx = [i for i, n in enumerate(notes) if n[2] == si]
         zs = [Pts[i][2] for i in idx]
         for k in range(6):
             z = rng.uniform(min(zs) - 0.6, max(zs) + 0.6); x = rng.uniform(-1.9, 1.9)
             near = min(np.hypot(Pts[i][0] - x, Pts[i][2] - z) for i in idx)
-            if near < 1.15: continue
+            if near < 1.15 or in_reserved(x, z, 0.45): continue
             root, fm, top = instrument(plan['fams'][si], (x, 0.05, z), di, deco=True); di += 1
             occupied.append((x, z, 0.38))
             root.rotation_euler = (0, rng.uniform(-0.3, 0.3), 0)
@@ -294,7 +302,7 @@ def build(plan, work):
     for k in range(4):
         z = rng.uniform(Pts[-1][2] - 1, Pts[0][2] + 1); x = rng.uniform(-2.2, 0.4)
         near = min(np.hypot(p[0] - x - 0.8, p[2] - z) for p in Pts)
-        if near > 1.0: harp_rail(np.array([x, 0.08, z]), np.array([x + 1.7, 0.08, z + rng.uniform(-0.3, 0.3)]), deco=True)
+        if near > 1.0 and not any(in_reserved(x + u * 1.7, z, 0.3) for u in (0, 0.5, 1)): harp_rail(np.array([x, 0.08, z]), np.array([x + 1.7, 0.08, z + rng.uniform(-0.3, 0.3)]), deco=True)
 
     # ---------- 3D lettering on the wall
     def text3d(s, x, z, size, font, rot=0.0):
@@ -310,7 +318,7 @@ def build(plan, work):
         lines = s_.split('\n'); halfw = max(len(l) for l in lines) * size * 0.31; halfh = len(lines) * size * 0.6
         best = None
         for zz in np.linspace(z_pref + zr, z_pref - zr, 9):
-            for xx in np.linspace(-1.45 + halfw * 0.6, 1.45 - halfw * 0.6, 13):
+            for xx in np.linspace(-1.75 + halfw * 0.6, 1.75 - halfw * 0.6, 13):
                 c = free(xx, zz, halfw, halfh) - 0.02 * abs(zz - z_pref)
                 if best is None or c > best[0]: best = (c, xx, zz)
         if best[0] < need: return False
@@ -320,13 +328,15 @@ def build(plan, work):
     place("Guess\nall\nsongs", 'Kalam-Regular.ttf', 0.6, p0[2] + 2.0, 0.5, -0.05, need=-1)
     place(plan['genre'], 'ComicRelief-Bold.ttf', 0.62, p0[2] - 0.9, 1.4, 0.04, need=-0.05)
     place("@Ball_simulator", 'ComicRelief-Bold.ttf', 0.26, p0[2] - 1.6, 0.7, 0.05)
-    words = [("Like & Follow", 'Kalam-Regular.ttf', 0.34), ("subscribe", 'Kalam-Regular.ttf', 0.32), ("@Ball_simulator", 'ComicRelief-Bold.ttf', 0.25),
-             (plan['genre'], 'ComicRelief-Bold.ttf', 0.66), ("Like & Follow", 'Kalam-Regular.ttf', 0.34), ("subscribe", 'Kalam-Regular.ttf', 0.32)]
-    zt = p0[2] - 2.8; wi = 0
-    while zt > Pts[-1][2] - 1.5 and wi < 40:
+    words = [("Like &\nFollow", 'Kalam-Regular.ttf', 0.42), ("subscribe", 'Kalam-Regular.ttf', 0.42), ("@Ball_simulator", 'ComicRelief-Bold.ttf', 0.3),
+             (plan['genre'], 'ComicRelief-Bold.ttf', 0.5), ("Guess\nthe song", 'Kalam-Regular.ttf', 0.4), ("subscribe", 'Kalam-Regular.ttf', 0.42)]
+    wi = 0
+    for (xr_, zr_, w_, h_) in reserved:
         sw, f, sz = words[wi % len(words)]
-        if place(sw, f, sz, zt, 0.6, rng.uniform(-0.06, 0.06), need=0.0): wi += 1
-        zt -= rng.uniform(0.9, 1.3)
+        lines = sw.split('\n'); sz = min(sz, w_ / (max(len(l) for l in lines) * 0.25), h_ * 2 / (len(lines) * 1.1))
+        hw = max(len(l) for l in lines) * sz * 0.25; hh = len(lines) * sz * 0.6
+        if free(xr_, zr_, hw, hh) < 0.04: continue
+        text3d(sw, xr_, zr_, sz, f, rng.uniform(-0.06, 0.06)); occupied.append((xr_, zr_, max(hw, hh))); wi += 1
 
     # ---------- animation: marble roll + instrument wobble/flash
     sc.frame_start = 0; sc.frame_end = nfr - 1; sc.render.fps = FPS
@@ -362,7 +372,7 @@ def build(plan, work):
         return a
     cz = sm(tr[:, 2], 0.07); cx = sm(tr[:, 0], 0.04) * 0.45
     bpy.ops.object.camera_add(); cam = bpy.context.object; sc.camera = cam
-    cam.data.lens = 56; cam.data.sensor_fit = 'VERTICAL'; cam.data.sensor_height = 36
+    cam.data.lens = 46; cam.data.sensor_fit = 'VERTICAL'; cam.data.sensor_height = 36
     for f in range(nfr):
         tgt = Vector((cx[f], 0.1, cz[f] - 0.35))
         cp = tgt + Vector((-4.0, -8.8, 3.6))
