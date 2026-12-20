@@ -12,8 +12,9 @@ Score = views of posts at least 20 h old (likes/views as a tie-breaker). 70% exp
 import sys, os, json, random, datetime, statistics
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 HIST = os.path.join(HERE, '..', 'data', 'history.json')
-FAMS = ['cymbal', 'speaker', 'handpan', 'pad', 'bar']
-NTITLES = 8
+FAMS = ['speaker', 'drum', 'cube', 'handpan']   # wall.py (Satisfy3DVerse style, 20 Dec)
+NTITLES = 4
+NSONGS = 2
 
 def load():
     try: return json.load(open(HIST))
@@ -69,14 +70,15 @@ def pick(day, count):
             xm = [s for s in fresh if s in CHRISTMAS]
             if xm: songs.append(xm[0])
         for s_ in fresh:
-            if len(songs) == 3: break
+            if len(songs) == NSONGS: break
             if s_ not in songs and not (month == 12 and s_ in CHRISTMAS and any(x in CHRISTMAS for x in songs)): songs.append(s_)
         for s_ in fresh:
-            if len(songs) == 3: break
+            if len(songs) == NSONGS: break
             if s_ not in songs: songs.append(s_)
-        rng.shuffle(songs)
+        if month == 12 and songs and songs[0] in CHRISTMAS: songs = songs[:1] + sorted(songs[1:], key=lambda _: rng.random())  # Karthik (20 Dec): jingle-bells trend -> Christmas song opens the video
+        else: rng.shuffle(songs)
         used |= set(songs); today |= set(songs)
-        fams = pick_ranked(FAMS, tf, 3, rng, explore)
+        fams = pick_ranked(FAMS, tf, NSONGS, rng, explore)
         ti = pick_ranked(list(range(NTITLES)), tt, 1, rng, explore if i == 0 else 0.5)[0]
         why = (f"songs avg views {[round(ts[s][0]) if s in ts else 'new' for s in songs]}, "
                f"title #{ti} avg {round(tt[ti][0]) if ti in tt else 'new'}")

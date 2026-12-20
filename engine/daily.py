@@ -51,8 +51,8 @@ def job(i):
             L = learned[i]; extra = ['--songs', '|'.join(L['songs']), '--fams', ','.join(L['fams'])]
             ti = L['title_idx']
         else: ti = tidx[i]
-        r = subprocess.run([sys.executable, os.path.join(here, 'marble.py'), 'all', '--seed', str(base + i),
-                            '--variant', str(tidx[i]), '--title-idx', str(ti), '--work', os.path.join(outdir, f'work{i+1}'),
+        r = subprocess.run([sys.executable, os.path.join(here, 'wall.py'), 'all', '--seed', str(base + i),
+                            '--title-idx', str(ti), '--work', os.path.join(outdir, f'work{i+1}'),
                             '--out', v, '--meta', j] + extra, capture_output=True, text=True)
     elif m == 'mosaic':
         sys.path.insert(0, here); import mosaic as _mo

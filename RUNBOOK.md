@@ -13,15 +13,19 @@ ffmpeg must be on PATH.
 ## Render
 Since 9 Dec 2026 BOTH daily slots are `marble` (3D marble music machine, "Guess all songs", Blender/Cycles in
 `engine/marble.py`, rendered one after the other). Karthik: marble only, nothing else.
-Since 14 Dec the render is higher quality (640x1138, 8 spp, motion blur, sharpened 1080p): ~2-2.5 h PER VIDEO on 2 CPUs,
-so the task starts at 04:07 IST. Render in background chunks (`marble.py render --start A --end B` is resumable) and poll;
+Since 20 Dec the marble videos use `engine/wall.py` (Karthik: "perform exactly like" the Satisfy3DVerse reference):
+white wall, glossy striped marble on harp rails, instruments (speaker/drum/cube/handpan) pinned to the wall that wobble and
+flash on each hit, 3D hand-lettered text ("Guess all songs", PHONK, @Ball_simulator, Like & Follow, subscribe), 2 songs
+per video in a phonk arrangement with sleigh bells (jingle-bells trend), 720x1280 Cycles 12 spp + motion blur, upscaled
+to 1080x1920, seamless loop. ~7.5 s/frame, ~516 frames = ~65-75 min PER VIDEO on 2 CPUs; the task starts at 04:07 IST.
+marble.py is the old engine, kept only for reference. Render in background chunks (`wall.py render --start A --end B` is resumable) and poll;
 never lower the quality to save time - if v1 is late, post it at the first allowed time after 11:00.
 
 ### Learn from the numbers first (every run)
 1. Buffer `list_posts` for channel Ball_simulator, status sent, last 21 days, `includeMetrics: true`. Write
    `[{post_id, views, likes, sent_at}]` to /tmp/metrics.json and run `python3 engine/learn.py update /tmp/metrics.json`.
 2. `engine/daily.py` calls `learn.py pick` itself. Songs: 36 public-domain melodies, and a song never returns until ~12 other
-   videos have gone out (Karthik: don't use the same music every time); in December each video has one Christmas song.
+   videos have gone out (Karthik: don't use the same music every time); 2 songs per video; in December the first song is a Christmas song.
    Instrument families and title template come from what got the most views (70% best, 30% something new). The choice is saved in the output folder as learned_plan.json.
 3. After each Buffer post is created: `python3 engine/learn.py add YYYY-MM-DD 11:00|14:00 <post_id> <vN.json>`.
 4. Commit `data/history.json` to main and push. Put `python3 engine/learn.py report` output in the summary to Karthik.
@@ -33,8 +37,8 @@ nohup python3 engine/daily.py YYYY-MM-DD /home/claude/out 2 > /home/claude/out.l
 # poll every ~9 min:  ls /home/claude/out/work*/frames | wc -l ; ls /home/claude/out/manifest.json
 ```
 The marble frames are resumable: if the process dies, rerun
-`python3 engine/marble.py render --work /home/claude/out/workN` then
-`python3 engine/marble.py final --work /home/claude/out/workN --out /home/claude/out/vN.mp4 --meta /home/claude/out/vN.json --title-idx <idx>`
+`python3 engine/wall.py render --work /home/claude/out/workN` then
+`python3 engine/wall.py final --work /home/claude/out/workN --out /home/claude/out/vN.mp4 --meta /home/claude/out/vN.json --title-idx <idx>`
 and patch manifest.json from vN.json. If a marble video is not ready ~10 min before its slot, schedule it at the first allowed
 time after it is ready (same limit rules).
 Check `/home/claude/out/manifest.json`: every entry needs a `title` and no `error`. Re-run a failed evolve with
