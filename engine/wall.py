@@ -314,7 +314,7 @@ def build(plan, work):
     words = [("Like & Follow", 'Kalam-Regular.ttf', 0.34), ("subscribe", 'Kalam-Regular.ttf', 0.32), ("@Ball_simulator", 'ComicRelief-Bold.ttf', 0.25),
              (plan['genre'], 'ComicRelief-Bold.ttf', 0.66), ("Like & Follow", 'Kalam-Regular.ttf', 0.34), ("subscribe", 'Kalam-Regular.ttf', 0.32)]
     zt = p0[2] - 2.8; wi = 0
-    while zt > Pts[-1][2] - 1.5 and wi < 12:
+    while zt > Pts[-1][2] - 1.5 and wi < 40:
         sw, f, sz = words[wi % len(words)]
         if place(sw, f, sz, zt, 0.6, rng.uniform(-0.06, 0.06), need=0.0): wi += 1
         zt -= rng.uniform(0.9, 1.3)
