@@ -86,6 +86,8 @@ Verify one with `curl -sIL <url> | grep -i -E "^HTTP|content-length"` (expect 20
   16 Dec post); v2 saved as a draft. The unposted drafts' files (15, 16, 17 Dec v2) were kept on the `media` branch.
 - 18 Dec 2026: v1 scheduled straight at 14:20 (24 h + 5 min after the 17 Dec post), v2 saved as a draft without trying
   (cap 1/24 h). media branch rebuilt keeping the draft files (15-17 Dec v2) + 18 Dec v1/v2.
+- 21 Dec 2026: no posts on 19/20 Dec, so v1 went at 11:00 normally; v2 at 14:00 refused again ("maximum ... in a day (1)"),
+  saved as a draft. wall.py renders were slower than estimated: ~15 s/frame, v1 451 frames (~115 min), v2 591 frames (~150 min).
 - create_post: mode `customScheduled`, schedulingType `automatic`, `dueAt` e.g. `2026-11-28T08:00:00+05:30`,
   text = manifest description, assets `[{video:{url}}]`,
   metadata.youtube = {type: "short", title: manifest title, categoryId: "24", privacy: "public", madeForKids: false, notifySubscribers: true}.
