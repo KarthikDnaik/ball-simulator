@@ -21,6 +21,9 @@ props from Sketchfab (CC0/CC-BY) and public-domain paintings (Art Institute of C
 engine/assets/themes/<theme>/ with credits.json (download more with engine/assets_fetch.py; needs a Sketchfab token in
 ~/.sketchfab_token, never commit it). Credits for the props used go into the description automatically: keep them.
 No theme repeats within the last 3 posts, v1 and v2 always differ.
+Themed renders are heavier (~18 s/frame here, maybe ~35 s/frame in the scheduled box): the task now starts at 00:07 IST.
+Render v1 first and schedule it as soon as it is ready; if v2 cannot be ready by ~13:45 IST, post v2 when it is done
+(same day) rather than skipping it.
 
 MUSIC (since 21 Dec, Karthik: "trending songs in every video, fair and square, no copyright excuses"):
 every video uses a real popular NoCopyrightSounds song (Cradles, Royalty, On & On, Mortals, Fearless, Heroes Tonight,
