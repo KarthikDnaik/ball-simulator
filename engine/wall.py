@@ -795,6 +795,9 @@ def finalize(work, out_path, meta_path, title_idx=0):
     if p.wait() != 0: raise SystemExit('ffmpeg failed')
     os.replace(tmp, out_path); os.remove(wav)
     title = TITLES[(title_idx or 0) % len(TITLES)]
+    if plan.get('audio'):   # one real song per video
+        title = (title.replace('Guess all songs', 'Guess the song').replace('guess the songs', 'guess the song')
+                 .replace('Can you guess the songs?', 'Can you guess the song?').replace('guess them all!', 'guess it!'))
     desc = (f"A marble falls through a wall of speakers, drums and cubes, and every hit plays the next note. "
             f"Can you guess both songs? Comment your answers! 🎵\n\nSatisfying marble music, new one every day. "
             f"Subscribe for tomorrow's songs!\n\n#guessthesong #marblemusic #phonk #satisfying #simulation #shorts")
