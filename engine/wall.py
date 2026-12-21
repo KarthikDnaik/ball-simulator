@@ -146,6 +146,23 @@ def rail_point(p0, p1, s):
     return p + np.array([0, 0, 0.22 * math.sin(s * math.pi * 2.0) * min(1, L / 2) - 0.12 * math.sin(s * math.pi)])
 
 # ----------------------------------------------------------------------------- scene
+THEMES = json.load(open(os.path.join(HERE, 'themes.json')))
+def theme_dir(name): return os.path.join(HERE, 'assets', 'themes', name)
+def choose_theme(track, seed, avoid=()):
+    """Karthik (21 Dec, 2nd reference = BK3D Game-of-Thrones wall): every video gets its OWN themed wall that fits the song
+    (real Sketchfab props, public-domain paintings in frames, palette, particles). Song words/moods decide; no repeats."""
+    t = ((track or {}).get('title', '') + ' ' + ' '.join((track or {}).get('moods', []) or [])).lower()
+    rules = [('royal', ('royal', 'king', 'queen', 'crown', 'empire')), ('horror', ('devil', 'mortal', 'cradle', 'demon', 'blank', 'invisible', 'dark', 'ghost')),
+             ('space', ('sky', 'ark', 'star', 'space', 'shine', 'light', 'dream', 'heaven', 'moon', 'cloud')),
+             ('samurai', ('fear', 'invinc', 'hero', 'warrior', 'fight', 'blade', 'control')), ('ocean', ('on & on', 'savannah', 'ocean', 'sea', 'wave', 'where we')),
+             ('dragon', ('dragon', 'fire', 'burn', 'legend', 'myth', 'why we lose')), ('egypt', ('egypt', 'desert', 'gold', 'nekozilla')),
+             ('jungle', ('feel good', 'jungle', 'wild', 'tropic', 'summer'))]
+    ok = [n for n in THEMES if os.path.exists(os.path.join(theme_dir(n), 'credits.json'))] or list(THEMES)
+    for name, keys in rules:
+        if name in ok and name not in avoid and any(k in t for k in keys): return name
+    pool = [n for n in ok if n not in avoid] or ok
+    return pool[seed % len(pool)]
+
 def build(plan, work):
     import bpy, mathutils
     from mathutils import Vector
@@ -182,16 +199,21 @@ def build(plan, work):
     brass = mat('brass', (0.95, 0.72, 0.35), 1, 0.2)
     white = mat('white', (0.95, 0.95, 0.95), 0, 0.45)
     black = mat('black', (0.02, 0.02, 0.02), 0.2, 0.3, coat=0.5)
-    letters = mat('letters', (0.06, 0.06, 0.065), 0.25, 0.35, coat=0.4)
-    plastic = {k: mat('pl_' + k, c, 0, 0.32, coat=0.6) for k, c in {
-        'orange': (1.0, 0.33, 0.05), 'blue': (0.05, 0.55, 0.95), 'green': (0.25, 0.85, 0.35),
-        'pink': (1.0, 0.12, 0.55), 'lime': (0.35, 0.95, 0.2), 'tang': (1.0, 0.42, 0.05)}.items()}
+    TH = THEMES.get(plan.get('theme') or '', None)
+    dark_wall = bool(TH) and sum(TH['wall']) < 1.2
+    letters = mat('letters', (0.9, 0.88, 0.8) if dark_wall else (0.06, 0.06, 0.065), 0.25, 0.35, coat=0.4)
+    pal = {'orange': (1.0, 0.33, 0.05), 'blue': (0.05, 0.55, 0.95), 'green': (0.25, 0.85, 0.35),
+           'pink': (1.0, 0.12, 0.55), 'lime': (0.35, 0.95, 0.2), 'tang': (1.0, 0.42, 0.05)}
+    if TH:
+        A, B = [tuple(c) for c in TH['blocks']]; mixc = tuple((a + b) / 2 for a, b in zip(A, B))
+        pal = {'orange': A, 'blue': B, 'green': A, 'pink': B, 'lime': A, 'tang': mixc}
+    plastic = {k: mat('pl_' + k, c, 0, 0.32, coat=0.6) for k, c in pal.items()}
 
     # ---------- wall + world + light
     zmin, zmax = min(p[2] for p in plan['pts']) - 8, max(p[2] for p in plan['pts']) + 6
     bpy.ops.mesh.primitive_plane_add(size=1, location=(0, WALLY, (zmin + zmax) / 2), rotation=(math.pi / 2, 0, 0))
     wall = bpy.context.object; wall.scale = (40, zmax - zmin + 10, 1)
-    put(wall, mat('wall', (0.9, 0.9, 0.89), 0, 0.9))
+    put(wall, mat('wall', tuple(TH['wall']) if TH else (0.9, 0.9, 0.89), 0, 0.9))
     w = bpy.data.worlds.new('w'); sc.world = w
     try: w.use_nodes = True
     except Exception: pass
@@ -220,6 +242,9 @@ def build(plan, work):
     cr = nt.nodes.new('ShaderNodeValToRGB')
     cr.color_ramp.elements[0].position = 0.42; cr.color_ramp.elements[0].color = (0.75, 0.03, 0.01, 1)
     cr.color_ramp.elements[1].position = 0.52; cr.color_ramp.elements[1].color = (1.0, 0.42, 0.06, 1)
+    if TH:
+        cc = TH['core']; cr.color_ramp.elements[1].color = (cc[0], cc[1], cc[2], 1)
+        cr.color_ramp.elements[0].color = (cc[0] * 0.45, cc[1] * 0.45, cc[2] * 0.45, 1)
     nt.links.new(wv.outputs['Fac'], cr.inputs['Fac']); nt.links.new(cr.outputs['Color'], b.inputs['Base Color'])
     ball = put(bpy.context.object, core_m); ball.name = 'marble'; ball.rotation_mode = 'QUATERNION'
 
@@ -312,7 +337,7 @@ def build(plan, work):
     while zr_ > Pts[-1][2] - 0.5:
         nb = [p[0] for p in Pts if abs(p[2] - zr_) < 0.4] or [Pts[int(np.argmin([abs(p[2] - zr_) for p in Pts]))][0]]
         xr_ = 1.0 if min(abs(1.0 - x_) for x_ in nb) > min(abs(-1.0 - x_) for x_ in nb) else -1.0
-        reserved.append((xr_, zr_, 0.85, 0.32)); zr_ -= rng.uniform(1.1, 1.5)
+        reserved.append((xr_, zr_, 0.85, 0.42)); zr_ -= rng.uniform(1.15, 1.5)
     def in_reserved(x, z, m=0.0):
         return any(abs(x - a) < w + m and abs(z - b) < h + m for (a, b, w, h) in reserved)
     for si in range(2):
@@ -381,13 +406,79 @@ def build(plan, work):
     place("@Ball_simulator", 'ComicRelief-Bold.ttf', 0.26, p0[2] - 1.6, 0.7, 0.05)
     words = [("Like &\nFollow", 'Kalam-Regular.ttf', 0.42), ("subscribe", 'Kalam-Regular.ttf', 0.42), ("@Ball_simulator", 'ComicRelief-Bold.ttf', 0.3),
              (plan['genre'], 'ComicRelief-Bold.ttf', 0.5), ("Guess\nthe song", 'Kalam-Regular.ttf', 0.4), ("subscribe", 'Kalam-Regular.ttf', 0.42)]
-    wi = 0
-    for (xr_, zr_, w_, h_) in reserved:
+    # ---------- themed decor: real Sketchfab props + public-domain paintings in black frames
+    cred = json.load(open(os.path.join(theme_dir(plan['theme']), 'credits.json'))) if TH and os.path.exists(os.path.join(theme_dir(plan['theme']), 'credits.json')) else {'models': [], 'paintings': []}
+    paints = list(cred['paintings']); rng.shuffle(paints); models = list(cred['models']); rng.shuffle(models)
+    used_credit = {'models': [], 'paintings': []}
+    frame_m = mat('frame', (0.015, 0.015, 0.015), 0.1, 0.35, coat=0.3)
+    def painting(pi, x, z, wmax, hmax):
+        P_ = paints[pi % len(paints)]; asp = P_.get('aspect', 1.33)
+        w_ = min(wmax, hmax * asp); h_ = w_ / asp
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(x, WALLY - 0.03, z)); fr = bpy.context.object
+        fr.scale = (w_ + 0.09, 0.05, h_ + 0.09); bv = fr.modifiers.new('b', 'BEVEL'); bv.width = 0.01; bv.segments = 2; put(fr, frame_m)
+        bpy.ops.mesh.primitive_plane_add(size=1, location=(x, WALLY - 0.058, z), rotation=(math.pi / 2, 0, 0)); pl = bpy.context.object
+        pl.scale = (w_, h_, 1)
+        im = bpy.data.materials.new('img'); im.use_nodes = True; tnt = im.node_tree; bsdf = tnt.nodes.get('Principled BSDF')
+        tx = tnt.nodes.new('ShaderNodeTexImage'); tx.image = bpy.data.images.load(os.path.join(theme_dir(plan['theme']), P_['file']))
+        tnt.links.new(tx.outputs['Color'], bsdf.inputs['Base Color']); bsdf.inputs['Roughness'].default_value = 0.55
+        pl.data.materials.append(im)
+        if P_ not in used_credit['paintings']: used_credit['paintings'].append(P_)
+        return w_ / 2, h_ / 2
+    def prop(mi, x, z, size):
+        M_ = models[mi % len(models)]
+        before = set(bpy.data.objects)
+        try: bpy.ops.import_scene.gltf(filepath=os.path.join(theme_dir(plan['theme']), M_['file']))
+        except Exception as e: print('prop import failed', M_['file'], e, file=sys.stderr); return None
+        new = [o for o in bpy.data.objects if o not in before]
+        for o in new:
+            if o.type in ('CAMERA', 'LIGHT'): bpy.data.objects.remove(o, do_unlink=True)
+        new = [o for o in new if o.name in bpy.data.objects]
+        for o in new:
+            o.animation_data_clear()
+        bpy.context.view_layer.update()
+        pts_ = [o.matrix_world @ Vector(c) for o in new if o.type == 'MESH' for c in o.bound_box]
+        if not pts_: return None
+        lo = Vector((min(p.x for p in pts_), min(p.y for p in pts_), min(p.z for p in pts_)))
+        hi = Vector((max(p.x for p in pts_), max(p.y for p in pts_), max(p.z for p in pts_)))
+        dim = hi - lo; k = size / max(dim.x, dim.z, 1e-6)
+        k = min(k, 0.9 / max(dim.y, 1e-6))          # never sticks out more than 0.9 from the wall
+        root_ = bpy.data.objects.new('prop', None); sc.collection.objects.link(root_)
+        ctr = (lo + hi) / 2
+        for o in new:
+            if o.parent is None:
+                mw = o.matrix_world.copy(); o.parent = root_; o.matrix_world = mw
+        root_.scale = (k, k, k)
+        root_.location = (x - ctr.x * k, WALLY - 0.02 - hi.y * k, z - ctr.z * k)
+        if M_ not in used_credit['models']: used_credit['models'].append(M_)
+        return dim.x * k / 2, dim.z * k / 2
+    kinds = []
+    for j in range(len(reserved)):
+        kinds.append(['prop', 'paint', 'text', 'paint', 'prop', 'paint', 'text'][j % 7] if TH else 'text')
+    pi_ = 0; mi_ = 0; wi = 0
+    for (xr_, zr_, w_, h_), kd in zip(reserved, kinds):
+        if kd == 'paint' and paints:
+            if free(xr_, zr_, 0.5, 0.36) < -0.05: kd = 'text'
+            else:
+                hw, hh = painting(pi_, xr_, zr_, 1.2, 0.8); pi_ += 1; occupied.append((xr_, zr_, max(hw, hh) * 0.9)); continue
+        if kd == 'prop' and models:
+            if free(xr_, zr_, 0.5, 0.5) < -0.1: kd = 'text'
+            else:
+                r_ = prop(mi_, xr_ * 0.8, zr_, 1.45); mi_ += 1
+                if r_: occupied.append((xr_ * 0.8, zr_, max(r_))); continue
         sw, f, sz = words[wi % len(words)]
+        if kd == 'skip': continue
         lines = sw.split('\n'); sz = min(sz, w_ / (max(len(l) for l in lines) * 0.25), h_ * 2 / (len(lines) * 1.1))
         hw = max(len(l) for l in lines) * sz * 0.25; hh = len(lines) * sz * 0.6
         if free(xr_, zr_, hw, hh) < 0.02: continue
         text3d(sw, xr_, zr_, sz, f, rng.uniform(-0.06, 0.06)); occupied.append((xr_, zr_, max(hw, hh))); wi += 1
+
+    if TH and paints:
+        zz = Pts[0][2] + 1.5
+        while zz > Pts[-1][2] - 1.0:
+            for xx in (-1.45, 1.45):
+                if free(xx, zz, 0.42, 0.32) > 0.04 and rng.random() < 0.7:
+                    hw, hh = painting(pi_, xx, zz, 0.95, 0.66); pi_ += 1; occupied.append((xx, zz, max(hw, hh) * 0.9))
+            zz -= 0.9
 
     # ---------- animation: marble roll + instrument wobble/flash
     sc.frame_start = 0; sc.frame_end = nfr - 1; sc.render.fps = FPS
@@ -449,6 +540,31 @@ def build(plan, work):
     for m in bpy.data.materials:
         try: m.cycles.emission_sampling = 'NONE'
         except Exception: pass
+    # ---------- floating particles (embers / gold dust / stars / petals / bubbles / leaves) like the BK3D reference
+    if TH and TH.get('particles'):
+        kind = TH['particles']
+        pc = {'embers': ((1.0, 0.45, 0.08), 9.0), 'gold': ((1.0, 0.8, 0.3), 6.0), 'stars': ((0.9, 0.95, 1.0), 8.0),
+              'sakura': ((1.0, 0.62, 0.75), 0.0), 'bubbles': ((0.85, 0.95, 1.0), 0.0), 'leaves': ((0.35, 0.7, 0.2), 0.0)}[kind]
+        pm = mat('particle', pc[0], 0, 0.3, emis=pc[0] if pc[1] else None, es=pc[1])
+        if kind == 'bubbles': pm = mat('bubble', (0.9, 0.97, 1.0), 0, 0.02, trans=0.9, ior=1.33)
+        zlo, zhi = min(p[2] for p in Pts) - 2.0, max(p[2] for p in Pts) + 3.0
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=0.014 if kind in ('embers', 'gold', 'stars') else 0.03)
+        base = bpy.context.object; put(base, pm)
+        if kind in ('sakura', 'leaves'): base.scale = (1.0, 0.25, 0.7)
+        n_par = int(26 * (zhi - zlo) / 4)
+        for k in range(n_par):
+            o = base if k == 0 else base.copy()
+            if k: sc.collection.objects.link(o)
+            x0, y0, z0 = rng.uniform(-1.6, 1.6), rng.uniform(WALLY - 0.9, WALLY - 0.08), rng.uniform(zlo, zhi)
+            dz = (1.0 if kind in ('embers', 'gold', 'bubbles') else -0.8) * rng.uniform(0.6, 1.4)
+            o.location = (x0, y0, z0); o.keyframe_insert('location', frame=0)
+            o.location = (x0 + rng.uniform(-0.4, 0.4), y0, z0 + dz * nfr / FPS / 6); o.keyframe_insert('location', frame=nfr - 1)
+            o.rotation_euler = (rng.uniform(0, 6), rng.uniform(0, 6), rng.uniform(0, 6))
+            if o.animation_data and o.animation_data.action and hasattr(o.animation_data.action, 'fcurves'):
+                for fc in o.animation_data.action.fcurves:
+                    for kp in fc.keyframe_points: kp.interpolation = 'LINEAR'
+    json.dump(used_credit if TH else {'models': [], 'paintings': []}, open(os.path.join(work, 'decor_credits.json'), 'w'), indent=1, ensure_ascii=False)
+
     r.image_settings.file_format = 'PNG'; r.image_settings.compression = 15
     os.makedirs(os.path.join(work, 'frames'), exist_ok=True)
     r.filepath = os.path.join(work, 'frames', '####')
@@ -612,6 +728,14 @@ def synth_audio(plan, total):
     return out
 
 # ----------------------------------------------------------------------------- final video
+def decor_credits(work):
+    p = os.path.join(work, 'decor_credits.json')
+    if not os.path.exists(p): return ''
+    c = json.load(open(p)); out = []
+    for m in c.get('models', []): out.append(f"3D model: \"{m['name']}\" by {m['user']} ({m['license']}) {m['url']}")
+    if c.get('paintings'): out.append('Paintings (public domain, Art Institute of Chicago): ' + '; '.join(f"{p['title']}" for p in c['paintings'])[:300])
+    return ('\n\n' + '\n'.join(out)) if out else ''
+
 def finalize(work, out_path, meta_path, title_idx=0):
     plan = json.load(open(os.path.join(work, 'plan.json')))
     files = sorted(glob.glob(os.path.join(work, 'frames', '*.png')))
@@ -652,9 +776,9 @@ def finalize(work, out_path, meta_path, title_idx=0):
         tr = plan['track']
         desc = (f"A marble falls down a wall of speakers, drums and cubes and lands on every beat of {tr['title']} 🎵 "
                 f"Did you recognise the song? Comment below!\n\nSatisfying marble music, new one every day. Subscribe! "
-                f"\n\n{plan['credit']}\n\n#marblemusic #satisfying #ncs #{plan['genre'].lower()} #simulation #shorts")
+                f"\n\n{plan['credit']}{decor_credits(work)}\n\n#marblemusic #satisfying #ncs #{plan['genre'].lower()} #simulation #shorts")
     meta = dict(mode='marble', engine='wall', seed=plan['seed'], duration=round(nfr / FPS, 2), title=title[:100],
-                description=desc, songs=plan['songs'], instruments=plan['fams'], title_idx=(title_idx or 0) % len(TITLES), track=plan.get('track'))
+                description=desc, songs=plan['songs'], instruments=plan['fams'], title_idx=(title_idx or 0) % len(TITLES), track=plan.get('track'), theme=plan.get('theme'))
     json.dump(meta, open(meta_path, 'w'), ensure_ascii=False, indent=1)
     return meta
 
@@ -665,6 +789,7 @@ if __name__ == '__main__':
     ap.add_argument('--out'); ap.add_argument('--meta'); ap.add_argument('--title-idx', type=int, default=0)
     ap.add_argument('--songs'); ap.add_argument('--fams'); ap.add_argument('--genre', default='PHONK')
     ap.add_argument('--ncs', help="'auto' or an ncs.io slug: use a real NCS song (default auto)", default='auto')
+    ap.add_argument('--theme', help='force a theme from themes.json')
     ap.add_argument('--start', type=int, default=0); ap.add_argument('--end', type=int, default=10 ** 6)
     a = ap.parse_args()
     os.makedirs(a.work, exist_ok=True)
@@ -680,6 +805,14 @@ if __name__ == '__main__':
             except Exception as e:   # ncs.io unreachable: keep the day's post going with the synth melodies, and say so
                 print('NCS FAILED, synth music used:', e, file=sys.stderr); info = None
         plan = make_plan(a.seed, a.songs.split('|') if a.songs else None, a.fams.split(',') if a.fams else None, a.genre, info)
+        TU = '/tmp/themes_used.txt'
+        avoid = set(open(TU).read().split()) if os.path.exists(TU) else set()
+        try:
+            hist = json.load(open(os.path.join(HERE, '..', 'data', 'history.json')))
+            avoid |= {e.get('theme') for e in hist[-3:] if e.get('theme')}
+        except Exception: pass
+        plan['theme'] = a.theme or choose_theme((info or {}).get('track'), a.seed, avoid)
+        open(TU, 'a').write(plan['theme'] + '\n')
         plan['nfr'] = build(plan, a.work)
         json.dump(plan, open(os.path.join(a.work, 'plan.json'), 'w'))
         print('built', plan['songs'], plan['fams'], plan['nfr'], 'frames', file=sys.stderr)

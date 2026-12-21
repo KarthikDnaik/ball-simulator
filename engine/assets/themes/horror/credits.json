@@ -1,0 +1,111 @@
+{
+ "models": [
+  {
+   "uid": "1a9db900738d44298b0bc59f68123393",
+   "name": "Skull downloadable",
+   "user": "martinjario",
+   "username": "martinjario",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-1a9db900738d44298b0bc59f68123393",
+   "faces": 31016,
+   "likes": 4625,
+   "file": "1a9db900738d44298b0bc59f68123393.glb",
+   "query": "skull"
+  },
+  {
+   "uid": "92bb9f59fd9046b1beb9dca6b21489e2",
+   "name": "Candles",
+   "user": "thegraphicsgeek",
+   "username": "thegraphicsgeek",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-92bb9f59fd9046b1beb9dca6b21489e2",
+   "faces": 22564,
+   "likes": 1038,
+   "file": "92bb9f59fd9046b1beb9dca6b21489e2.glb",
+   "query": "candle"
+  }
+ ],
+ "paintings": [
+  {
+   "id": 8076,
+   "title": "Death and the Young Mother, from Revue Fantaisiste",
+   "artist": "Rodolphe Bresdin",
+   "file": "p8076.jpg",
+   "aspect": 0.7353333333333333,
+   "source": "https://www.artic.edu/artworks/8076",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 51417,
+   "title": "The Dead Mother and Her Child",
+   "artist": "Edvard Munch (Norwegian, 1863-1944)",
+   "file": "p51417.jpg",
+   "aspect": 1.3901760889712698,
+   "source": "https://www.artic.edu/artworks/51417",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 2077,
+   "title": "The Death",
+   "artist": "After John Dean Paul (English, 1775-1852)",
+   "file": "p2077.jpg",
+   "aspect": 1.5864621893178212,
+   "source": "https://www.artic.edu/artworks/2077",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 41054,
+   "title": "Witches",
+   "artist": "Jean Veber",
+   "file": "p41054.jpg",
+   "aspect": 1.2458471760797343,
+   "source": "https://www.artic.edu/artworks/41054",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 11,
+   "title": "Self-Portrait",
+   "artist": "Walter Shirlaw (American, 1838\u20131909)",
+   "file": "p11.jpg",
+   "aspect": 0.7654336415896026,
+   "source": "https://www.artic.edu/artworks/11",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 27,
+   "title": "Remembrance of Italy",
+   "artist": "Jean-Baptiste-Camille Corot (French, 1796-1875)",
+   "file": "p27.jpg",
+   "aspect": 0.6924444444444444,
+   "source": "https://www.artic.edu/artworks/27",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 154235,
+   "title": "The Girl by the Window",
+   "artist": "Edvard Munch (Norwegian, 1863\u20131944)",
+   "file": "p154235.jpg",
+   "aspect": 0.6764830209947865,
+   "source": "https://www.artic.edu/artworks/154235",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 110867,
+   "title": "Tight-Rope Walker",
+   "artist": "Jean Louis Forain (French, 1852\u20131931)",
+   "file": "p110867.jpg",
+   "aspect": 0.8093333333333333,
+   "source": "https://www.artic.edu/artworks/110867",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 64754,
+   "title": "Moonrise",
+   "artist": "George Inness (American, 1825\u20131894)",
+   "file": "p64754.jpg",
+   "aspect": 0.8342222222222222,
+   "source": "https://www.artic.edu/artworks/64754",
+   "license": "CC0 (public domain)"
+  }
+ ]
+}

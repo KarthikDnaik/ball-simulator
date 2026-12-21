@@ -1,0 +1,126 @@
+{
+ "models": [
+  {
+   "uid": "2ef4c45caa35450db1b876a7f94ff79d",
+   "name": "Thor and the Midgard Serpent",
+   "user": "Mr. The Rich",
+   "username": "MrTheRich",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-2ef4c45caa35450db1b876a7f94ff79d",
+   "faces": 44811,
+   "likes": 1645,
+   "file": "2ef4c45caa35450db1b876a7f94ff79d.glb",
+   "query": "medieval sword"
+  },
+  {
+   "uid": "b390b4046d6c46beb811c8c9e21014d4",
+   "name": "Winged Dragon, one of pair, 5th-4th century BCE",
+   "user": "Minneapolis Institute of Art",
+   "username": "artsmia",
+   "license": "CC0 Public Domain",
+   "url": "https://sketchfab.com/3d-models/none-b390b4046d6c46beb811c8c9e21014d4",
+   "faces": 63972,
+   "likes": 319,
+   "file": "b390b4046d6c46beb811c8c9e21014d4.glb",
+   "query": "dragon head"
+  },
+  {
+   "uid": "9e80d8eaf71e454594b26def4d558231",
+   "name": "Wooden Dragon",
+   "user": "klava88",
+   "username": "klava88",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-9e80d8eaf71e454594b26def4d558231",
+   "faces": 39988,
+   "likes": 127,
+   "file": "9e80d8eaf71e454594b26def4d558231.glb",
+   "query": "dragon statue"
+  },
+  {
+   "uid": "b2662f2666a844e8a1bd0e7c4a7672d8",
+   "name": "Chevalier Sword",
+   "user": "rubenve",
+   "username": "rubenve",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-b2662f2666a844e8a1bd0e7c4a7672d8",
+   "faces": 4002,
+   "likes": 1335,
+   "file": "b2662f2666a844e8a1bd0e7c4a7672d8.glb",
+   "query": "medieval sword"
+  }
+ ],
+ "paintings": [
+  {
+   "id": 15468,
+   "title": "Saint George and the Dragon",
+   "artist": "Bernat Martorell (Spanish, active from 1427\u2013died 1452)",
+   "file": "p15468.jpg",
+   "aspect": 0.6240076518412243,
+   "source": "https://www.artic.edu/artworks/15468",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 142526,
+   "title": "Milarepa on Mount Kailash",
+   "artist": "Tibet",
+   "file": "p142526.jpg",
+   "aspect": 0.7093572778827977,
+   "source": "https://www.artic.edu/artworks/142526",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 90071,
+   "title": "Triptych of the Crucifixion with Saints Anthony, Christopher, James and George",
+   "artist": "Netherlandish or German; possibly Rhenish",
+   "file": "p90071.jpg",
+   "aspect": 1.4374700527072353,
+   "source": "https://www.artic.edu/artworks/90071",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 93394,
+   "title": "Battle Scene",
+   "artist": "Joseph Louis Hippolyte Bellang\u00e9 (French, 1800\u20131866)",
+   "file": "p93394.jpg",
+   "aspect": 1.2106666666666666,
+   "source": "https://www.artic.edu/artworks/93394",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 111618,
+   "title": "The Battle of Zama",
+   "artist": "After Cornelis Cort (Netherlandish, 1533\u20131578)",
+   "file": "p111618.jpg",
+   "aspect": 1.3235555555555556,
+   "source": "https://www.artic.edu/artworks/111618",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 105466,
+   "title": "The Battle between the Gods and the Giants",
+   "artist": "Joachim Antonisz. Wtewael (Dutch, c. 1566\u20131638)",
+   "file": "p105466.jpg",
+   "aspect": 1.2916220269980716,
+   "source": "https://www.artic.edu/artworks/105466",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 4043,
+   "title": "The Third Tournament, with Knights Breaking Lances",
+   "artist": "Lucas Cranach the Elder",
+   "file": "p4043.jpg",
+   "aspect": 1.4367816091954022,
+   "source": "https://www.artic.edu/artworks/4043",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 58702,
+   "title": "The Dream of Paris",
+   "artist": "Monogrammist PG (Germany, active c. 1525\u201350)",
+   "file": "p58702.jpg",
+   "aspect": 0.6371513353115728,
+   "source": "https://www.artic.edu/artworks/58702",
+   "license": "CC0 (public domain)"
+  }
+ ]
+}

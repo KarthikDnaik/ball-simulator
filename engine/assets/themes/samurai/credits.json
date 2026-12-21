@@ -1,0 +1,123 @@
+{
+ "models": [
+  {
+   "uid": "c99e08b2c7c34dbd95b717a9d1ab15fe",
+   "name": "Samurai Helmet",
+   "user": "ARIA",
+   "username": "I_Live",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-c99e08b2c7c34dbd95b717a9d1ab15fe",
+   "faces": 6730,
+   "likes": 460,
+   "file": "c99e08b2c7c34dbd95b717a9d1ab15fe.glb",
+   "query": "samurai helmet"
+  },
+  {
+   "uid": "778d3dfe4cc549dd93c9bdc5ad78a420",
+   "name": "Dragon katana \"Oni koroshi\"",
+   "user": "Sky_Hunter",
+   "username": "Sky_Hunter",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-778d3dfe4cc549dd93c9bdc5ad78a420",
+   "faces": 79986,
+   "likes": 2069,
+   "file": "778d3dfe4cc549dd93c9bdc5ad78a420.glb",
+   "query": "katana"
+  },
+  {
+   "uid": "e0417d1e05984727a50f9ab1451d162d",
+   "name": "Japanese Stone Lantern",
+   "user": "Sahir Virmani",
+   "username": "sahirvirmani",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-e0417d1e05984727a50f9ab1451d162d",
+   "faces": 3140,
+   "likes": 754,
+   "file": "e0417d1e05984727a50f9ab1451d162d.glb",
+   "query": "japanese lantern"
+  }
+ ],
+ "paintings": [
+  {
+   "id": 24645,
+   "title": "Under the Wave off Kanagawa (Kanagawa oki nami ura), also known as The Great Wave, from the series \"Thirty-Six Views of Mount Fuji (Fugaku sanj\u016brokkei)\"",
+   "artist": "Katsushika Hokusai \u845b\u98fe \u5317\u658e ",
+   "file": "p24645.jpg",
+   "aspect": 1.4592527856674677,
+   "source": "https://www.artic.edu/artworks/24645",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 2914,
+   "title": "Hara, from the series \"\"Fifty-three Stations of the Tokaido (Tokaido gojusan tsugi)\"\"",
+   "artist": "Katsushika Hokusai \u845b\u98fe \u5317\u658e",
+   "file": "p2914.jpg",
+   "aspect": 0.7123333333333334,
+   "source": "https://www.artic.edu/artworks/2914",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 2906,
+   "title": "Odawara, from the series \"Fifty-three Stations of the Tokaido (Tokaido gojusan tsugi)\"",
+   "artist": "Katsushika Hokusai \u845b\u98fe \u5317\u658e",
+   "file": "p2906.jpg",
+   "aspect": 0.6976666666666667,
+   "source": "https://www.artic.edu/artworks/2906",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 4371,
+   "title": "Hamamatsu, from the series \"Fifty-three Stations of the Tokaido (Tokaido gojusan tsugi),\" also known as the Tokaido with Poem (Kyoka iri Tokaido)",
+   "artist": "Utagawa Hiroshige \u6b4c\u5ddd \u5e83\u91cd",
+   "file": "p4371.jpg",
+   "aspect": 1.342281879194631,
+   "source": "https://www.artic.edu/artworks/4371",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 4368,
+   "title": "Mitsuke: Ferries Crossing the Tenryu River (Mitsuke, Tenryugawa funawatashi), from the series \"Fifty-three Stations of the Tokaido (Tokaido gojusan tsugi),\" also known as the Tokaido with Poem (Kyoka iri Tokaido)",
+   "artist": "Utagawa Hiroshige \u6b4c\u5ddd \u5e83\u91cd",
+   "file": "p4368.jpg",
+   "aspect": 1.3392857142857142,
+   "source": "https://www.artic.edu/artworks/4368",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 10926,
+   "title": "Mishima: Morning Mist (Mishima, asagiri), from the series \"Fifty-three Stations of the Tokaido Road (Tokaido gojusan tsugi no uchi),\" also known as the Hoeido Tokaido",
+   "artist": "Utagawa Hiroshige \u6b4c\u5ddd \u5e83\u91cd",
+   "file": "p10926.jpg",
+   "aspect": 1.561576354679803,
+   "source": "https://www.artic.edu/artworks/10926",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 21275,
+   "title": "Young Samurai on Horseback",
+   "artist": "Isoda Koryusai",
+   "file": "p21275.jpg",
+   "aspect": 0.756,
+   "source": "https://www.artic.edu/artworks/21275",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 23830,
+   "title": "New Year in a Samurai Mansion, from the illustrated kyoka anthology \"The Young God Ebisu (Waka Ebisu)\"",
+   "artist": "Kitagawa Utamaro \u559c\u591a\u5ddd \u6b4c\u9ebf",
+   "file": "p23830.jpg",
+   "aspect": 1.466275659824047,
+   "source": "https://www.artic.edu/artworks/23830",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 21232,
+   "title": "The Samurai (Shi) from the series Beauties Illustrating the Four Social Classes (Adesugata shi no ko sho)",
+   "artist": "Torii Kiyonaga",
+   "file": "p21232.jpg",
+   "aspect": 0.7386666666666667,
+   "source": "https://www.artic.edu/artworks/21232",
+   "license": "CC0 (public domain)"
+  }
+ ]
+}

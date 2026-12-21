@@ -1,0 +1,18 @@
+{
+ "dragon":  {"wall": [0.80, 0.68, 0.50], "blocks": [[0.75, 0.06, 0.05], [0.06, 0.06, 0.07]], "core": [1.0, 0.45, 0.05], "particles": "embers",
+             "models": ["dragon head", "medieval sword", "iron throne chair"], "paints": ["dragon", "knight battle", "castle"]},
+ "royal":   {"wall": [0.86, 0.78, 0.60], "blocks": [[0.36, 0.10, 0.45], [0.85, 0.65, 0.20]], "core": [0.85, 0.6, 0.1], "particles": "gold",
+             "models": ["crown", "king throne", "knight armor"], "paints": ["king portrait", "queen portrait", "palace"]},
+ "horror":  {"wall": [0.30, 0.29, 0.30], "blocks": [[0.08, 0.08, 0.08], [0.95, 0.42, 0.05]], "core": [0.6, 0.0, 0.9], "particles": "embers",
+             "models": ["skull", "raven", "candle"], "paints": ["death skeleton", "witches", "night graveyard"]},
+ "space":   {"wall": [0.10, 0.12, 0.22], "blocks": [[0.92, 0.92, 0.95], [0.15, 0.45, 0.95]], "core": [0.2, 0.7, 1.0], "particles": "stars",
+             "models": ["astronaut helmet", "planet saturn", "rocket"], "paints": ["moon", "night sky stars", "comet"]},
+ "samurai": {"wall": [0.90, 0.86, 0.76], "blocks": [[0.78, 0.08, 0.08], [0.08, 0.08, 0.08]], "core": [1.0, 0.3, 0.4], "particles": "sakura",
+             "models": ["samurai helmet", "katana", "japanese lantern"], "paints": ["hokusai", "hiroshige", "samurai"]},
+ "ocean":   {"wall": [0.62, 0.74, 0.80], "blocks": [[0.05, 0.55, 0.60], [0.95, 0.95, 0.95]], "core": [0.1, 0.8, 0.9], "particles": "bubbles",
+             "models": ["pirate ship", "treasure chest", "anchor"], "paints": ["ship storm sea", "seascape", "whale"]},
+ "egypt":   {"wall": [0.88, 0.76, 0.52], "blocks": [[0.10, 0.25, 0.65], [0.90, 0.68, 0.18]], "core": [1.0, 0.75, 0.2], "particles": "gold",
+             "models": ["pharaoh mask", "sphinx", "anubis statue"], "paints": ["egypt pyramids", "egyptian", "nile"]},
+ "jungle":  {"wall": [0.70, 0.80, 0.62], "blocks": [[0.10, 0.50, 0.20], [0.95, 0.55, 0.05]], "core": [0.3, 1.0, 0.3], "particles": "leaves",
+             "models": ["tiger", "parrot", "tropical plant"], "paints": ["tiger jungle", "parrot", "tropical forest"]}
+}

@@ -1,0 +1,135 @@
+{
+ "models": [
+  {
+   "uid": "5689a9525a2c425d93f7d483b93d8cfa",
+   "name": "Golden crown",
+   "user": "Pieter Ferreira",
+   "username": "Badboy17Aiden",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-5689a9525a2c425d93f7d483b93d8cfa",
+   "faces": 8316,
+   "likes": 760,
+   "file": "5689a9525a2c425d93f7d483b93d8cfa.glb",
+   "query": "crown"
+  },
+  {
+   "uid": "285f51dcd12341fb85bdd97fe4185d97",
+   "name": "Panel from King Nebuchadnezzar II\u2019s throne room",
+   "user": "Thomas Flynn",
+   "username": "nebulousflynn",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-285f51dcd12341fb85bdd97fe4185d97",
+   "faces": 46811,
+   "likes": 241,
+   "file": "285f51dcd12341fb85bdd97fe4185d97.glb",
+   "query": "king throne"
+  },
+  {
+   "uid": "f1722ab650ad4d8dbe6fc4bf44e33d38",
+   "name": "Chunky knight",
+   "user": "thanhtp",
+   "username": "thanhtp",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-f1722ab650ad4d8dbe6fc4bf44e33d38",
+   "faces": 3688,
+   "likes": 1740,
+   "file": "f1722ab650ad4d8dbe6fc4bf44e33d38.glb",
+   "query": "knight armor"
+  },
+  {
+   "uid": "bfc6d2989bb0411d9572733d35c3e6d1",
+   "name": "Throne",
+   "user": "Nils Folker",
+   "username": "Folkeir",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-bfc6d2989bb0411d9572733d35c3e6d1",
+   "faces": 11559,
+   "likes": 845,
+   "file": "bfc6d2989bb0411d9572733d35c3e6d1.glb",
+   "query": "throne"
+  }
+ ],
+ "paintings": [
+  {
+   "id": 25743,
+   "title": "The Adoration of the Magi",
+   "artist": "Attributed to Raffaello Botticini (Italian, 1477\u2013c.1520)",
+   "file": "p25743.jpg",
+   "aspect": 0.9942222222222222,
+   "source": "https://www.artic.edu/artworks/25743",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 15716,
+   "title": "Saint Christopher Meets Satan; Saint Christopher before the King of Lycia",
+   "artist": "Mart\u00edn de Soria (Spanish, active 1449\u201387)",
+   "file": "p15716.jpg",
+   "aspect": 0.5813333333333334,
+   "source": "https://www.artic.edu/artworks/15716",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 10983,
+   "title": "Les Propos de Thomas Vireloque: His Majesty the King of beasts",
+   "artist": "Paul Gavarni",
+   "file": "p10983.jpg",
+   "aspect": 0.6956666666666667,
+   "source": "https://www.artic.edu/artworks/10983",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 129557,
+   "title": "A Collection of the Most Admired Polkas...",
+   "artist": "James Queen",
+   "file": "p129557.jpg",
+   "aspect": 0.769,
+   "source": "https://www.artic.edu/artworks/129557",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 15468,
+   "title": "Saint George and the Dragon",
+   "artist": "Bernat Martorell (Spanish, active from 1427\u2013died 1452)",
+   "file": "p15468.jpg",
+   "aspect": 0.6240076518412243,
+   "source": "https://www.artic.edu/artworks/15468",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 126192,
+   "title": "Queen Jane Seymour",
+   "artist": "Francesco Bartolozzi (Italian, 1727-1815)",
+   "file": "p126192.jpg",
+   "aspect": 0.7433333333333333,
+   "source": "https://www.artic.edu/artworks/126192",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 20069,
+   "title": "Westminster Palace, London",
+   "artist": "F\u00e9lix Hilaire Buhot",
+   "file": "p20069.jpg",
+   "aspect": 1.2958963282937366,
+   "source": "https://www.artic.edu/artworks/20069",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 52296,
+   "title": "Courtyard of a Palace",
+   "artist": "Iran",
+   "file": "p52296.jpg",
+   "aspect": 0.5786666666666667,
+   "source": "https://www.artic.edu/artworks/52296",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 152850,
+   "title": "The Imperial Palace on the Palatine, Rome",
+   "artist": "Paul-Jean Flandrin (French, 1811\u20131902)",
+   "file": "p152850.jpg",
+   "aspect": 1.3568521031207599,
+   "source": "https://www.artic.edu/artworks/152850",
+   "license": "CC0 (public domain)"
+  }
+ ]
+}

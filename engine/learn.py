@@ -28,7 +28,7 @@ def scored(h):
 def table(h, key):
     agg = {}
     for x in scored(h):
-        vals = x[key] if isinstance(x[key], list) else [x[key]]
+        v0 = x.get(key); vals = v0 if isinstance(v0, list) else [v0]
         for v in vals: agg.setdefault(v, []).append(x['views'])
     return {k: (statistics.mean(v), len(v)) for k, v in agg.items()}
 
@@ -98,7 +98,7 @@ def update(path):
 def add(day, slot, post_id, meta_path):
     h = load(); m = json.load(open(meta_path))
     h.append(dict(date=day, slot=slot, post_id=post_id, mode=m.get('mode'), songs=m.get('songs', []),
-                  fams=m.get('instruments', []), title_idx=m.get('title_idx'), title=m.get('title'), views=None, likes=None, age_h=0))
+                  fams=m.get('instruments', []), title_idx=m.get('title_idx'), title=m.get('title'), theme=m.get('theme'), views=None, likes=None, age_h=0))
     save(h)
 
 def report():
@@ -106,7 +106,7 @@ def report():
     if not s: print('no scored videos yet'); return
     best = max(s, key=lambda x: x['views'])
     print(f"{len(s)} marble videos scored, avg {round(statistics.mean(x['views'] for x in s))} views; best {best['views']} ({best['title']})")
-    for key in ('songs', 'fams', 'title_idx'):
+    for key in ('songs', 'theme', 'fams', 'title_idx'):
         t = sorted(table(h, key).items(), key=lambda kv: -kv[1][0])[:3]
         print(key, 'top:', ', '.join(f"{k} {round(v[0])} ({v[1]})" for k, v in t))
 

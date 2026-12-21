@@ -1,0 +1,123 @@
+{
+ "models": [
+  {
+   "uid": "9dd099d283e54f99b7cbd40b531b1a29",
+   "name": "White Tiger (RIGGED ANIMATED)",
+   "user": "MotionStreamStudios",
+   "username": "MotionStreamStudios",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-9dd099d283e54f99b7cbd40b531b1a29",
+   "faces": 33142,
+   "likes": 1011,
+   "file": "9dd099d283e54f99b7cbd40b531b1a29.glb",
+   "query": "tiger"
+  },
+  {
+   "uid": "1ab9bf841df04c07b1819be596327629",
+   "name": "Monstera Deliciosa Potted Mid-Century plant",
+   "user": "Giora",
+   "username": "ChubbyPanda",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-1ab9bf841df04c07b1819be596327629",
+   "faces": 9310,
+   "likes": 2691,
+   "file": "1ab9bf841df04c07b1819be596327629.glb",
+   "query": "tropical plant"
+  },
+  {
+   "uid": "eb77223ebfd946e69fb58ffe9ad32adf",
+   "name": "Toucan Bird",
+   "user": "sevketkabatas",
+   "username": "sevketkabatas6153",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-eb77223ebfd946e69fb58ffe9ad32adf",
+   "faces": 18958,
+   "likes": 75,
+   "file": "eb77223ebfd946e69fb58ffe9ad32adf.glb",
+   "query": "toucan"
+  }
+ ],
+ "paintings": [
+  {
+   "id": 236656,
+   "title": "Dragon and Tiger",
+   "artist": "Kishi Ganku",
+   "file": "p236656.jpg",
+   "aspect": 1.5,
+   "source": "https://www.artic.edu/artworks/236656",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 35546,
+   "title": "Bengal Tiger",
+   "artist": "Eug\u00e8ne Delacroix",
+   "file": "p35546.jpg",
+   "aspect": 1.3544018058690745,
+   "source": "https://www.artic.edu/artworks/35546",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 20174,
+   "title": "Young Tiger Playing with Its Mother",
+   "artist": "Eug\u00e8ne Delacroix (French, 1798-1863)",
+   "file": "p20174.jpg",
+   "aspect": 1.3723696248856359,
+   "source": "https://www.artic.edu/artworks/20174",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 8667,
+   "title": "Ein Jungling (Titus)",
+   "artist": "Jacob Cornelis Ploos van Amstel (Dutch, 1726-1798)",
+   "file": "p8667.jpg",
+   "aspect": 0.786,
+   "source": "https://www.artic.edu/artworks/8667",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 11,
+   "title": "Self-Portrait",
+   "artist": "Walter Shirlaw (American, 1838\u20131909)",
+   "file": "p11.jpg",
+   "aspect": 0.7654336415896026,
+   "source": "https://www.artic.edu/artworks/11",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 27,
+   "title": "Remembrance of Italy",
+   "artist": "Jean-Baptiste-Camille Corot (French, 1796-1875)",
+   "file": "p27.jpg",
+   "aspect": 0.6924444444444444,
+   "source": "https://www.artic.edu/artworks/27",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 197424,
+   "title": "Red Parrot on the Branch of a Tree",
+   "artist": "Ito Jakuchu",
+   "file": "p197424.jpg",
+   "aspect": 1.3767783386874712,
+   "source": "https://www.artic.edu/artworks/197424",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 43416,
+   "title": "Parrot and Bells",
+   "artist": "Tanaka Shutei",
+   "file": "p43416.jpg",
+   "aspect": 1.3227176220806793,
+   "source": "https://www.artic.edu/artworks/43416",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 43421,
+   "title": "Parrot and Fans",
+   "artist": "Tanaka Shutei",
+   "file": "p43421.jpg",
+   "aspect": 1.3134796238244515,
+   "source": "https://www.artic.edu/artworks/43421",
+   "license": "CC0 (public domain)"
+  }
+ ]
+}

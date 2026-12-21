@@ -14,6 +14,14 @@ ffmpeg must be on PATH.
 ## Render
 Since 9 Dec 2026 BOTH daily slots are `marble` (3D marble music machine, "Guess all songs", Blender/Cycles in
 `engine/marble.py`, rendered one after the other). Karthik: marble only, nothing else.
+THEMED WALLS (since 21 Dec, Karthik's 2nd reference = BK3D themed wall; "uniqueness makes all the difference",
+"use real models from websites"): every video gets a theme that fits its song (engine/themes.json: dragon, royal,
+horror, space, samurai, ocean, egypt, jungle): wall colour, block colours, marble core, floating particles, real 3D
+props from Sketchfab (CC0/CC-BY) and public-domain paintings (Art Institute of Chicago) in black frames, all cached in
+engine/assets/themes/<theme>/ with credits.json (download more with engine/assets_fetch.py; needs a Sketchfab token in
+~/.sketchfab_token, never commit it). Credits for the props used go into the description automatically: keep them.
+No theme repeats within the last 3 posts, v1 and v2 always differ.
+
 MUSIC (since 21 Dec, Karthik: "trending songs in every video, fair and square, no copyright excuses"):
 every video uses a real popular NoCopyrightSounds song (Cradles, Royalty, On & On, Mortals, Fearless, Heroes Tonight,
 the Funk/phonk remixes...) picked by `engine/ncs.py` from ncs.io (most-played first, phonk/trap weighted up, no repeats

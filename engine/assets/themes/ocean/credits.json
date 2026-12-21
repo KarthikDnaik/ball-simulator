@@ -1,0 +1,105 @@
+{
+ "models": [
+  {
+   "uid": "fe0ea2cee119476fb1a7524d5ff380dc",
+   "name": "Pirate Ship",
+   "user": "Oleg Muzyka",
+   "username": "olemuzyka",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-fe0ea2cee119476fb1a7524d5ff380dc",
+   "faces": 74149,
+   "likes": 275,
+   "file": "fe0ea2cee119476fb1a7524d5ff380dc.glb",
+   "query": "pirate ship"
+  },
+  {
+   "uid": "04719b2b7b914a09a70d567955373493",
+   "name": "Treasure Chest",
+   "user": "sedona1029",
+   "username": "sedona1029",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-04719b2b7b914a09a70d567955373493",
+   "faces": 600,
+   "likes": 393,
+   "file": "04719b2b7b914a09a70d567955373493.glb",
+   "query": "treasure chest"
+  },
+  {
+   "uid": "5896ac54d63e4b84bd32e0b232619dfd",
+   "name": "Medieval Anchor (Free)",
+   "user": "wolfgar74",
+   "username": "wolfgar74",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-5896ac54d63e4b84bd32e0b232619dfd",
+   "faces": 2356,
+   "likes": 141,
+   "file": "5896ac54d63e4b84bd32e0b232619dfd.glb",
+   "query": "anchor"
+  }
+ ],
+ "paintings": [
+  {
+   "id": 24645,
+   "title": "Under the Wave off Kanagawa (Kanagawa oki nami ura), also known as The Great Wave, from the series \"Thirty-Six Views of Mount Fuji (Fugaku sanj\u016brokkei)\"",
+   "artist": "Katsushika Hokusai \u845b\u98fe \u5317\u658e ",
+   "file": "p24645.jpg",
+   "aspect": 1.4592527856674677,
+   "source": "https://www.artic.edu/artworks/24645",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 81557,
+   "title": "Seascape",
+   "artist": "Pierre-Auguste Renoir (French, 1841\u20131919)",
+   "file": "p81557.jpg",
+   "aspect": 1.268888888888889,
+   "source": "https://www.artic.edu/artworks/81557",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 14598,
+   "title": "The Beach at Sainte-Adresse",
+   "artist": "Claude Monet (French, 1840\u20131926)",
+   "file": "p14598.jpg",
+   "aspect": 1.35291774546903,
+   "source": "https://www.artic.edu/artworks/14598",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 27764,
+   "title": "Approaching Storm",
+   "artist": "Eug\u00e8ne-Louis Boudin (French, 1824\u20131898)",
+   "file": "p27764.jpg",
+   "aspect": 1.5873015873015872,
+   "source": "https://www.artic.edu/artworks/27764",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 21914,
+   "title": "The Storm",
+   "artist": "Georges Michel (French, 1763-1843)",
+   "file": "p21914.jpg",
+   "aspect": 1.266907123534716,
+   "source": "https://www.artic.edu/artworks/21914",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 495,
+   "title": "Coast Scene",
+   "artist": "Attributed to Reinier Nooms (Reinier Zeeman; Dutch, c. 1623-c. 1668)",
+   "file": "p495.jpg",
+   "aspect": 0.9,
+   "source": "https://www.artic.edu/artworks/495",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 81540,
+   "title": "The Departure of the Boats, \u00c9tretat",
+   "artist": "Claude Monet (French, 1840\u20131926)",
+   "file": "p81540.jpg",
+   "aspect": 1.267654416009236,
+   "source": "https://www.artic.edu/artworks/81540",
+   "license": "CC0 (public domain)"
+  }
+ ]
+}

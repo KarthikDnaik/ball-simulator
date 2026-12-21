@@ -1,0 +1,123 @@
+{
+ "models": [
+  {
+   "uid": "39c0e75a6ef6420f9f73430a47f47a82",
+   "name": "Sphinx, Museum of the French Foreign Legion",
+   "user": "3Dystopia",
+   "username": "Dystopia",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-39c0e75a6ef6420f9f73430a47f47a82",
+   "faces": 18999,
+   "likes": 176,
+   "file": "39c0e75a6ef6420f9f73430a47f47a82.glb",
+   "query": "sphinx"
+  },
+  {
+   "uid": "b170e6f33a8341ae9c1b22945c49964a",
+   "name": "Tomb of the jackal pharaoh",
+   "user": "nastyasvichkareva252002",
+   "username": "nastyasvichkareva252002",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-b170e6f33a8341ae9c1b22945c49964a",
+   "faces": 4065,
+   "likes": 52,
+   "file": "b170e6f33a8341ae9c1b22945c49964a.glb",
+   "query": "anubis statue"
+  },
+  {
+   "uid": "636c098547e24805a796cca1773aa9bb",
+   "name": "Anubis Bust",
+   "user": "lucasthx88",
+   "username": "lucasthx88",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-636c098547e24805a796cca1773aa9bb",
+   "faces": 8630,
+   "likes": 141,
+   "file": "636c098547e24805a796cca1773aa9bb.glb",
+   "query": "anubis"
+  }
+ ],
+ "paintings": [
+  {
+   "id": 11217,
+   "title": "Napoleon in Egypt",
+   "artist": "Denis Auguste Marie Raffet",
+   "file": "p11217.jpg",
+   "aspect": 0.776,
+   "source": "https://www.artic.edu/artworks/11217",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 16134,
+   "title": "The Flight into Egypt",
+   "artist": "Bernardino Butinone (Italian, c. 1450-before 1510)",
+   "file": "p16134.jpg",
+   "aspect": 0.8786666666666667,
+   "source": "https://www.artic.edu/artworks/16134",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 29377,
+   "title": "Rest on the Flight into Egypt",
+   "artist": "After Federico Barocci",
+   "file": "p29377.jpg",
+   "aspect": 0.816,
+   "source": "https://www.artic.edu/artworks/29377",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 64517,
+   "title": "View of the Pyramidal Tomb of Cestius, from Views of Rome",
+   "artist": "Giovanni Battista Piranesi",
+   "file": "p64517.jpg",
+   "aspect": 1.2605042016806722,
+   "source": "https://www.artic.edu/artworks/64517",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 149547,
+   "title": "Shelter in the Park (recto); The Pyramid (verso)",
+   "artist": "Carl August Senff (German, 1770-1838)",
+   "file": "p149547.jpg",
+   "aspect": 1.160092807424594,
+   "source": "https://www.artic.edu/artworks/149547",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 53289,
+   "title": "View of the Pyramidal Tomb of Cestius, from Views of Rome",
+   "artist": "Giovanni Battista Piranesi",
+   "file": "p53289.jpg",
+   "aspect": 1.5120967741935485,
+   "source": "https://www.artic.edu/artworks/53289",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 111622,
+   "title": "The Crucifixion",
+   "artist": "Carlo Crivelli (Italian, about 1430\u2013about 1495)",
+   "file": "p111622.jpg",
+   "aspect": 0.724,
+   "source": "https://www.artic.edu/artworks/111622",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 105704,
+   "title": "Saint John the Baptist Preaching in the Desert",
+   "artist": "Jean Baptiste Henri Deshays (French, 1729\u20131765)",
+   "file": "p105704.jpg",
+   "aspect": 0.6182222222222222,
+   "source": "https://www.artic.edu/artworks/105704",
+   "license": "CC0 (public domain)"
+  },
+  {
+   "id": 108844,
+   "title": "Magdalen in the Desert",
+   "artist": "Attributed to Johann Joseph Freidhoff (German, 1768-1818)",
+   "file": "p108844.jpg",
+   "aspect": 0.7173333333333334,
+   "source": "https://www.artic.edu/artworks/108844",
+   "license": "CC0 (public domain)"
+  }
+ ]
+}
