@@ -29,9 +29,10 @@ TITLES = [
 ]
 
 # ----------------------------------------------------------------------------- plan
-def make_plan(seed, songs=None, fams=None, genre='PHONK'):
+def make_plan(seed, songs=None, fams=None, genre='PHONK', track=None):
     from viral import SONGS
     rng = np.random.default_rng(seed)
+    if track: return plan_from_track(seed, fams, track, rng)
     names = list(SONGS)
     if not songs:
         rng.shuffle(names); songs = names[:2]
@@ -73,6 +74,45 @@ def make_plan(seed, songs=None, fams=None, genre='PHONK'):
         pts.append([x, 0.0, z])
     return dict(seed=seed, songs=songs, fams=fams, genre=genre, notes=notes, pts=pts, beats=beats,
                 t_end=t_end, total=t_end + 1.6 + BACK_S)
+
+def zigzag(notes, rng):
+    pts = []; x = -0.6; z = 0.0; dirx = 1
+    for i, (tn, m, si, _d) in enumerate(notes):
+        if i:
+            dt = tn - notes[i - 1][0]; trans = notes[i - 1][2] != si
+            if trans:
+                x = 0.65 if x < 0 else -0.65; z -= 1.25
+            else:
+                step = rng.uniform(0.45, 0.7) * dirx
+                if abs(x + step) > 0.7: dirx = -dirx; step = -step
+                if rng.random() < 0.25: dirx = -dirx
+                x += step; z -= 0.62 + 0.6 * min(dt, 0.9)
+        pts.append([x, 0.0, z])
+    return pts
+
+def plan_from_track(seed, fams, info, rng):
+    """Karthik (21 Dec): real popular songs (NCS, free for YouTube with credit). The marble lands on the track's beats.
+    Two sections like the reference: halfway it rides a rail for ~1.1 s (music keeps playing), then a new instrument set."""
+    if not fams: fams = list(rng.choice(FAMS, 2, replace=False))
+    fams = [f if f in FAMS else FAMS[i % 4] for i, f in enumerate(list(fams)[:2])]
+    while len(fams) < 2: fams.append([f for f in FAMS if f not in fams][0])
+    h = info['hits']; mid = h[-1] / 2
+    k = min(range(len(h)), key=lambda i: abs(h[i] - mid))
+    notes = []
+    for i, t in enumerate(h):
+        if i <= k: si = 0
+        elif t - h[k] < 1.1: continue
+        else: si = 1
+        notes.append([1.0 + t, 60, si, 0.0])
+    for i in range(len(notes)): notes[i][3] = (notes[i + 1][0] - notes[i][0]) if i + 1 < len(notes) else 0.5
+    notes = [tuple(n) for n in notes]
+    beats = [(notes[0][0], notes[k][0] + 0.3, 0.5), (notes[k + 1][0], notes[-1][0] + 0.5, 0.5)]
+    t_end = notes[-1][0]
+    tr = info['track']
+    return dict(seed=seed, songs=[tr['title']], fams=fams, genre=info['genre_word'], notes=notes, pts=zigzag(notes, rng),
+                beats=beats, t_end=t_end, total=t_end + 1.6 + BACK_S,
+                audio=dict(path=info['audio'], seg_start=info['seg_start']), credit=info['credit'],
+                track=dict(title=tr['title'], artist=tr['artist'], path=tr['path']))
 
 def track(plan):
     notes, P = plan['notes'], np.array(plan['pts'])
@@ -325,7 +365,7 @@ def build(plan, work):
         text3d(s_, best[1], best[2], size, font, rot); occupied.append((best[1], best[2], max(halfw, halfh) * 1.15))
         return True
     p0 = Pts[0]
-    place("Guess\nall\nsongs", 'Kalam-Regular.ttf', 0.6, p0[2] + 2.0, 0.5, -0.05, need=-1)
+    place("Guess\nthe\nsong" if plan.get("audio") else "Guess\nall\nsongs", 'Kalam-Regular.ttf', 0.6, p0[2] + 2.0, 0.5, -0.05, need=-1)
     place(plan['genre'], 'ComicRelief-Bold.ttf', 0.62, p0[2] - 0.9, 1.4, 0.04, need=-0.05)
     place("@Ball_simulator", 'ComicRelief-Bold.ttf', 0.26, p0[2] - 1.6, 0.7, 0.05)
     words = [("Like &\nFollow", 'Kalam-Regular.ttf', 0.42), ("subscribe", 'Kalam-Regular.ttf', 0.42), ("@Ball_simulator", 'ComicRelief-Bold.ttf', 0.3),
@@ -503,6 +543,18 @@ def snare(amp=0.18):
     return amp * (x * np.exp(-t * 28) + 0.6 * np.sin(2 * np.pi * 190 * t) * np.exp(-t * 35))
 
 def make_audio(plan, total):
+    if plan.get('audio'):
+        with wave.open(plan['audio']['path']) as wf:
+            sr = wf.getframerate(); y = np.frombuffer(wf.readframes(wf.getnframes()), np.int16).astype(np.float64) / 32767
+        if sr != SR:
+            y = np.interp(np.arange(int(len(y) * SR / sr)) * sr / SR, np.arange(len(y)), y)
+        st = int((plan['audio']['seg_start'] - 1.0) * SR); n = int(SR * (total + 2))
+        out = np.zeros(n); seg = y[max(st, 0): max(st, 0) + n]; out[max(-st, 0): max(-st, 0) + len(seg)] = seg[: n - max(-st, 0)]
+        fi = int(0.3 * SR); out[:fi] *= np.linspace(0, 1, fi)
+        return out
+    return synth_audio(plan, total)
+
+def synth_audio(plan, total):
     """Karthik (21 Dec) hated the cowbell/clap 'phonk' version: now the tune itself leads, clearly, with real harmony.
     melody = piano/celesta that rings for each note's length; chords + bass picked per half-bar from the song's key;
     soft kick/snare groove; sleigh bells on 8ths (jingle-bells trend)."""
@@ -559,8 +611,10 @@ def finalize(work, out_path, meta_path, title_idx=0):
     a = make_audio(plan, total)[:int(SR * total)]
     # loop: fade the music out over the cross-fade so the restart is seamless
     nb = int(BACK_S * SR); a[-nb:] *= np.linspace(1, 0, nb) ** 2
-    a = a / (np.abs(a).max() + 1e-6) * 0.85
-    a = np.tanh(a * 1.15) / np.tanh(1.15) * 0.89
+    if plan.get('audio'): a = a / (np.abs(a).max() + 1e-6) * 0.95      # mastered track: keep it as it is
+    else:
+        a = a / (np.abs(a).max() + 1e-6) * 0.85
+        a = np.tanh(a * 1.15) / np.tanh(1.15) * 0.89
     wav = out_path + '.wav'
     with wave.open(wav, 'wb') as wf:
         wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(SR); wf.writeframes((a * 32767).astype(np.int16).tobytes())
@@ -583,8 +637,13 @@ def finalize(work, out_path, meta_path, title_idx=0):
     desc = (f"A marble falls through a wall of speakers, drums and cubes, and every hit plays the next note. "
             f"Can you guess both songs? Comment your answers! 🎵\n\nSatisfying marble music, new one every day. "
             f"Subscribe for tomorrow's songs!\n\n#guessthesong #marblemusic #phonk #satisfying #simulation #shorts")
+    if plan.get('credit'):
+        tr = plan['track']
+        desc = (f"A marble falls down a wall of speakers, drums and cubes and lands on every beat of {tr['title']} 🎵 "
+                f"Did you recognise the song? Comment below!\n\nSatisfying marble music, new one every day. Subscribe! "
+                f"\n\n{plan['credit']}\n\n#marblemusic #satisfying #ncs #{plan['genre'].lower()} #simulation #shorts")
     meta = dict(mode='marble', engine='wall', seed=plan['seed'], duration=round(nfr / FPS, 2), title=title[:100],
-                description=desc, songs=plan['songs'], instruments=plan['fams'], title_idx=(title_idx or 0) % len(TITLES))
+                description=desc, songs=plan['songs'], instruments=plan['fams'], title_idx=(title_idx or 0) % len(TITLES), track=plan.get('track'))
     json.dump(meta, open(meta_path, 'w'), ensure_ascii=False, indent=1)
     return meta
 
@@ -594,11 +653,21 @@ if __name__ == '__main__':
     ap.add_argument('--seed', type=int, default=1); ap.add_argument('--work', required=True)
     ap.add_argument('--out'); ap.add_argument('--meta'); ap.add_argument('--title-idx', type=int, default=0)
     ap.add_argument('--songs'); ap.add_argument('--fams'); ap.add_argument('--genre', default='PHONK')
+    ap.add_argument('--ncs', help="'auto' or an ncs.io slug: use a real NCS song (default auto)", default='auto')
     ap.add_argument('--start', type=int, default=0); ap.add_argument('--end', type=int, default=10 ** 6)
     a = ap.parse_args()
     os.makedirs(a.work, exist_ok=True)
     if a.cmd in ('build', 'all'):
-        plan = make_plan(a.seed, a.songs.split('|') if a.songs else None, a.fams.split(',') if a.fams else None, a.genre)
+        info = None
+        if a.ncs and a.ncs != 'off':
+            import ncs
+            lib = ncs.library()
+            r = (next(x for x in lib if x['path'].strip('/').lower() == a.ncs.lower()) if a.ncs != 'auto'
+                 else ncs.pick(lib, set(ncs.recent_tracks()), a.seed))
+            try: info = ncs.prepare(r, a.work)
+            except Exception as e:   # ncs.io unreachable: keep the day's post going with the synth melodies, and say so
+                print('NCS FAILED, synth music used:', e, file=sys.stderr); info = None
+        plan = make_plan(a.seed, a.songs.split('|') if a.songs else None, a.fams.split(',') if a.fams else None, a.genre, info)
         plan['nfr'] = build(plan, a.work)
         json.dump(plan, open(os.path.join(a.work, 'plan.json'), 'w'))
         print('built', plan['songs'], plan['fams'], plan['nfr'], 'frames', file=sys.stderr)

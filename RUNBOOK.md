@@ -7,12 +7,20 @@ Goal: render N satisfying ball-simulation Shorts and schedule them on the **Ball
 git clone --depth 1 https://github.com/KarthikDnaik/ball-simulator /home/claude/ball-simulator
 pip install --break-system-packages -q skia-python numpy pillow
 pip install --break-system-packages -q bpy==5.3.0      # Blender as a Python module (~430 MB, needs Python 3.13)
+pip install --break-system-packages -q librosa opencv-python-headless   # beat detection for the NCS songs
 ```
 ffmpeg must be on PATH.
 
 ## Render
 Since 9 Dec 2026 BOTH daily slots are `marble` (3D marble music machine, "Guess all songs", Blender/Cycles in
 `engine/marble.py`, rendered one after the other). Karthik: marble only, nothing else.
+MUSIC (since 21 Dec, Karthik: "trending songs in every video, fair and square, no copyright excuses"):
+every video uses a real popular NoCopyrightSounds song (Cradles, Royalty, On & On, Mortals, Fearless, Heroes Tonight,
+the Funk/phonk remixes...) picked by `engine/ncs.py` from ncs.io (most-played first, phonk/trap weighted up, no repeats
+for ~20 videos, never the same song for v1 and v2). The marble lands on the song's beats (librosa). NCS is free for
+YouTube incl. monetised videos ONLY WITH THE CREDIT BLOCK in the description: meta.json's description already has it,
+post it UNCHANGED. Never commit the mp3/wav files to the public repo. If the log says "NCS FAILED, synth music used",
+say so in the report.
 Since 20 Dec the marble videos use `engine/wall.py` (Karthik: "perform exactly like" the Satisfy3DVerse reference):
 white wall, glossy striped marble on harp rails, instruments (speaker/drum/cube/handpan) pinned to the wall that wobble and
 flash on each hit, 3D hand-lettered text ("Guess all songs", PHONK, @Ball_simulator, Like & Follow, subscribe), 2 songs
