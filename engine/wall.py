@@ -538,9 +538,9 @@ def build(plan, work):
         for i in range(1, len(a)): a[i] = a[i - 1] + k * (a[i] - a[i - 1])
         for i in range(len(a) - 2, -1, -1): a[i] = a[i + 1] + k * (a[i] - a[i + 1])
         return a
-    cz = sm(tr[:, 2], 0.07); cx = sm(tr[:, 0], 0.04) * 0.45
+    cz = sm(tr[:, 2], 0.07); cx = sm(tr[:, 0], 0.04) * 0.15   # front camera: stay near the wall's centre so lettering on both sides fits
     bpy.ops.object.camera_add(); cam = bpy.context.object; sc.camera = cam
-    cam.data.lens = 56; cam.data.sensor_fit = 'VERTICAL'; cam.data.sensor_height = 36
+    cam.data.lens = 46; cam.data.sensor_fit = 'VERTICAL'; cam.data.sensor_height = 36
     for f in range(nfr):
         tgt = Vector((cx[f], 0.1, cz[f] - 0.35))
         cp = tgt + Vector((0.0, -9.2, 0.35))   # Karthik (21 Dec): straight FRONT view, never sideways
