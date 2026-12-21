@@ -308,16 +308,16 @@ def build(plan, work):
             bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=0.08, depth=0.03, location=(0, -0.24, 0), rotation=(math.pi / 2, 0, 0))
             put(bpy.context.object, brushed, root)
             top = 0.22
-        else:  # handpan: flattened silver dome tilted toward camera
+        else:  # handpan: silver dome FACING the camera (front view), centre note lights up, 6 dark tone fields
             bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=48, ring_count=24)
-            o = bpy.context.object; o.scale = (0.3, 0.3, 0.12); o.rotation_euler = (math.radians(-35), 0, 0); put(o, brushed, root)
-            bpy.ops.mesh.primitive_uv_sphere_add(radius=0.07, location=(0, -0.05, 0.1)); o = bpy.context.object; o.scale = (1, 1, 0.5)
-            o.rotation_euler = (math.radians(-35), 0, 0); put(o, fm, root)
+            o = bpy.context.object; o.scale = (0.28, 0.11, 0.28); o.location = (0, -0.02, 0); put(o, brushed, root)
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=0.075, location=(0, -0.115, 0)); o = bpy.context.object; o.scale = (1, 0.45, 1)
+            put(o, fm, root)
             for k in range(6):
                 a = k / 6 * 2 * math.pi
-                bpy.ops.mesh.primitive_uv_sphere_add(radius=0.045, location=(0.17 * math.cos(a), -0.06 + 0.06 * math.sin(a), 0.07 + 0.08 * math.sin(a)))
-                o = bpy.context.object; o.scale = (1, 1, 0.35); put(o, black, root)
-            top = 0.13
+                bpy.ops.mesh.primitive_uv_sphere_add(radius=0.045, location=(0.17 * math.cos(a), -0.1, 0.17 * math.sin(a)))
+                o = bpy.context.object; o.scale = (1, 0.35, 1); put(o, black, root)
+            top = 0.28
         peg(root, side, hook_m=black if fam == 'handpan' else chrome)
         if deco:
             root.scale = (0.8, 0.8, 0.8)
@@ -543,7 +543,7 @@ def build(plan, work):
     cam.data.lens = 56; cam.data.sensor_fit = 'VERTICAL'; cam.data.sensor_height = 36
     for f in range(nfr):
         tgt = Vector((cx[f], 0.1, cz[f] - 0.35))
-        cp = tgt + Vector((5.2, -7.6, 2.0))
+        cp = tgt + Vector((0.0, -9.2, 0.35))   # Karthik (21 Dec): straight FRONT view, never sideways
         cam.location = cp; cam.rotation_euler = (tgt - cp).to_track_quat('-Z', 'Y').to_euler()
         cam.keyframe_insert('location', frame=f); cam.keyframe_insert('rotation_euler', frame=f)
     for fc in (cam.animation_data.action.fcurves if cam.animation_data and hasattr(cam.animation_data.action, 'fcurves') else []):
