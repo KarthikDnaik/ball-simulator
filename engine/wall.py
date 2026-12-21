@@ -485,6 +485,18 @@ def build(plan, work):
         if free(xr_, zr_, hw, hh) < 0.02: continue
         text3d(sw, xr_, zr_, sz, f, rng.uniform(-0.06, 0.06)); occupied.append((xr_, zr_, max(hw, hh))); wi += 1
 
+    if TH and models:   # hero props: at least one every ~3.5 units of wall, as big as the free space allows
+        last = 1e9; zz = Pts[0][2] + 0.5
+        while zz > Pts[-1][2] - 0.5:
+            if last - zz > 3.2:
+                best = None
+                for xx in (-1.25, -1.0, 1.0, 1.25):
+                    psz = next((z_ for z_ in (1.4, 1.15, 0.95) if free(xx, zz, z_ / 2 + 0.03, z_ / 2 + 0.03) > 0.04), None)
+                    if psz and (best is None or psz > best[0]): best = (psz, xx)
+                if best:
+                    r_ = prop(mi_, best[1], zz, best[0]); mi_ += 1
+                    if r_: occupied.append((best[1], zz, max(r_))); last = zz
+            zz -= 0.4
     if TH and paints:
         zz = Pts[0][2] + 1.5
         while zz > Pts[-1][2] - 1.0:
