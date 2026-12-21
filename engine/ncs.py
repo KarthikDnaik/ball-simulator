@@ -113,6 +113,14 @@ def prepare(r, work, seg_len=15.0, sped=None):
     with wave.open(sf, 'wb') as wf:
         wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(SR); wf.writeframes((a * 32767).astype(np.int16).tobytes())
     os.remove(mp3)
+    # Karthik (21 Dec): "I needed only beats, not the entire music" -> keep only the beat (drums + bass) of the drop,
+    # split with Demucs; the marble's hits are re-detected on the drum stem so every hit lands on a drum hit.
+    try:
+        beat_wav, s0_beat, hits_b = beat_only(y, s0, seg_len, work)
+        if len(hits_b) >= 12: hits = hits_b
+        sf, s0 = beat_wav, s0_beat
+    except Exception as e:
+        print('beat split failed, full track used:', e, file=sys.stderr)
     info = dict(track=r, seg_start=round(float(s0), 3), hits=hits, tempo=float(np.atleast_1d(tempo)[0]), sped=use_sped,
                 genre_word=genre_word(r['genre']), credit=credit(r), audio=sf)
     json.dump(info, open(os.path.join(work, 'track.json'), 'w'), indent=1, ensure_ascii=False)
@@ -120,6 +128,36 @@ def prepare(r, work, seg_len=15.0, sped=None):
     return info
 
 USED = '/tmp/ncs_used.txt'   # tracks picked earlier in this run (so v1 and v2 never share a song)
+PAD = 1.5
+def beat_only(y, s0, seg_len, work):
+    import wave, librosa, shutil
+    a = y[max(0, int((s0 - PAD) * SR)): int((s0 + seg_len + PAD + 1) * SR)]
+    seg = os.path.join(work, 'seg.wav')
+    with wave.open(seg, 'wb') as wf:
+        wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(SR)
+        wf.writeframes((a / (np.abs(a).max() + 1e-6) * 0.95 * 32767).astype(np.int16).tobytes())
+    od = os.path.join(work, 'stems')
+    subprocess.run([sys.executable, '-m', 'demucs', '-n', 'htdemucs', '-o', od, seg], check=True, capture_output=True)
+    sd = os.path.join(od, 'htdemucs', 'seg')
+    def ld(n):
+        x, _ = librosa.load(os.path.join(sd, n + '.wav'), sr=SR, mono=True); return x
+    drums, bass = ld('drums'), ld('bass')
+    n = min(len(drums), len(bass)); mix = drums[:n] + 0.8 * bass[:n]
+    mix = mix / (np.abs(mix).max() + 1e-6) * 0.95
+    out = os.path.join(work, 'beat.wav')
+    with wave.open(out, 'wb') as wf:
+        wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(SR); wf.writeframes((mix * 32767).astype(np.int16).tobytes())
+    hop = 512
+    on = librosa.onset.onset_strength(y=drums[:n], sr=SR, hop_length=hop)
+    fr = librosa.onset.onset_detect(onset_envelope=on, sr=SR, hop_length=hop, backtrack=False)
+    thr = np.percentile(on[fr], 45) if len(fr) else 0
+    ts = [librosa.frames_to_time(f, sr=SR, hop_length=hop) - PAD for f in fr if on[f] >= thr]
+    hits = []
+    for t in ts:
+        if 0 <= t < seg_len and (not hits or t - hits[-1] >= 0.2): hits.append(round(float(t), 3))
+    shutil.rmtree(od, ignore_errors=True); os.remove(seg)
+    return out, PAD, hits
+
 def recent_tracks(n=20):
     used = open(USED).read().split('\n') if os.path.exists(USED) else []
     p = os.path.join(HERE, '..', 'data', 'history.json')

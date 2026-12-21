@@ -7,7 +7,7 @@ Goal: render N satisfying ball-simulation Shorts and schedule them on the **Ball
 git clone --depth 1 https://github.com/KarthikDnaik/ball-simulator /home/claude/ball-simulator
 pip install --break-system-packages -q skia-python numpy pillow
 pip install --break-system-packages -q bpy==5.3.0      # Blender as a Python module (~430 MB, needs Python 3.13)
-pip install --break-system-packages -q librosa opencv-python-headless   # beat detection for the NCS songs
+pip install --break-system-packages -q librosa opencv-python-headless demucs   # beat detection + beat-only stems (drums+bass) for the NCS songs
 ```
 ffmpeg must be on PATH.
 
