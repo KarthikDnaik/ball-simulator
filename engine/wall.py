@@ -65,12 +65,12 @@ def make_plan(seed, songs=None, fams=None, genre='PHONK', track=None):
         if i:
             dt = tn - notes[i - 1][0]; trans = notes[i - 1][2] != si
             if trans:
-                x = 0.65 if x < 0 else -0.65; z -= 1.25
+                x = 0.45 if x < 0 else -0.45; z -= 0.95
             else:
-                step = rng.uniform(0.45, 0.7) * dirx
-                if abs(x + step) > 0.7: dirx = -dirx; step = -step
+                step = rng.uniform(0.4, 0.7) * dirx
+                if abs(x + step) > 0.75: dirx = -dirx; step = -step
                 if rng.random() < 0.25: dirx = -dirx
-                x += step; z -= 0.62 + 0.6 * min(dt, 0.9)
+                x += step; z -= 0.5 + 0.4 * min(dt, 0.9)
         pts.append([x, 0.0, z])
     return dict(seed=seed, songs=songs, fams=fams, genre=genre, notes=notes, pts=pts, beats=beats,
                 t_end=t_end, total=t_end + 1.6 + BACK_S)
@@ -81,12 +81,12 @@ def zigzag(notes, rng):
         if i:
             dt = tn - notes[i - 1][0]; trans = notes[i - 1][2] != si
             if trans:
-                x = 0.65 if x < 0 else -0.65; z -= 1.25
+                x = 0.45 if x < 0 else -0.45; z -= 0.95
             else:
-                step = rng.uniform(0.45, 0.7) * dirx
-                if abs(x + step) > 0.7: dirx = -dirx; step = -step
+                step = rng.uniform(0.4, 0.7) * dirx
+                if abs(x + step) > 0.75: dirx = -dirx; step = -step
                 if rng.random() < 0.25: dirx = -dirx
-                x += step; z -= 0.62 + 0.6 * min(dt, 0.9)
+                x += step; z -= 0.5 + 0.4 * min(dt, 0.9)
         pts.append([x, 0.0, z])
     return pts
 
@@ -197,6 +197,16 @@ def build(plan, work):
     except Exception: pass
     w.node_tree.nodes['Background'].inputs[0].default_value = (0.92, 0.93, 0.95, 1)
     w.node_tree.nodes['Background'].inputs[1].default_value = 0.42
+    hdr = os.path.join(HERE, 'assets', 'hdri', 'studio_small_09_1k.hdr')   # Poly Haven, CC0: real studio reflections for chrome/brass
+    if os.path.exists(hdr):
+        nt = w.node_tree; bg = nt.nodes['Background']; out = nt.nodes['World Output']
+        env = nt.nodes.new('ShaderNodeTexEnvironment'); env.image = bpy.data.images.load(hdr)
+        bg2 = nt.nodes.new('ShaderNodeBackground'); bg2.inputs[1].default_value = 0.55
+        nt.links.new(env.outputs['Color'], bg2.inputs['Color'])
+        lp = nt.nodes.new('ShaderNodeLightPath'); mix = nt.nodes.new('ShaderNodeMixShader')
+        nt.links.new(lp.outputs['Is Glossy Ray'], mix.inputs[0])
+        nt.links.new(bg.outputs[0], mix.inputs[1]); nt.links.new(bg2.outputs[0], mix.inputs[2])
+        nt.links.new(mix.outputs[0], out.inputs['Surface'])
     bpy.ops.object.light_add(type='SUN'); sun = bpy.context.object
     sun.data.energy = 4.6; sun.data.angle = math.radians(6); sun.data.color = (1.0, 0.98, 0.95)
     sun.rotation_euler = (math.radians(-50), math.radians(-40), 0)   # from upper-left-front -> shadows down-right on the wall
@@ -251,12 +261,13 @@ def build(plan, work):
         elif fam == 'drum':
             bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=0.24, depth=0.3, rotation=(math.pi / 2, 0, 0))
             o = bpy.context.object; bv = o.modifiers.new('b', 'BEVEL'); bv.width = 0.03; bv.segments = 3; put(o, brushed, root)
-            bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=0.21, depth=0.02, location=(0, -0.155, 0), rotation=(math.pi / 2, 0, 0))
+            # reference look: chrome body, recessed chrome cone face, brass hub, thin ring that lights up on a hit
+            bpy.ops.mesh.primitive_cone_add(vertices=64, radius1=0.075, radius2=0.215, depth=0.1, location=(0, -0.11, 0), rotation=(math.pi / 2, 0, 0))
+            o = bpy.context.object; o.modifiers.new('s', 'SOLIDIFY').thickness = 0.01; put(o, chrome, root)
+            bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=0.07, depth=0.12, location=(0, -0.15, 0), rotation=(math.pi / 2, 0, 0))
+            o = bpy.context.object; bv = o.modifiers.new('b', 'BEVEL'); bv.width = 0.015; bv.segments = 3; put(o, brass, root)
+            bpy.ops.mesh.primitive_torus_add(major_radius=0.225, minor_radius=0.018, location=(0, -0.155, 0), rotation=(math.pi / 2, 0, 0))
             put(bpy.context.object, fm, root)
-            bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=0.08, depth=0.07, location=(0, -0.18, 0), rotation=(math.pi / 2, 0, 0))
-            put(bpy.context.object, brass, root)
-            bpy.ops.mesh.primitive_torus_add(major_radius=0.235, minor_radius=0.014, location=(0, -0.15, 0), rotation=(math.pi / 2, 0, 0))
-            put(bpy.context.object, chrome, root)
             top = 0.24
         elif fam == 'cube':
             col = plastic[cols_cu[i % 3]]
@@ -299,18 +310,18 @@ def build(plan, work):
     # keep empty patches of wall for the lettering all the way down (beside the marble path, opposite side)
     reserved = []; zr_ = Pts[0][2] - 2.6
     while zr_ > Pts[-1][2] - 0.5:
-        nb = [p[0] for p in Pts if abs(p[2] - zr_) < 0.5] or [Pts[int(np.argmin([abs(p[2] - zr_) for p in Pts]))][0]]
-        xr_ = 1.15 if min(abs(1.15 - x_) for x_ in nb) > min(abs(-1.15 - x_) for x_ in nb) else -1.15
-        reserved.append((xr_, zr_, 0.72, 0.36)); zr_ -= rng.uniform(1.4, 1.9)
+        nb = [p[0] for p in Pts if abs(p[2] - zr_) < 0.4] or [Pts[int(np.argmin([abs(p[2] - zr_) for p in Pts]))][0]]
+        xr_ = 1.0 if min(abs(1.0 - x_) for x_ in nb) > min(abs(-1.0 - x_) for x_ in nb) else -1.0
+        reserved.append((xr_, zr_, 0.85, 0.32)); zr_ -= rng.uniform(1.1, 1.5)
     def in_reserved(x, z, m=0.0):
         return any(abs(x - a) < w + m and abs(z - b) < h + m for (a, b, w, h) in reserved)
     for si in range(2):
         idx = [i for i, n in enumerate(notes) if n[2] == si]
         zs = [Pts[i][2] for i in idx]
-        for k in range(6):
-            z = rng.uniform(min(zs) - 0.6, max(zs) + 0.6); x = rng.uniform(-1.9, 1.9)
+        for k in range(14):
+            z = rng.uniform(min(zs) - 0.4, max(zs) + 0.4); x = rng.uniform(-1.25, 1.25)
             near = min(np.hypot(Pts[i][0] - x, Pts[i][2] - z) for i in idx)
-            if near < 1.15 or in_reserved(x, z, 0.45): continue
+            if near < 0.72 or in_reserved(x, z, 0.3) or any(np.hypot(ox - x, oz - z) < 0.62 for ox, oz, _r in occupied): continue
             root, fm, top = instrument(plan['fams'][si], (x, 0.05, z), di, deco=True); di += 1
             occupied.append((x, z, 0.38))
             root.rotation_euler = (0, rng.uniform(-0.3, 0.3), 0)
@@ -340,9 +351,9 @@ def build(plan, work):
     for (t0, t1, kind, p0, p1) in segs:
         if kind in ('rail', 'exit'): harp_rail(p0, p1)
     for k in range(4):
-        z = rng.uniform(Pts[-1][2] - 1, Pts[0][2] + 1); x = rng.uniform(-2.2, 0.4)
+        z = rng.uniform(Pts[-1][2] - 1, Pts[0][2] + 1); x = rng.uniform(-1.4, 0.0)
         near = min(np.hypot(p[0] - x - 0.8, p[2] - z) for p in Pts)
-        if near > 1.0 and not any(in_reserved(x + u * 1.7, z, 0.3) for u in (0, 0.5, 1)): harp_rail(np.array([x, 0.08, z]), np.array([x + 1.7, 0.08, z + rng.uniform(-0.3, 0.3)]), deco=True)
+        if near > 1.0 and not any(in_reserved(x + u * 1.7, z, 0.3) for u in (0, 0.5, 1)): harp_rail(np.array([x, 0.08, z]), np.array([x + 1.3, 0.08, z + rng.uniform(-0.3, 0.3)]), deco=True)
 
     # ---------- 3D lettering on the wall
     def text3d(s, x, z, size, font, rot=0.0):
@@ -358,7 +369,7 @@ def build(plan, work):
         lines = s_.split('\n'); halfw = max(len(l) for l in lines) * size * 0.31; halfh = len(lines) * size * 0.6
         best = None
         for zz in np.linspace(z_pref + zr, z_pref - zr, 9):
-            for xx in np.linspace(-1.75 + halfw * 0.6, 1.75 - halfw * 0.6, 13):
+            for xx in np.linspace(-1.2 + halfw * 0.5, 1.2 - halfw * 0.5, 13):
                 c = free(xx, zz, halfw, halfh) - 0.02 * abs(zz - z_pref)
                 if best is None or c > best[0]: best = (c, xx, zz)
         if best[0] < need: return False
@@ -375,7 +386,7 @@ def build(plan, work):
         sw, f, sz = words[wi % len(words)]
         lines = sw.split('\n'); sz = min(sz, w_ / (max(len(l) for l in lines) * 0.25), h_ * 2 / (len(lines) * 1.1))
         hw = max(len(l) for l in lines) * sz * 0.25; hh = len(lines) * sz * 0.6
-        if free(xr_, zr_, hw, hh) < 0.04: continue
+        if free(xr_, zr_, hw, hh) < 0.02: continue
         text3d(sw, xr_, zr_, sz, f, rng.uniform(-0.06, 0.06)); occupied.append((xr_, zr_, max(hw, hh))); wi += 1
 
     # ---------- animation: marble roll + instrument wobble/flash
@@ -412,10 +423,10 @@ def build(plan, work):
         return a
     cz = sm(tr[:, 2], 0.07); cx = sm(tr[:, 0], 0.04) * 0.45
     bpy.ops.object.camera_add(); cam = bpy.context.object; sc.camera = cam
-    cam.data.lens = 46; cam.data.sensor_fit = 'VERTICAL'; cam.data.sensor_height = 36
+    cam.data.lens = 56; cam.data.sensor_fit = 'VERTICAL'; cam.data.sensor_height = 36
     for f in range(nfr):
         tgt = Vector((cx[f], 0.1, cz[f] - 0.35))
-        cp = tgt + Vector((-4.0, -8.8, 3.6))
+        cp = tgt + Vector((5.2, -7.6, 2.0))
         cam.location = cp; cam.rotation_euler = (tgt - cp).to_track_quat('-Z', 'Y').to_euler()
         cam.keyframe_insert('location', frame=f); cam.keyframe_insert('rotation_euler', frame=f)
     for fc in (cam.animation_data.action.fcurves if cam.animation_data and hasattr(cam.animation_data.action, 'fcurves') else []):
@@ -664,7 +675,8 @@ if __name__ == '__main__':
             lib = ncs.library()
             r = (next(x for x in lib if x['path'].strip('/').lower() == a.ncs.lower()) if a.ncs != 'auto'
                  else ncs.pick(lib, set(ncs.recent_tracks()), a.seed))
-            try: info = ncs.prepare(r, a.work)
+            tj = os.path.join(a.work, 'track.json')
+            try: info = json.load(open(tj)) if os.path.exists(tj) and json.load(open(tj))['track']['path'] == r['path'] else ncs.prepare(r, a.work)
             except Exception as e:   # ncs.io unreachable: keep the day's post going with the synth melodies, and say so
                 print('NCS FAILED, synth music used:', e, file=sys.stderr); info = None
         plan = make_plan(a.seed, a.songs.split('|') if a.songs else None, a.fams.split(',') if a.fams else None, a.genre, info)
