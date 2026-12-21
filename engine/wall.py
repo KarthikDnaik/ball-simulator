@@ -65,12 +65,14 @@ def make_plan(seed, songs=None, fams=None, genre='PHONK', track=None):
         if i:
             dt = tn - notes[i - 1][0]; trans = notes[i - 1][2] != si
             if trans:
-                x = 0.45 if x < 0 else -0.45; z -= 0.95
+                x = 0.55 if x < 0 else -0.55; z -= 1.2
             else:
-                step = rng.uniform(0.4, 0.7) * dirx
-                if abs(x + step) > 0.75: dirx = -dirx; step = -step
-                if rng.random() < 0.25: dirx = -dirx
-                x += step; z -= 0.5 + 0.4 * min(dt, 0.9)
+                # Karthik (21 Dec): keep a clear gap between blocks like the reference (never clustered / touching):
+                # ~1.5-2 block heights between hits, diagonal steps across the frame
+                step = rng.uniform(0.55, 0.85) * dirx
+                if abs(x + step) > 0.8: dirx = -dirx; step = -step
+                if rng.random() < 0.2: dirx = -dirx
+                x += step; z -= 0.78 + 0.45 * min(dt, 0.9)
         pts.append([x, 0.0, z])
     return dict(seed=seed, songs=songs, fams=fams, genre=genre, notes=notes, pts=pts, beats=beats,
                 t_end=t_end, total=t_end + 1.6 + BACK_S)
@@ -81,12 +83,14 @@ def zigzag(notes, rng):
         if i:
             dt = tn - notes[i - 1][0]; trans = notes[i - 1][2] != si
             if trans:
-                x = 0.45 if x < 0 else -0.45; z -= 0.95
+                x = 0.55 if x < 0 else -0.55; z -= 1.2
             else:
-                step = rng.uniform(0.4, 0.7) * dirx
-                if abs(x + step) > 0.75: dirx = -dirx; step = -step
-                if rng.random() < 0.25: dirx = -dirx
-                x += step; z -= 0.5 + 0.4 * min(dt, 0.9)
+                # Karthik (21 Dec): keep a clear gap between blocks like the reference (never clustered / touching):
+                # ~1.5-2 block heights between hits, diagonal steps across the frame
+                step = rng.uniform(0.55, 0.85) * dirx
+                if abs(x + step) > 0.8: dirx = -dirx; step = -step
+                if rng.random() < 0.2: dirx = -dirx
+                x += step; z -= 0.78 + 0.45 * min(dt, 0.9)
         pts.append([x, 0.0, z])
     return pts
 
@@ -411,6 +415,13 @@ def build(plan, work):
     paints = list(cred['paintings']); rng.shuffle(paints); models = list(cred['models']); rng.shuffle(models)
     used_credit = {'models': [], 'paintings': []}
     frame_m = mat('frame', (0.015, 0.015, 0.015), 0.1, 0.35, coat=0.3)
+    def fit_painting(pi, x, z, wmax, hmax):
+        """largest frame (down to 55 %) that does not touch any block, rail, text or prop"""
+        asp = paints[pi % len(paints)].get('aspect', 1.33)
+        for sc_ in (1.0, 0.85, 0.7, 0.55):
+            w_ = min(wmax, hmax * asp) * sc_; h_ = w_ / asp
+            if free(x, z, w_ / 2 + 0.05, h_ / 2 + 0.05) > 0.06: return sc_
+        return None
     def painting(pi, x, z, wmax, hmax):
         P_ = paints[pi % len(paints)]; asp = P_.get('aspect', 1.33)
         w_ = min(wmax, hmax * asp); h_ = w_ / asp
@@ -457,13 +468,15 @@ def build(plan, work):
     pi_ = 0; mi_ = 0; wi = 0
     for (xr_, zr_, w_, h_), kd in zip(reserved, kinds):
         if kd == 'paint' and paints:
-            if free(xr_, zr_, 0.5, 0.36) < -0.05: kd = 'text'
+            f_ = fit_painting(pi_, xr_, zr_, 1.2, 0.8)
+            if f_ is None: kd = 'text'
             else:
-                hw, hh = painting(pi_, xr_, zr_, 1.2, 0.8); pi_ += 1; occupied.append((xr_, zr_, max(hw, hh) * 0.9)); continue
+                hw, hh = painting(pi_, xr_, zr_, 1.2 * f_, 0.8 * f_); pi_ += 1; occupied.append((xr_, zr_, max(hw, hh))); continue
         if kd == 'prop' and models:
-            if free(xr_, zr_, 0.5, 0.5) < -0.1: kd = 'text'
+            psz = next((z_ for z_ in (1.45, 1.2, 0.95, 0.75) if free(xr_ * 0.8, zr_, z_ / 2 + 0.04, z_ / 2 + 0.04) > 0.05), None)
+            if psz is None: kd = 'text'
             else:
-                r_ = prop(mi_, xr_ * 0.8, zr_, 1.45); mi_ += 1
+                r_ = prop(mi_, xr_ * 0.8, zr_, psz); mi_ += 1
                 if r_: occupied.append((xr_ * 0.8, zr_, max(r_))); continue
         sw, f, sz = words[wi % len(words)]
         if kd == 'skip': continue
@@ -476,8 +489,9 @@ def build(plan, work):
         zz = Pts[0][2] + 1.5
         while zz > Pts[-1][2] - 1.0:
             for xx in (-1.45, 1.45):
-                if free(xx, zz, 0.42, 0.32) > 0.04 and rng.random() < 0.7:
-                    hw, hh = painting(pi_, xx, zz, 0.95, 0.66); pi_ += 1; occupied.append((xx, zz, max(hw, hh) * 0.9))
+                f_ = fit_painting(pi_, xx, zz, 0.95, 0.66)
+                if f_ is not None and rng.random() < 0.7:
+                    hw, hh = painting(pi_, xx, zz, 0.95 * f_, 0.66 * f_); pi_ += 1; occupied.append((xx, zz, max(hw, hh)))
             zz -= 0.9
 
     # ---------- animation: marble roll + instrument wobble/flash
