@@ -12,33 +12,19 @@ pip install --break-system-packages -q librosa opencv-python-headless demucs   #
 ffmpeg must be on PATH.
 
 ## Render
-Since 9 Dec 2026 BOTH daily slots are `marble` (3D marble music machine, "Guess all songs", Blender/Cycles in
-`engine/marble.py`, rendered one after the other). Karthik: marble only, nothing else.
-THEMED WALLS (since 21 Dec, Karthik's 2nd reference = BK3D themed wall; "uniqueness makes all the difference",
-"use real models from websites"): every video gets a theme that fits its song (engine/themes.json: dragon, royal,
-horror, space, samurai, ocean, egypt, jungle): wall colour, block colours, marble core, floating particles, real 3D
-props from Sketchfab (CC0/CC-BY) and public-domain paintings (Art Institute of Chicago) in black frames, all cached in
-engine/assets/themes/<theme>/ with credits.json (download more with engine/assets_fetch.py; needs a Sketchfab token in
-~/.sketchfab_token, never commit it). Credits for the props used go into the description automatically: keep them.
-No theme repeats within the last 3 posts, v1 and v2 always differ.
-Themed renders are heavier (~18 s/frame here, maybe ~35 s/frame in the scheduled box): the task now starts at 00:07 IST.
-Render v1 first and schedule it as soon as it is ready; if v2 cannot be ready by ~13:45 IST, post v2 when it is done
-(same day) rather than skipping it.
-
-MUSIC (since 21 Dec, Karthik: "trending songs in every video, fair and square, no copyright excuses"):
-every video uses a real popular NoCopyrightSounds song (Cradles, Royalty, On & On, Mortals, Fearless, Heroes Tonight,
-the Funk/phonk remixes...) picked by `engine/ncs.py` from ncs.io (most-played first, phonk/trap weighted up, no repeats
-for ~20 videos, never the same song for v1 and v2). The marble lands on the song's beats (librosa). NCS is free for
-YouTube incl. monetised videos ONLY WITH THE CREDIT BLOCK in the description: meta.json's description already has it,
-post it UNCHANGED. Never commit the mp3/wav files to the public repo. If the log says "NCS FAILED, synth music used",
-say so in the report.
-Since 20 Dec the marble videos use `engine/wall.py` (Karthik: "perform exactly like" the Satisfy3DVerse reference):
-white wall, glossy striped marble on harp rails, instruments (speaker/drum/cube/handpan) pinned to the wall that wobble and
-flash on each hit, 3D hand-lettered text ("Guess all songs", PHONK, @Ball_simulator, Like & Follow, subscribe), 2 songs
-per video in a phonk arrangement with sleigh bells (jingle-bells trend), 720x1280 Cycles 12 spp + motion blur, upscaled
-to 1080x1920, seamless loop. ~7.5 s/frame, ~516 frames = ~65-75 min PER VIDEO on 2 CPUs; the task starts at 04:07 IST.
-marble.py is the old engine, kept only for reference. Render in background chunks (`wall.py render --start A --end B` is resumable) and poll;
-never lower the quality to save time - if v1 is late, post it at the first allowed time after 11:00.
+**Since 23 Dec 2026 the daily video is the glass marble run, `engine/glassrun.py`** (Karthik, 22 Dec: "I want output like the video
+I sent"). Two glass marbles race a brass track on two lanes through a snowy, lit Christmas village at night: chase camera,
+sprung glass bars they bounce on, chrome rails for held notes, clock gate, big tree, light tunnel, train, aurora. Real Sketchfab models
+(CC-BY, engine/assets/themes/xmas, credits go into the description automatically: keep them).
+- Right marble = melody, left marble = accompaniment. EVERY sound is an impact. Songs are public domain (`SONGS` in glassrun.py); daily.py
+  picks the one used longest ago. The track is a closed loop, exactly 20.0 s / 600 frames, so the Short loops with no cut.
+- ONE video per day (Buffer's cap is 1 post per 24 h): run daily.py with count 1.
+- ~14 s/frame at 810x1440 on 2 CPUs (~2.5 h); the scheduled box can be up to 2x slower. Never lower the quality to save time.
+- **Sync gate**: `glassrun.py final` measures the finished file (a sound at every impact, no stray sound, worst offset < 34 ms) and daily.py
+  returns an error if it fails. Never post a video that prints FAIL. Re-check any file with `glassrun.py check --work W --video F`.
+- Look at frames 0, 60, 105, 250, 400, 550 before posting: nothing may cut through the camera, both marbles in frame.
+- A new `--seed` changes the village layout. Adding a song: one line in `SONGS` (melody beats must fill the bars; get_song asserts it).
+The older engines (wall.py, marble.py, mosaic.py, bounce.py, viral.py, ncs.py) are kept only for reference. Do not use them.
 
 ### Learn from the numbers first (every run)
 1. Buffer `list_posts` for channel Ball_simulator, status sent, last 21 days, `includeMetrics: true`. Write
@@ -52,12 +38,12 @@ Retention is not available through Buffer; views and likes/views are the signals
 Shell commands time out after 10 min, so run it in the background and poll:
 ```bash
 cd /home/claude/ball-simulator
-nohup python3 engine/daily.py YYYY-MM-DD /home/claude/out 2 > /home/claude/out.log 2>&1 &   # date in Asia/Kolkata
+nohup python3 engine/daily.py YYYY-MM-DD /home/claude/out 1 > /home/claude/out.log 2>&1 &   # date in Asia/Kolkata
 # poll every ~9 min:  ls /home/claude/out/work*/frames | wc -l ; ls /home/claude/out/manifest.json
 ```
 The marble frames are resumable: if the process dies, rerun
-`python3 engine/wall.py render --work /home/claude/out/workN` then
-`python3 engine/wall.py final --work /home/claude/out/workN --out /home/claude/out/vN.mp4 --meta /home/claude/out/vN.json --title-idx <idx>`
+`python3 engine/glassrun.py render --work /home/claude/out/workN` then
+`python3 engine/glassrun.py final --work /home/claude/out/workN --out /home/claude/out/vN.mp4 --meta /home/claude/out/vN.json --title-idx <idx>`
 and patch manifest.json from vN.json. If a marble video is not ready ~10 min before its slot, schedule it at the first allowed
 time after it is ready (same limit rules).
 Check `/home/claude/out/manifest.json`: every entry needs a `title` and no `error`. Re-run a failed evolve with
@@ -67,10 +53,10 @@ QA: for each video, ffprobe duration 15-35 s, 1080x1920; grab a mid frame and lo
 Host step: `git clean` must not delete /home/claude/out (it is outside the repo, fine).
 
 ## Already done?
-Before rendering, list today's Ball_simulator posts in Buffer. If both of today's slots (11:00 and 14:00) already have a
+Before rendering, list today's Ball_simulator posts in Buffer. If today already has one
 scheduled or sent post (Claude sometimes prepares a day in advance), do nothing else: no render, no push to `media`.
-If only one slot is taken, render and post just the other one, and add its file to the `media` branch with a normal
-commit on top (never force-push the branch that day, so the earlier file stays online).
+One post a day is the target while Buffer's cap is 1 per 24 h: never add a second one, and never force-push `media` on a day
+whose post is still only scheduled (its file must stay online until it is sent).
 
 ## Host (public raw URLs)
 Videos go on an orphan branch `media` that is force-pushed each day (keeps the repo small):
@@ -87,6 +73,7 @@ Verify one with `curl -sIL <url> | grep -i -E "^HTTP|content-length"` (expect 20
 ## Schedule in Buffer
 - Organization id `6b056e5720c50a222653dd91`; channel **Ball_simulator** id `6b0942f78541f09ecbbecb42`
   (re-check with list_channels; NEVER post to Nuke In Action).
+- SINCE 23 DEC: one post per day, due 11:00 IST or 24 h + 6 min after the previous sent post, whichever is later. (Older 2-per-day notes follow.)
 - Buffer allows only 2 YouTube posts per channel in any rolling 24 hours (it counts sent posts, not calendar days).
   Normal slots (IST, +05:30): 11:00 -> v1, 14:00 -> v2. Skip a slot already in the past.
   First list the channel's posts (scheduled + sent) for the last 48 h. If a post is already scheduled in today's slot, don't add another.

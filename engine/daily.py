@@ -45,6 +45,24 @@ if 'marble' in modes:
     except Exception: learned = []
 def job(i):
     m = modes[i]; v = os.path.join(outdir, f'v{i+1}.mp4'); j = os.path.join(outdir, f'v{i+1}.json')
+    if m == 'marble' and D >= datetime.date(2026, 12, 23):     # Karthik (22 Dec): "output like the video I sent" = glass marble run
+        sys.path.insert(0, here); import glassrun as gr
+        try: hist = [x for x in json.load(open(os.path.join(here, '..', 'data', 'history.json'))) if x.get('songs')]
+        except Exception: hist = []
+        last = {}
+        for k, x in enumerate(hist):
+            if x.get('theme') == 'christmas-village': last[x['songs'][0]] = k
+        order = sorted(gr.SONGS, key=lambda n: last.get(n, -1))        # song used longest ago (or never) first
+        song = order[i % len(order)]; w = os.path.join(outdir, f'work{i+1}'); g = [sys.executable, os.path.join(here, 'glassrun.py')]
+        ti = sum(x.get('theme') == 'christmas-village' for x in hist) + i     # rotates the 4 proven title patterns
+        steps = [] if os.path.exists(os.path.join(w, 'scene.blend')) else [g + ['build', '--work', w, '--seed', str(base + i), '--song', song]]
+        steps += [g + ['render', '--work', w], g + ['final', '--work', w, '--out', v, '--meta', j, '--title-idx', str(ti)]]
+        for st in steps:
+            r = subprocess.run(st, capture_output=True, text=True)
+            if r.returncode != 0: return dict(index=i+1, mode=m, error=(r.stdout + r.stderr)[-800:])
+        d = json.load(open(j))
+        if not d.get('sync_ok'): return dict(index=i+1, mode=m, error='SYNC GATE FAILED - do not post: ' + r.stdout[-300:])
+        d.update(index=i+1, file=os.path.basename(v)); return d
     if m == 'marble':
         extra = []
         if i < len(learned):  # songs / instruments / title chosen by learn.py from past views
