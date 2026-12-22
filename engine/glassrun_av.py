@@ -76,6 +76,6 @@ def check(work, video):
         if w[i] < near * 4: silent += 1
         else: off.append((max(a, 0) + i) * H / SR - t)
     pk = [i for i in range(3, len(fl) - 3) if fl[i] == fl[i - 3:i + 4].max() and fl[i] > np.percentile([fl[int(t * SR / H) - 4:int(t * SR / H) + 6].max() for t in hits], 5) * .8]
-    stray = [round(i * H / SR, 2) for i in pk if np.abs(hits - i * H / SR).min() > .05]; off = np.array(off) * 1000
+    stray = [round(i * H / SR, 2) for i in pk if np.abs(hits - i * H / SR).min() > .05]; off = np.array(off or [999.]) * 1000
     ok = bool(silent == 0 and not stray and len(off) and np.abs(off).max() < 34)
     print(f'SYNC impacts {len(hits)} silent {silent} stray sounds {len(stray)} {stray[:6]} | offset ms median {np.median(off):.1f} worst {np.abs(off).max():.1f} | {"PASS" if ok else "FAIL"}'); return ok
