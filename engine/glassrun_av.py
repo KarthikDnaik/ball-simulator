@@ -57,7 +57,7 @@ def final(work, out, meta, frames='frames', title_idx=0):
     import cv2
     plan = json.load(open(os.path.join(work, 'plan.json'))); n = plan['nfr']; wav = os.path.join(work, 'audio.wav'); save(soundtrack(plan), wav); tmp = out + '.part.mp4'
     miss = [f for f in range(n) if not os.path.exists(os.path.join(work, frames, f'{f:04d}.png'))]; assert not miss, f'missing frames {miss[:5]}'
-    p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', '1080x1920', '-r', str(FPS), '-i', '-', '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '256k', '-t', str(plan['T']), '-movflags', '+faststart', tmp], stdin=subprocess.PIPE)
+    p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', '1080x1920', '-r', str(FPS), '-i', '-', '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-maxrate', '26M', '-bufsize', '40M', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '256k', '-t', str(plan['T']), '-movflags', '+faststart', tmp], stdin=subprocess.PIPE)
     h = handle_img()
     for f in range(n): p.stdin.write(finish(cv2.imread(os.path.join(work, frames, f'{f:04d}.png')), h, f < n // 2).tobytes())
     p.stdin.close(); assert p.wait() == 0; os.replace(tmp, out); ok = check(work, out); name = plan['song']['name']
