@@ -141,20 +141,25 @@ def beat_only(y, s0, seg_len, work):
     sd = os.path.join(od, 'htdemucs', 'seg')
     def ld(n):
         x, _ = librosa.load(os.path.join(sd, n + '.wav'), sr=SR, mono=True); return x
-    drums, bass = ld('drums'), ld('bass')
-    n = min(len(drums), len(bass)); mix = drums[:n] + 0.8 * bass[:n]
-    mix = mix / (np.abs(mix).max() + 1e-6) * 0.95
+    # Karthik (22 Dec): "totally out of sync" -> the drum stem also had hi-hats/bass going on between the marble's hits.
+    # Now: hits = the song's KICK + SNARE hits only (found on the Demucs drum stem, low and mid bands), and the audio is
+    # ONLY those hits (wall.py cuts each one out at the exact moment the marble lands), so sound = impact, always.
+    drums = ld('drums'); n = len(drums)
+    mix = drums / (np.abs(drums).max() + 1e-6) * 0.95
     out = os.path.join(work, 'beat.wav')
     with wave.open(out, 'wb') as wf:
         wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(SR); wf.writeframes((mix * 32767).astype(np.int16).tobytes())
-    hop = 512
-    on = librosa.onset.onset_strength(y=drums[:n], sr=SR, hop_length=hop)
-    fr = librosa.onset.onset_detect(onset_envelope=on, sr=SR, hop_length=hop, backtrack=False)
-    thr = np.percentile(on[fr], 45) if len(fr) else 0
-    ts = [librosa.frames_to_time(f, sr=SR, hop_length=hop) - PAD for f in fr if on[f] >= thr]
+    hop = 256
+    S = np.abs(librosa.stft(drums, n_fft=2048, hop_length=hop)); fq = librosa.fft_frequencies(sr=SR, n_fft=2048)
+    def band_on(lo, hi):
+        b_ = S[(fq >= lo) & (fq < hi)]; e = np.log1p(b_.sum(0)); d = np.maximum(0, np.diff(e, prepend=e[0])); return d / (d.max() + 1e-9)
+    env = np.maximum(band_on(30, 160), band_on(160, 3000))          # kick or snare
+    fr = librosa.onset.onset_detect(onset_envelope=env, sr=SR, hop_length=hop, backtrack=False, delta=0.08, wait=int(0.18 * SR / hop))
+    thr = np.percentile(env[fr], 35) if len(fr) else 0
+    ts = [librosa.frames_to_time(f, sr=SR, hop_length=hop) - PAD for f in fr if env[f] >= thr]
     hits = []
     for t in ts:
-        if 0 <= t < seg_len and (not hits or t - hits[-1] >= 0.2): hits.append(round(float(t), 3))
+        if 0 <= t < seg_len and (not hits or t - hits[-1] >= 0.22): hits.append(round(float(t), 3))
     shutil.rmtree(od, ignore_errors=True); os.remove(seg)
     return out, PAD, hits
 

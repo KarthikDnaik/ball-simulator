@@ -701,9 +701,22 @@ def make_audio(plan, total):
             sr = wf.getframerate(); y = np.frombuffer(wf.readframes(wf.getnframes()), np.int16).astype(np.float64) / 32767
         if sr != SR:
             y = np.interp(np.arange(int(len(y) * SR / sr)) * sr / SR, np.arange(len(y)), y)
-        st = int((plan['audio']['seg_start'] - 1.0) * SR); n = int(SR * (total + 2))
-        out = np.zeros(n); seg = y[max(st, 0): max(st, 0) + n]; out[max(-st, 0): max(-st, 0) + len(seg)] = seg[: n - max(-st, 0)]
-        fi = int(0.3 * SR); out[:fi] *= np.linspace(0, 1, fi)
+        # beats only, cut AT the marble's impacts: each note plays the song's drum hit from that exact moment until just
+        # before the next impact (5 ms fade in, 60 ms fade out) -> nothing is heard that the marble didn't hit
+        off = plan['audio']['seg_start'] - 1.0          # song time = video time + off
+        n = int(SR * (total + 2)); out = np.zeros(n); notes = plan['notes']
+        import librosa
+        all_on = librosa.onset.onset_detect(y=y.astype(np.float32), sr=SR, units='time', backtrack=True, hop_length=256)
+        for i, (tn, *_r) in enumerate(notes):
+            nxt = notes[i + 1][0] if i + 1 < len(notes) else tn + 0.45
+            nxt_drum = [t - off for t in all_on if t - off > tn + 0.06]       # next hi-hat / ghost note in the song
+            end = min([nxt] + nxt_drum[:1]) - 0.008
+            d = min(0.38, max(0.09, end - tn))
+            a0 = int((tn + off - 0.004) * SR); L = int(d * SR)
+            if a0 < 0 or a0 + L > len(y): continue
+            seg = y[a0:a0 + L].copy()
+            fi, fo = int(0.005 * SR), int(0.06 * SR); seg[:fi] *= np.linspace(0, 1, fi); seg[-fo:] *= np.linspace(1, 0, fo)
+            v0 = int((tn - 0.004) * SR); out[v0:v0 + L] += seg[: n - v0]
         return out
     return synth_audio(plan, total)
 
