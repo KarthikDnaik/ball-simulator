@@ -97,6 +97,7 @@ Verify one with `curl -sIL <url> | grep -i -E "^HTTP|content-length"` (expect 20
 - 22 Dec 2026: v1 scheduled at 11:06 (24 h + 6 min after the 21 Dec post); v2 at 14:00 refused again ("maximum ... in a day (1)"),
   saved as a draft. The 21 Dec straight-front camera cut the right-side lettering off; fixed in wall.py (lens 46, camera x = 0.15*marble x).
   A container restart mid-render lost no frames: just rerun `wall.py render` + `final`.
+- 23 Dec 2026: first glass marble run (Jingle Bells) made ahead of time and scheduled for 11:12 IST. Render took ~2.6 h (15.5 s/frame).
 - create_post: mode `customScheduled`, schedulingType `automatic`, `dueAt` e.g. `2026-11-28T08:00:00+05:30`,
   text = manifest description, assets `[{video:{url}}]`,
   metadata.youtube = {type: "short", title: manifest title, categoryId: "24", privacy: "public", madeForKids: false, notifySubscribers: true}.
