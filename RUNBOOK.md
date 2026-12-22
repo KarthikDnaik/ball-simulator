@@ -107,6 +107,9 @@ Verify one with `curl -sIL <url> | grep -i -E "^HTTP|content-length"` (expect 20
   (cap 1/24 h). media branch rebuilt keeping the draft files (15-17 Dec v2) + 18 Dec v1/v2.
 - 21 Dec 2026: no posts on 19/20 Dec, so v1 went at 11:00 normally; v2 at 14:00 refused again ("maximum ... in a day (1)"),
   saved as a draft. wall.py renders were slower than estimated: ~15 s/frame, v1 451 frames (~115 min), v2 591 frames (~150 min).
+- 22 Dec 2026: v1 scheduled at 11:06 (24 h + 6 min after the 21 Dec post); v2 at 14:00 refused again ("maximum ... in a day (1)"),
+  saved as a draft. The 21 Dec straight-front camera cut the right-side lettering off; fixed in wall.py (lens 46, camera x = 0.15*marble x).
+  A container restart mid-render lost no frames: just rerun `wall.py render` + `final`.
 - create_post: mode `customScheduled`, schedulingType `automatic`, `dueAt` e.g. `2026-11-28T08:00:00+05:30`,
   text = manifest description, assets `[{video:{url}}]`,
   metadata.youtube = {type: "short", title: manifest title, categoryId: "24", privacy: "public", madeForKids: false, notifySubscribers: true}.
