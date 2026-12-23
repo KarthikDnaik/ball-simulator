@@ -181,7 +181,7 @@ def storm(d):
     for x in (42.5, 47, 51.5): c.light(path.P(x, 0, 1.9), 42, (.3, 1, .5))
     # wrecks on the street, statues and wrecks on broken pillars beside the track
     for x, q, r_, w in ((21, 1, 'cars', 3.3), (29, -1, 'bus', 5.), (36, 1, 'cars', 3.3), (58, -1, 'cars', 3.3), (66, 1, 'bus', 5.), (74, -1, 'cars', 3.3), (88, 1, 'cars', 3.3), (95, -1, 'bus', 5.)):
-        p = path.P(x, q * 2.75, 0); c.put(r_, (p[0], p[1], .02), 0, face(c, x, q) + np.pi / 2 + rng.uniform(-.5, .5), None, w); c.light((p[0], p[1], 1.9), 24, (1, .45, .14)); c.occ.append((p[0], p[1], 1.2))
+        p = path.P(x, q * (3.6 if r_ == 'bus' else 2.9), 0); c.put(r_, (p[0], p[1], .02), 0, face(c, x, q) + np.pi / 2 + rng.uniform(-.5, .5), None, w); c.light((p[0], p[1], 1.9), 24, (1, .45, .14)); c.occ.append((p[0], p[1], 1.2))
     for r_, x, q, h, tz in (('angel', 4., 1, 2.4, 2.7), ('angel', 33., -1, 2.4, 3.0), ('angel', 61.5, 1, 2.4, 2.7), ('angel', 83., -1, 2.4, 3.0)): pedestal(c, mb, r_, x, q, h, tz, BR, GO, lamp=(.5, 1, .65), e=34)
     mb.obj('decor', [m if m is not c.brick else stone for m in c.MATS])
     # debris torn into the sky
