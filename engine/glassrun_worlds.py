@@ -1,11 +1,11 @@
 """Worlds for glassrun.py. The track, marbles, song and sync are shared; each world gives scenery, sky, light, palette and marble colours.
-storm = doomsday city under a torn green sky; desert = dune planet with two moons; newyear = night skyline, 2027 sign, fireworks on the beat.
+storm = doomsday: asteroid growing in a burning sky, DOOMSDAY gate + 10..1 countdown boards, falling landmarks, a meteor on every big note; desert = dune planet with two moons; newyear = night skyline, 2027 sign, fireworks on the beat.
 Original scenery only: no film characters, logos, creatures or film music."""
 import math, os
 import numpy as np
 PALETTE = {
- 'storm': dict(gold=dict(col=(.50, .56, .54), rough=.24), copper=dict(col=(.16, .17, .17), rough=.35), lacq=dict(col=(.01, .012, .012)), snow=dict(col=(.075, .08, .08), rough=.95),
-               dome=dict(col=(.5, .2, .05), emis=(1, .30, .03), es=1.3), bulb=dict(emis=(.02, .95, .26), es=1.7), star=dict(emis=(.10, 1, .40), es=2.2), red=dict(col=(.02, .25, .1))),
+ 'storm': dict(gold=dict(col=(.80, .42, .17), rough=.22), copper=dict(col=(.20, .14, .11), rough=.35), lacq=dict(col=(.014, .012, .012)), snow=dict(col=(.08, .07, .065), rough=.95),
+               dome=dict(col=(.5, .05, .01), emis=(1, .12, .0), es=.55), bulb=dict(emis=(1, .34, .03), es=1.6), star=dict(emis=(1, .30, .04), es=1.2), red=dict(col=(.30, .02, .01))),
  'desert': dict(gold=dict(col=(.95, .60, .26), rough=.22), lacq=dict(col=(.0, .085, .10)), snow=dict(col=(.72, .37, .14), rough=.95), dome=dict(col=(.0, .30, .33), emis=(.0, .4, .45), es=.25),
                 bulb=dict(emis=(1, .50, .13), es=5.), red=dict(col=(.0, .22, .25))),
  'newyear': dict(gold=dict(col=(1., .62, .24), rough=.16), lacq=dict(col=(.012, .006, .03)), snow=dict(col=(1., .62, .24), metal=1., rough=.2), dome=dict(emis=(1, .20, .65), es=1.4), bulb=dict(emis=(1, .60, .24), es=6.)),
@@ -13,12 +13,12 @@ PALETTE = {
 LUMPS = dict(storm=120, desert=110, newyear=0)
 L_, R__ = .46, -.46
 MARBLES = dict(xmas=(('L', L_, (.80, .002, .012), (1, .10, .08)), ('R', R__, (.0, .30, .30), (.10, .80, .62))),
- storm=(('L', L_, (.0, .42, .10), (.3, 1, .4)), ('R', R__, (.85, .10, .0), (1, .55, .05))), desert=(('L', L_, (.0, .13, .60), (.05, .55, .95)), ('R', R__, (.85, .16, .0), (1, .55, .08))),
+ storm=(('L', L_, (.0, .10, .85), (.10, .60, 1)), ('R', R__, (.85, .01, .01), (1, .22, .08))), desert=(('L', L_, (.0, .13, .60), (.05, .55, .95)), ('R', R__, (.85, .16, .0), (1, .55, .08))),
  newyear=(('L', L_, (.62, .0, .36), (1, .25, .75)), ('R', R__, (.02, .10, .80), (.15, .65, 1))))
-FLASH = dict(xmas=((1, .42, .30), (.35, .95, 1)), storm=((.25, 1, .45), (1, .52, .12)), desert=((.25, .60, 1), (1, .60, .18)), newyear=((1, .30, .80), (.35, .70, 1)))
+FLASH = dict(xmas=((1, .42, .30), (.35, .95, 1)), storm=((.25, .60, 1), (1, .30, .10)), desert=((.25, .60, 1), (1, .60, .18)), newyear=((1, .30, .80), (.35, .70, 1)))
 LOOK = dict(
  xmas=dict(amb=(.12, .16, .62), amb_s=.55, refl=(.75, .82, 1), refl_s=.30, sun=1.1, sun_c=(.42, .52, 1), sun_r=(48, 0, 140), key=17, key_c=(1, .80, .60), exp=.25),
- storm=dict(amb=(.24, .32, .34), amb_s=.55, refl=(.9, 1, .95), refl_s=.36, sun=1.7, sun_c=(.62, .95, .84), sun_r=(52, 0, 150), key=20, key_c=(1, .86, .70), exp=.30),
+ storm=dict(amb=(.17, .22, .36), amb_s=.55, refl=(.82, .88, 1), refl_s=.34, sun=1.5, sun_c=(1, .52, .28), sun_r=(58, 0, 150), key=20, key_c=(1, .88, .76), exp=.25),
  desert=dict(amb=(.52, .34, .55), amb_s=.62, refl=(1, .84, .70), refl_s=.38, sun=3.6, sun_c=(1, .60, .30), sun_r=(66, 0, 150), key=9, key_c=(1, .86, .70), exp=.05),
  newyear=dict(amb=(.20, .12, .55), amb_s=.50, refl=(1, .80, .95), refl_s=.36, sun=.7, sun_c=(.55, .45, 1), sun_r=(48, 0, 140), key=20, key_c=(1, .82, .66), exp=.25))
 
@@ -30,25 +30,11 @@ def _noise(el, ph, rng, k=4., s=.06, o=6, ridged=False):
     from glassrun import fbm
     return fbm(np.cos(ph) * k + el * s + 20, np.sin(ph) * k + el * s * .7 + 20, rng, o, ridged)
 def sky_storm(hw, hh, rng, path):
-    el, ph = _grid(hw, hh); D = _dir(el, ph); h0 = _heading(path) + .02; c = _dir(np.array(15.), np.array(h0)); ang = np.degrees(np.arccos(np.clip(D @ c, -1, 1)))
-    e1 = np.array([-math.sin(h0), math.cos(h0), 0]); e2 = np.cross(c, e1); a = np.arctan2(D @ e2, D @ e1); n = _noise(el, ph, rng); n2 = _noise(el, ph, rng, 9, .12)
-    cl = np.clip(.5 + .9 * n + .35 * n2, 0, 1); sky = cl[..., None] * np.array([.020, .075, .062]) + np.array([.004, .010, .012])
-    sp = .5 + .5 * np.sin(3 * a + 5.2 * np.log(ang + 1.5) + 2.2 * n); arm = np.exp(-ang / 15) * sp ** 1.6 * (.6 + .8 * cl); sky += arm[..., None] * np.array([.03, .80, .34]) * 1.25
-    core = np.exp(-(ang / 2.6) ** 2); sky += core[..., None] * np.array([.75, 1.6, 1.1]) * 1.7; sky += (np.exp(-ang / 7) * .5)[..., None] * np.array([.1, 1, .5])
-    hz = np.exp(-np.clip(el, 0, None) / 7) * (.45 + .55 * np.clip(.5 + n, 0, 1)); sky += hz[..., None] * np.array([.42, .13, .02]) * .9          # burning horizon
-    # jagged lightning
-    for b in range(11):
-        x = (.5 - (h0 + (rng.uniform(-.5, .5) if b < 4 else rng.uniform(0, 6.28))) / (2 * np.pi)) % 1 * hw; y = hh * (.5 + rng.uniform(.17, .26)); st = [(x, y, 1.)]
-        while st:
-            x, y, w = st.pop()
-            while y > hh * .505 and w > .12:
-                nx, ny = x + rng.normal(0, 5), y - rng.uniform(3, 8); m = 9
-                for t in np.linspace(0, 1, m):
-                    i, j = int(y + (ny - y) * t), int(x + (nx - x) * t) % hw
-                    for dj, g in ((-2, .12), (-1, .5), (0, 1.), (1, .5), (2, .12)): sky[i, (j + dj) % hw] += np.array([.55, 1.25, .95]) * g * w * .55
-                if rng.random() < .10 and w > .5: st.append((nx, ny, w * .5))
-                x, y = nx, ny
-    return np.clip(sky, 0, 4)
+    """burning horizon under heavy smoke"""
+    el, ph = _grid(hw, hh); e = np.clip(el, 0, 90); n = _noise(el * 2.2, ph, rng, 4, .07); n2 = _noise(el * 2.2, ph, rng, 10, .16); cl = np.clip(.5 + 1.1 * n + .5 * n2, 0, 1); lit = np.clip(.5 + 1.6 * (n - _noise(el * 2.2 + 3, ph, np.random.default_rng(1), 4, .07) * .3), 0, 1)
+    sky = np.array([.010, .009, .016]) + (cl ** 2.2)[..., None] * np.array([.20, .040, .018]) * (.35 + np.exp(-e / 26))[..., None]
+    sky += (np.exp(-e / 5.) * (.35 + .6 * cl))[..., None] * np.array([.72, .17, .015]) + (np.exp(-e / 2.2) * .5)[..., None] * np.array([.95, .42, .06]); sky *= (1 - .55 * np.clip((.42 - cl) * 3, 0, 1) * np.clip(e / 10, 0, 1))[..., None]
+    return np.clip(sky, 0, 3)
 def sky_desert(hw, hh, rng, path):
     el, ph = _grid(hw, hh); e = np.clip(el, 0, 90); t = np.clip(e / 46, 0, 1)[..., None] ** .8
     st = [np.array(c) for c in ((1.05, .47, .16), (.78, .26, .22), (.30, .12, .30), (.055, .045, .19))]; k = t * 3; i = np.clip(k.astype(int), 0, 2); f = k - i; S = np.array(st); sky = S[i[..., 0]] * (1 - f) + S[i[..., 0] + 1] * f
@@ -130,66 +116,155 @@ def pedestal(c, mb, role, x, q, h, tz, m, top, r=1.1, turn=0., wd=None, lamp=(1,
     t = c.path.T(x); mb.lathe([(r * 1.12, 0), (r, .4), (r * .92, tz - .35), (r + .08, tz - .2), (r + .08, tz), (0, tz)], (p[0], p[1], 0), m, 14, [m, m, m, top, top]); c.put(role, (p[0], p[1], tz), h, face(c, x, q) - q * .75 + turn, None, wd); c.light((p[0] - t[0] * 1.3, p[1] - t[1] * 1.3, tz + 1.7), e, lamp)
 
 # ------------------------------------------------------------------ doomsday city
+def _fx_mat(name, strength, noise=0., soft=1.):
+    """additive glow: colour and strength come from the object colour, edges fade out"""
+    import bpy
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N = nt.nodes.new; K = nt.links.new
+    O = N('ShaderNodeOutputMaterial'); em = N('ShaderNodeEmission'); tr = N('ShaderNodeBsdfTransparent'); ad = N('ShaderNodeAddShader'); oi = N('ShaderNodeObjectInfo'); lw = N('ShaderNodeLayerWeight'); lw.inputs[0].default_value = .5
+    iv = N('ShaderNodeMath'); iv.operation = 'SUBTRACT'; iv.inputs[0].default_value = 1; K(lw.outputs['Facing'], iv.inputs[1]); pw = N('ShaderNodeMath'); pw.operation = 'POWER'; pw.inputs[1].default_value = soft; K(iv.outputs[0], pw.inputs[0])
+    m1 = N('ShaderNodeMath'); m1.operation = 'MULTIPLY'; K(pw.outputs[0], m1.inputs[0]); K(oi.outputs['Alpha'], m1.inputs[1]); m2 = N('ShaderNodeMath'); m2.operation = 'MULTIPLY'; m2.inputs[1].default_value = strength; K(m1.outputs[0], m2.inputs[0]); last = m2
+    K(oi.outputs['Color'], em.inputs[0]); K(em.outputs[0], ad.inputs[0]); K(tr.outputs[0], ad.inputs[1]); K(ad.outputs[0], O.inputs[0]); m.cycles.emission_sampling = 'NONE'
+    if noise:
+        tc = N('ShaderNodeTexCoord'); nz = N('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = noise; nz.inputs['Detail'].default_value = 3; rp = N('ShaderNodeValToRGB'); rp.color_ramp.elements[0].position = .40; rp.color_ramp.elements[1].position = .66; m3 = N('ShaderNodeMath'); m3.operation = 'MULTIPLY'; K(tc.outputs['Object'], nz.inputs['Vector']); K(nz.outputs[0], rp.inputs[0]); K(rp.outputs[0], m3.inputs[0]); K(last.outputs[0], m3.inputs[1]); last = m3
+    K(last.outputs[0], em.inputs[1]); return m
+def _flame_mat(c):
+    """rising flames: noise scrolls down through the mesh, so tongues climb"""
+    import bpy
+    m = bpy.data.materials.new('flame'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N = nt.nodes.new; K = nt.links.new; O = N('ShaderNodeOutputMaterial'); em = N('ShaderNodeEmission'); tr = N('ShaderNodeBsdfTransparent'); ad = N('ShaderNodeAddShader')
+    tc = N('ShaderNodeTexCoord'); oi = N('ShaderNodeObjectInfo'); mp = N('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (3.2, 3.2, 1.7); K(tc.outputs['Object'], mp.inputs[0])
+    for f, z in ((0, 0.), (c.NF, -34.)): mp.inputs['Location'].default_value = (0, 0, z); mp.inputs['Location'].keyframe_insert('default_value', frame=f)
+    va = N('ShaderNodeVectorMath'); K(mp.outputs[0], va.inputs[0]); mu = N('ShaderNodeMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = 37; K(oi.outputs['Random'], mu.inputs[0]); K(mu.outputs[0], va.inputs[1]); nz = N('ShaderNodeTexNoise'); nz.inputs['Detail'].default_value = 3; nz.inputs['Scale'].default_value = 1.; K(va.outputs[0], nz.inputs['Vector'])
+    sp = N('ShaderNodeSeparateXYZ'); K(tc.outputs['Object'], sp.inputs[0]); a = N('ShaderNodeMath'); a.operation = 'MULTIPLY_ADD'; a.inputs[1].default_value = -.36; a.inputs[2].default_value = .20; K(sp.outputs[2], a.inputs[0]); b = N('ShaderNodeMath'); K(nz.outputs[0], b.inputs[0]); K(a.outputs[0], b.inputs[1])
+    lw = N('ShaderNodeLayerWeight'); lw.inputs[0].default_value = .5; d = N('ShaderNodeMath'); d.operation = 'MULTIPLY_ADD'; d.inputs[1].default_value = -.42; K(lw.outputs['Facing'], d.inputs[0]); K(b.outputs[0], d.inputs[2])
+    rp = N('ShaderNodeValToRGB'); e = rp.color_ramp.elements; e[0].position = .30; e[0].color = (0, 0, 0, 1); e[1].position = .62; e[1].color = (1, .50, .05, 1); x = rp.color_ramp.elements.new(.42); x.color = (.75, .10, .008, 1); K(d.outputs[0], rp.inputs[0]); K(rp.outputs[0], em.inputs[0]); em.inputs[1].default_value = 1.15; K(em.outputs[0], ad.inputs[0]); K(tr.outputs[0], ad.inputs[1]); K(ad.outputs[0], O.inputs[0]); m.cycles.emission_sampling = 'NONE'
+    for ac in bpy.data.actions:
+        for l in getattr(ac, 'layers', []):
+            for st in l.strips:
+                for cb in st.channelbags:
+                    for fc in cb.fcurves:
+                        if 'default_value' in fc.data_path:
+                            for kp in fc.keyframe_points: kp.interpolation = 'LINEAR'
+    return m
 def storm(d):
-    c = C(d); from glassrun import MB, fbm; rng = c.rng; path = c.path; up = c.up; GO, CO, CH, LA, SN, BU = 0, 1, 2, 3, 4, 5; ST = 7; BR = 11; DK = 12
-    rock = c.mat('ash', (.035, .037, .04), 0, .9, bump=1., bscale=2.2, var=.5); nt = rock.node_tree; b = nt.nodes['Principled BSDF']; N = nt.nodes.new; K = nt.links.new
-    ge = N('ShaderNodeNewGeometry'); vo = N('ShaderNodeTexVoronoi'); vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value = .42; nz = N('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 1.1; mv = N('ShaderNodeMixRGB'); mv.inputs[0].default_value = .22
-    K(ge.outputs['Position'], nz.inputs['Vector']); K(ge.outputs['Position'], mv.inputs[1]); K(nz.outputs['Color'], mv.inputs[2]); K(mv.outputs[0], vo.inputs['Vector']); rp = N('ShaderNodeValToRGB'); rp.color_ramp.elements[0].color = (.04, .95, .28, 1); rp.color_ramp.elements[1].position = .022; rp.color_ramp.elements[1].color = (0, 0, 0, 1); K(vo.outputs['Distance'], rp.inputs[0]); K(rp.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 1.5; rock.cycles.emission_sampling = 'NONE'
-    gz = ground_mesh(c, rock, 2.0, f=.13); stone = c.mat('rubble', (.06, .062, .065), 0, .9, bump=1., bscale=6, var=.5)
-    en = c.mat('energy', (.0, .2, .08), 0, .12, (.03, .95, .34), .62, bump=1., bscale=5); nz2 = en.node_tree.nodes.new('ShaderNodeTexNoise'); nz2.inputs['Scale'].default_value = 1.6; r2 = en.node_tree.nodes.new('ShaderNodeValToRGB'); r2.color_ramp.elements[0].position = .42; r2.color_ramp.elements[0].color = (.0, .10, .04, 1); r2.color_ramp.elements[1].position = .66; r2.color_ramp.elements[1].color = (.04, 1., .34, 1); g2 = en.node_tree.nodes.new('ShaderNodeNewGeometry'); en.node_tree.links.new(g2.outputs['Position'], nz2.inputs['Vector']); en.node_tree.links.new(nz2.outputs[0], r2.inputs[0]); en.node_tree.links.new(r2.outputs[0], en.node_tree.nodes['Principled BSDF'].inputs['Emission Color']); river(c, en, stone)
-    # portal gate: glowing ring in a crown of black shards
-    s0 = 11.; ce, t, l = c.frame_at(s0); ce = ce + [0, 0, 1.2]; mb = MB(); an = np.linspace(0, 2 * np.pi, 96, endpoint=False); ring = lambda r, o=0.: ce + r * (np.cos(an)[:, None] * l + np.sin(an)[:, None] * up) + t * o
-    mb.tube(ring(2.05), .05, ST, 8, closed=True); mb.tube(ring(2.30, .1), .15, LA, 10, closed=True); mb.tube(ring(2.52, .0), .035, BU, 8, closed=True); mb.tube(ring(2.05, .35), .035, BU, 8, closed=True)
-    for i in range(26):
-        a = i * 2 * np.pi / 26 + rng.uniform(-.06, .06); dr = math.cos(a) * l + math.sin(a) * up; tg = -math.sin(a) * l + math.cos(a) * up; h = rng.uniform(.6, 2.0); w = rng.uniform(.13, .30); o = ce + dr * 2.42 + t * rng.uniform(.0, .3); tip = o + dr * h + tg * rng.uniform(-.5, .5) * h
-        mb.add([o - tg * w, o + t * w, o + tg * w, o - t * w, tip], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], LA if i % 3 else GO, False)
-    for q in (1, -1): mb.tube([ce + l * q * 2.0 - up * 1.4, ce + l * q * 2.5 - up * ce[2]], .22, LA, 6)
-    c.light(path.P(s0 - 2, 0, 2.6), 130, (.3, 1, .5)); c.light(path.P(s0 + 1.5, 0, 1.4), 70, (.3, 1, .5))
-    # shattered towers
-    wm = window_mat(c, 'facade', ((1, .36, .06), (.10, .9, .4)), (.11, .115, .12), .16, 1.5, 2.8, 2.6); wm2 = window_mat(c, 'facade2', ((1, .42, .10),), (.13, .115, .10), .12, 1.5, 2.2, 2.2); T_ = []
+    c = C(d); import bpy; from mathutils import Vector, Quaternion; from glassrun import MB, fbm; rng = c.rng; path = c.path; up = c.up; GO, CO, CH, LA, SN, BU = 0, 1, 2, 3, 4, 5; ST = 7; BR = 11; DK = 12; NF = c.NF; V = 5.
+    def cracks(m, scale, col, w, es, coord='Position'):
+        nt = m.node_tree; b = nt.nodes['Principled BSDF']; N = nt.nodes.new; K = nt.links.new
+        ge = N('ShaderNodeNewGeometry' if coord == 'Position' else 'ShaderNodeTexCoord'); vo = N('ShaderNodeTexVoronoi'); vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value = scale; nz = N('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = scale * 2.6; mv = N('ShaderNodeMixRGB'); mv.inputs[0].default_value = .22
+        K(ge.outputs[coord], nz.inputs['Vector']); K(ge.outputs[coord], mv.inputs[1]); K(nz.outputs['Color'], mv.inputs[2]); K(mv.outputs[0], vo.inputs['Vector']); rp = N('ShaderNodeValToRGB'); rp.color_ramp.elements[0].color = (*col, 1); rp.color_ramp.elements[1].position = w; rp.color_ramp.elements[1].color = (0, 0, 0, 1); x = rp.color_ramp.elements.new(w * .5); x.color = (.8, .07, .004, 1); K(vo.outputs['Distance'], rp.inputs[0]); K(rp.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = es; m.cycles.emission_sampling = 'NONE'
+    rock = c.mat('ash', (.045, .036, .032), 0, .9, bump=1., bscale=2.2, var=.5); cracks(rock, .42, (1, .36, .02), .024, .95)
+    gz = ground_mesh(c, rock, 2.0, f=.13); stone = c.mat('rubble', (.07, .06, .055), 0, .9, bump=1., bscale=6, var=.5)
+    en = c.mat('lava', (.10, .02, .0), 0, .35, (1, .3, .03), .95, bump=1., bscale=5); N = en.node_tree.nodes.new; K = en.node_tree.links.new; nz2 = N('ShaderNodeTexNoise'); nz2.inputs['Scale'].default_value = 1.6; r2 = N('ShaderNodeValToRGB'); r2.color_ramp.elements[0].position = .40; r2.color_ramp.elements[0].color = (.10, .008, .0, 1); r2.color_ramp.elements[1].position = .68; r2.color_ramp.elements[1].color = (1, .42, .03, 1); x = r2.color_ramp.elements.new(.52); x.color = (.85, .10, .006, 1); g2 = N('ShaderNodeNewGeometry'); K(g2.outputs['Position'], nz2.inputs['Vector']); K(nz2.outputs[0], r2.inputs[0]); K(r2.outputs[0], en.node_tree.nodes['Principled BSDF'].inputs['Emission Color']); river(c, en, stone)
+    mb = MB(); hd = lambda s: math.atan2(*((path.P(s + .9) - path.P(s - 3.2))[:2][::-1])); fire = _flame_mat(c)
+    fl = MB(); pr = [(.0, 0.), (.30, .05), (.42, .35), (.36, .9), (.24, 1.4), (.10, 1.8), (.0, 2.05)]; fl.lathe(pr, (0, 0, 0), 0, 18); fo = fl.obj('flame', [fire]); FL = fo.data; bpy.data.objects.remove(fo)
+    def flame(p, k, light=0.): o = bpy.data.objects.new('fl', FL); o.location = tuple(p); o.scale = (k * rng.uniform(.8, 1.1), k * rng.uniform(.8, 1.1), k * rng.uniform(.9, 1.4)); o.rotation_euler = (0, 0, rng.uniform(0, 6)); c.sc.collection.objects.link(o); (c.light((p[0], p[1], p[2] + .9 * k), light, (1, .36, .08), .4) if light else None)
+    # ---- DOOMSDAY gate, then a board for every number of the countdown
+    fnt = next(os.path.join(dd, n) for dd, _, ns in os.walk(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets', 'fonts')) for n in ns if 'Anton' in n); FB = bpy.data.fonts.load(fnt); digit = c.mat('digit', (.35, .0, .0), 0, .6, (1, .035, .0), .85); digit2 = c.mat('digit2', (1, .8, .5), 0, .4, (1, .66, .16), 1.0); board = c.mat('board', (.010, .009, .009), .2, .45); hz = c.mat('hazard', (.9, .48, .02), 0, .5)
+    def gate(txt, x, w, h, z, m):
+        p, t, l = c.frame_at(x); a = math.atan2(t[1], t[0]); R = np.array([[t[0], t[1], 0], [l[0], l[1], 0], [0, 0, 1.]]); bb = MB(); ce = p + up * (z + h / 2)
+        bb.box(ce + t * .10, (.16, w, h), 0, ax=R)
+        for zz in (z, z + h): bb.box(p + up * zz + t * .08, (.24, w + .16, .10), 1, ax=R)
+        for q in (1, -1):
+            bb.box(ce + l * q * w / 2 + t * .08, (.24, .10, h + .1), 1, ax=R); g = p + l * q * max(w / 2 + .12, 1.75); bb.tube([g + up * (z + h * .6), g - up * (p[2] + .3)], .11, 1, 8); bb.tube([g + up * (z + h * .5), p + l * q * w / 2 + up * (z + h * .5)], .07, 1, 8); c.occ.append((g[0], g[1], .5))
+            for i in range(int(w / .5)): u = -w / 2 + (i + .5) * w / int(w / .5); bb.box(p + l * u + up * (z + (0 if q > 0 else h)) - t * .045, (.02, .24, .085), 2, ax=R)
+        bb.obj('board', [board, c.gold, hz]); cu = bpy.data.curves.new('n' + txt, 'FONT'); cu.body = txt; cu.font = FB; cu.size = 1; cu.align_x = 'CENTER'; cu.extrude = .03; o = bpy.data.objects.new('n' + txt, cu); c.sc.collection.objects.link(o); bpy.context.view_layer.update(); k = min((w - .30) / o.dimensions.x, (h - .26) / o.dimensions.y); cu.materials.append(m)
+        bb_ = [Vector(v) for v in o.bound_box]; ym = (min(v.y for v in bb_) + max(v.y for v in bb_)) / 2; o.scale = (k,) * 3; o.rotation_euler = (np.pi / 2, 0, a - np.pi / 2); o.location = ce - up * ym * k - t * .02; c.light(ce - t * 1.3 - up * .5, 7, (1, .45, .20))
+    s0 = 11.; gate('DOOMSDAY', s0, 4.3, 1.4, 2.15, digit)
+    for i in range(10): gate(str(10 - i), 19.4 + 8.15 * i, 1.75, 1.5, 2.15, digit2 if i < 7 else digit)
+    # ---- world landmarks, burning and falling, each placed where the camera looks for a few seconds
+    def landmark(role, sc_, az, h, rad, turn, tilt, wd=None):
+        cam = path.P(sc_ - 3.2); best = None
+        for da in (0, .05, -.05, .10, -.10, .16, -.16, .22, -.22, .3, -.3):
+            for D in np.arange(17, 34, 1.):
+                b = hd(sc_) + az + da; q = cam[:2] + D * np.array([math.cos(b), math.sin(b)])
+                if path.dist(*q) > rad + 1.7 and clear(c, q[0], q[1], rad): best = (q, b, D); break
+            if best: break
+        if not best: print('NO PLACE', role); return
+        q, b, D = best; o = c.put(role, (q[0], q[1], -.5), h, 0., None, wd); o.rotation_mode = 'QUATERNION'; ax = Vector((math.cos(b), math.sin(b), 0)); o.rotation_quaternion = Quaternion(ax, tilt) @ Quaternion((0, 0, 1), b - np.pi / 2 + turn); c.occ.append((q[0], q[1], rad)); print('landmark', role, 'at', q.round(1), 'dist', D)
+        for r_ in np.arange(6, D, 1.5): g = cam[:2] + r_ * np.array([math.cos(b), math.sin(b)]); c.occ.append((g[0], g[1], .8))        # keep the view to it free
+        back = -np.array([math.cos(b), math.sin(b), 0]); sd = np.array([-back[1], back[0], 0]); g = np.array([q[0], q[1], 0]); c.light(g + back * (rad + 3) + up * 3.0, 520, (1, .62, .38), 1.); c.light(g + back * (rad + 2) + sd * 3 + up * 8, 620, (1, .86, .74), 1.)
+        for k in range(5):
+            w = g + back * rad * .9 + sd * rng.uniform(-1, 1) * rad + up * rng.uniform(-.2, .2)
+            if role != 'taj' and path.dist(w[0], w[1]) > 3.2: flame(w, rng.uniform(1.2, 2.2))
+    landmark('liberty', 0., .20, 12.5, 1.9, 0., -.09); landmark('eiffel', 27., .08, 12.5, 2.6, .4, -.14); landmark('bigben', 50., .08, 12.5, 1.6, 0., .14); landmark('taj', 72., .06, 5., 4.4, 0., 0., 9.5)
+    # ---- shattered city, kept low so the asteroid stays in view
+    wm = window_mat(c, 'facade', ((1, .30, .04), (1, .55, .18)), (.13, .11, .10), .22, 2.0, 2.8, 2.6); wm2 = window_mat(c, 'facade2', ((1, .36, .06),), (.15, .12, .10), .16, 2.0, 2.2, 2.2); T_ = []
     for k in range(8):
-        w, H = rng.uniform(2.2, 3.4), rng.uniform(9, 16); tb = MB(); nb = 5; tilt = rng.uniform(-1, 1, 2)
+        w, H = rng.uniform(2.2, 3.4), rng.uniform(6, 9.5); tb = MB(); nb = 5; tilt = rng.uniform(-1, 1, 2)
         for i in range(nb):
             for j in range(nb):
                 x, y = ((i + .5) / nb - .5) * w, ((j + .5) / nb - .5) * w; e = (x * tilt[0] + y * tilt[1]) / w; h = H * np.clip(.74 + .42 * e + rng.uniform(-.12, .12), .3, 1); tb.box((x, y, h / 2), (w / nb * 1.001, w / nb * 1.001, h), 0)
                 if rng.random() < .5: tb.tube([(x, y, h - .2), (x + rng.uniform(-.3, .3), y + rng.uniform(-.3, .3), h + rng.uniform(.4, 1.6))], .035, 1, 4)
         for z in np.arange(1.5, H * .55, 1.5): tb.box((0, 0, z), (w + .16, w + .16, .10), 1)
-        o = tb.obj('ruin', [wm if k % 2 else wm2, stone]); T_.append(o.data); c.bpy.data.objects.remove(o)
+        o = tb.obj('ruin', [wm if k % 2 else wm2, stone]); T_.append((o.data, H)); bpy.data.objects.remove(o)
     ih = 0
     for x in np.arange(.5, path.L, 2.9):
         for q in (1, -1):
-            if abs(((x - s0) + 50) % 100 - 50) < 2.2: continue
-            p = c.spot(x + q * .6, q, 4.4 + rng.uniform(0, 1.5), 1.9)
+            p = c.spot(x + q * .6, q, 4.6 + rng.uniform(0, 1.5), 1.9)
             if p is None: continue
             z = min(gz(p[0], p[1]), .3) - .2; fc = face(c, x, q) - q * .5 + rng.uniform(-.2, .2)
-            if ih % 4 == 0: c.put('ruin', (p[0], p[1], z), rng.uniform(8.5, 10.5), fc)
-            elif ih % 4 == 2: c.put('ruin2', (p[0], p[1], z), 6.6, fc)
-            else: o = c.bpy.data.objects.new('t', T_[ih % 8]); o.location = (p[0], p[1], z - .3); o.rotation_euler = (rng.uniform(-.09, .09), rng.uniform(-.09, .09), fc); o.scale = (.92,) * 3; c.sc.collection.objects.link(o)
-            if ih % 3 == 0: f = p + (path.P(x) - p) * .5; c.light((f[0], f[1], 1.2), 130, (1, .34, .06), .4)
+            if ih % 4 == 0: c.put('ruin', (p[0], p[1], z), rng.uniform(5.6, 7.0), fc); H = 6.
+            elif ih % 4 == 2: c.put('ruin2', (p[0], p[1], z), 5.0, fc); H = 4.9
+            else: me, H = T_[ih % 8]; H *= .75; o = bpy.data.objects.new('t', me); o.location = (p[0], p[1], z - .3); o.rotation_euler = (rng.uniform(-.13, .13), rng.uniform(-.13, .13), fc); o.scale = (.92, .92, .75); c.sc.collection.objects.link(o)
+            f = path.P(x)[:2] - p[:2]; f = f / np.linalg.norm(f)
+            if ih % 2 == 0: flame((p[0] + f[0] * .6, p[1] + f[1] * .6, H * .72), rng.uniform(1.1, 1.7), 90)
+            if ih % 3 == 1: flame((p[0] + f[0] * 2.0, p[1] + f[1] * 2.0, -.1), rng.uniform(.9, 1.4), 90)
             ih += 1
     k = 0
     while k < 85:
         a = rng.uniform(0, 6.283); r_ = rng.uniform(2, 60); x, y = r_ * math.cos(a), r_ * math.sin(a)
-        v = np.array([x, y]) - path.P(0.)[:2]; az = (math.atan2(v[1], v[0]) - _heading(path) + np.pi) % (2 * np.pi) - np.pi
-        if path.dist(x, y) < 7.5 or not clear(c, x, y, 1.6) or (abs(az) < .27 and np.hypot(*v) > 8): k += .1; continue
-        o = c.bpy.data.objects.new('t', T_[int(rng.integers(8))]); o.location = (x, y, -.5); o.rotation_euler = (rng.uniform(-.12, .12), rng.uniform(-.12, .12), a * 5); o.scale = (rng.uniform(.9, 1.3),) * 2 + (rng.uniform(.6, 1.15 if r_ > 24 else .8),); c.sc.collection.objects.link(o); c.occ.append((x, y, 1.6)); k += 1
-    # broken ring tunnel with green light lines
-    arches(c, mb, 41., 53., 8, 1.75, .10, LA, BU); 
-    for x in np.linspace(41, 53, 8):
-        for a in rng.uniform(.1, 3.0, 5):
-            o = path.P(x, 1.80 * math.cos(a), .75 + 1.80 * math.sin(a)); dv = path.P(x, 2.6 * math.cos(a + .1), .75 + 2.6 * math.sin(a + .1)) - o; w = .09; tt = path.T(x); mb.add([o - tt * w, o + up * w, o + tt * w, o - up * w, o + dv * rng.uniform(.4, 1.1)], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], LA, False)
-    for x in (42.5, 47, 51.5): c.light(path.P(x, 0, 1.9), 42, (.3, 1, .5))
-    # wrecks on the street, statues and wrecks on broken pillars beside the track
-    for x, q, r_, w in ((21, 1, 'cars', 3.3), (29, -1, 'bus', 5.), (36, 1, 'cars', 3.3), (58, -1, 'cars', 3.3), (66, 1, 'bus', 5.), (74, -1, 'cars', 3.3), (88, 1, 'cars', 3.3), (95, -1, 'bus', 5.)):
-        p = path.P(x, q * (3.6 if r_ == 'bus' else 2.9), 0); c.put(r_, (p[0], p[1], .02), 0, face(c, x, q) + np.pi / 2 + rng.uniform(-.5, .5), None, w); c.light((p[0], p[1], 1.9), 24, (1, .45, .14)); c.occ.append((p[0], p[1], 1.2))
-    for r_, x, q, h, tz in (('angel', 4., 1, 2.4, 2.7), ('angel', 33., -1, 2.4, 3.0), ('angel', 61.5, 1, 2.4, 2.7), ('angel', 83., -1, 2.4, 3.0)): pedestal(c, mb, r_, x, q, h, tz, BR, GO, lamp=(.5, 1, .65), e=34)
-    mb.obj('decor', [m if m is not c.brick else stone for m in c.MATS])
-    # debris torn into the sky
-    db = MB(); n = 520; a = rng.uniform(0, path.L, n); u = rng.uniform(2.4, 13, n) * rng.choice([-1, 1], n); p = path.P(a, u, rng.uniform(1.5, 13, n)); s_ = rng.uniform(.05, .32, n) ** 1.0; db.blobs(p, (s_[:, None] * rng.uniform(.6, 1.4, (n, 3))), 0, 1, rng, .35)
-    for i in range(70): a = rng.uniform(0, path.L); q = path.P(a, rng.choice([-1, 1]) * rng.uniform(3.5, 12), rng.uniform(3, 12)); X = np.linalg.qr(rng.normal(size=(3, 3)))[0]; db.box(q, (rng.uniform(.4, 1.3), rng.uniform(.3, .9), rng.uniform(.08, .3)), 0, ax=X)
-    db.obj('debris', [stone])
-    particles(c, [c.mat('ember', (1, .4, .1), 0, .5, (1, .34, .05), 5.), c.mat('spark', (.3, 1, .5), 0, .5, (.15, 1, .42), 4.)], 3600, 1, (.006, .015))
-    q = c.song['q']; flash_light(c, [.35 + b * 8 * q for b in (0, 4, 8, 12)], 2.6, (.55, 1, .78))
+        if path.dist(x, y) < 7.5 or not clear(c, x, y, 1.6): k += .1; continue
+        me, H = T_[int(rng.integers(8))]; kz = rng.uniform(.55, .85); o = bpy.data.objects.new('t', me); o.location = (x, y, -.5); o.rotation_euler = (rng.uniform(-.12, .12), rng.uniform(-.12, .12), a * 5); o.scale = (rng.uniform(.9, 1.3),) * 2 + (kz,); c.sc.collection.objects.link(o); c.occ.append((x, y, 1.6)); k += 1
+        if int(k) % 2 == 0: flame((x, y, H * kz * .8 - .5), rng.uniform(1.6, 2.8))
+    for x, q, r_, w in ((21, 1, 'cars', 3.3), (29, -1, 'bus', 5.), (36, 1, 'cars', 3.3), (44, -1, 'cars', 3.3), (58, -1, 'cars', 3.3), (66, 1, 'bus', 5.), (74, -1, 'cars', 3.3), (88, 1, 'cars', 3.3), (95, -1, 'bus', 5.)):
+        p = path.P(x, q * (3.6 if r_ == 'bus' else 2.9), 0); c.put(r_, (p[0], p[1], .02), 0, face(c, x, q) + np.pi / 2 + rng.uniform(-.5, .5), None, w); flame((p[0], p[1], .4), .75, 40)
+    mb.box((0, 0, -30), (.1, .1, .1), GO); mb.obj('decor', [m if m is not c.brick else stone for m in c.MATS])
+    db = MB(); n = 260; a = rng.uniform(0, path.L, n); u = rng.uniform(3., 13, n) * rng.choice([-1, 1], n); p = path.P(a, u, rng.uniform(.5, 7, n)); s_ = rng.uniform(.04, .22, n); db.blobs(p, (s_[:, None] * rng.uniform(.6, 1.4, (n, 3))), 0, 1, rng, .35); db.obj('debris', [stone])
+    particles(c, [c.mat('ember', (1, .4, .1), 0, .5, (1, .30, .02), 2.4), c.mat('spark', (1, .6, .2), 0, .5, (1, .52, .08), 2.4)], 3400, 1, (.007, .017))
+    # ---- the asteroid: always ahead of the camera, bigger every second, lands on the last big note
+    from glassrun import ICO
+    v, f = ICO[2]; v = np.array(v, float); f = np.array(f)
+    for _ in range(3):                                            # refine to a dense sphere
+        E = {}; nv = list(v); nf = []
+        def mid(a, b):
+            k_ = (a, b) if a < b else (b, a)
+            if k_ not in E: m_ = nv[a] + nv[b]; E[k_] = len(nv); nv.append(m_ / np.linalg.norm(m_))
+            return E[k_]
+        for a, b, g in f.tolist(): x, y, z = mid(a, b), mid(b, g), mid(g, a); nf += [(a, x, z), (b, y, x), (g, z, y), (x, y, z)]
+        v = np.array(nv); f = np.array(nf)
+    v /= np.linalg.norm(v, axis=1, keepdims=True); r = 1 + .16 * fbm(v[:, 0] * 1.6 + 9 + v[:, 2], v[:, 1] * 1.6 + 5 - v[:, 2] * .8, rng, 6)
+    for _ in range(38): g = rng.normal(size=3); g /= np.linalg.norm(g); w = rng.uniform(.10, .36); q = np.linalg.norm(v - g, axis=1) / w; r += w * .22 * (np.clip(q, 0, 1) ** 2 - 1) * (q < 1) + w * .07 * np.exp(-((q - 1.05) / .16) ** 2)
+    ab = MB(); ab.add(v * r[:, None], f, 0); am = c.mat('asteroid', (.085, .066, .058), 0, .95, var=.45, bscale=1., bump=1.); cracks(am, 2.6, (1, .46, .05), .055, 1.25, 'Object'); ast = ab.obj('asteroid', [am])
+    soft = _fx_mat('tailm', 1., 0, 3.2); ha = MB(); ha.blobs((0, 0, 0), 1., 0, 3 if 3 in ICO else 2); glow = _fx_mat('halo', 1., 0, 2.2); halo = ha.obj('halo', [glow]); halo.color = (1, .26, .02, .9); RA = 8.; aim = []
+    tail = []
+    for j in range(4):
+        tm = MB(); n_ = 12; x = np.linspace(0, 1, n_); tm.tube(np.c_[0 * x, 0 * x, x * (3.4 - .45 * j)], (1.02 - .13 * j) * (1 - x) ** .8 + .004, 0, 20, cap=False); o = tm.obj('tail', [soft]); o.color = (1, (.14, .20, .26, .32)[j], .02, (.30, .30, .30, .30)[j]); tail.append(o)
+    tE = c.song['dum'][-1] + .35; l = bpy.data.lights.new('astl', 'POINT'); l.color = (1, .42, .14); l.shadow_soft_size = 3; al = bpy.data.objects.new('astl', l); c.sc.collection.objects.link(al)
+    for fr in range(-2, NF + 3, 2):
+        t = fr / 30; s = V * t; k = np.clip(t / tE, 0, 1.05); D = 78 * (1 - k) ** .8 + 15 if k < 1 else 15.; elv = math.radians(12.5 - 3.5 * k); az = hd(s) - math.radians(8.5 * (1 - k) + 1.5); cp = path.P(s - 3.2, 0, 1.78); dv = np.array([math.cos(az) * math.cos(elv), math.sin(az) * math.cos(elv), math.sin(elv)]); p = cp + dv * D
+        ast.location = p; ast.scale = (RA,) * 3; ast.rotation_euler = (.25 * t, .13 * t, az + .1 * t); halo.location = p + dv * RA * 1.2; halo.scale = (RA * 1.95,) * 3
+        sd = np.array([-math.sin(az), math.cos(az), 0]); td = up * .8 - sd * .75 + dv * .55; Q = Vector(td).to_track_quat('Z', 'Y').to_euler()
+        for o in (ast, halo): o.keyframe_insert('location', frame=fr); o.keyframe_insert('scale', frame=fr)
+        ast.keyframe_insert('rotation_euler', frame=fr)
+        for o in tail: o.location = p + dv * RA * .5; o.scale = (RA,) * 3; o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = Vector(td).to_track_quat('Z', 'Y'); o.keyframe_insert('location', frame=fr); o.keyframe_insert('scale', frame=fr); o.keyframe_insert('rotation_quaternion', frame=fr)
+        al.location = cp + dv * max(D - RA - 3, 5); l.energy = 60 + 900 * k ** 2; al.keyframe_insert('location', frame=fr); l.keyframe_insert('energy', frame=fr)
+    # ---- a meteor strikes on every big note
+    fx = _fx_mat('blast', 1.8, 2.2, 1.2); fg = _fx_mat('blastglow', 2.2, 0, 1.8); mt = MB(); mt.blobs((0, 0, 0), .30, 0, 2, rng, .15); 
+    for j in range(4): x = np.linspace(0, 1, 10); mt.tube(np.c_[0 * x, 0 * x, x * (6.5 - 1.2 * j)], (.36 - .07 * j) * (1 - x) ** .8 + .003, 0, 12, cap=False)
+    o = mt.obj('met', [_fx_mat('metm', .62, 0, 1.3)]); MM = o.data; bpy.data.objects.remove(o); bm = MB(); n = 26; dv = rng.normal(size=(n, 3)); dv[:, 2] = abs(dv[:, 2]); dv /= np.linalg.norm(dv, axis=1, keepdims=True); bm.blobs(dv * rng.uniform(.25, .68, (n, 1)), rng.uniform(.26, .46, n), 0, 2, rng, .10); o = bm.obj('blast', [fx]); BM = o.data; bpy.data.objects.remove(o)
+    sm = MB()
+    for i in range(70): g = rng.normal(size=3); g[2] = abs(g[2]) + .2; g /= np.linalg.norm(g); x = np.linspace(.45, 1, 5) * rng.uniform(.8, 1.5); sm.tube(g * x[:, None] - up * (.22 * x ** 2)[:, None], np.array([.002, .006, .011, .016, .020]), 0, 4)
+    o = sm.obj('spray', [_fx_mat('spraym', 2.2, 0, .2)]); SM = o.data; bpy.data.objects.remove(o)
+    def keys(o, seq, col, fr, R):
+        for df, sc_, a_ in seq: o.scale = (R * sc_,) * 3; o.color = (*col, a_); o.keyframe_insert('scale', frame=fr + df); o.keyframe_insert('color', frame=fr + df)
+    for i, t in enumerate(c.song['dum'][:-1]):
+        t = t + .35; fr = t * 30; s = V * (t + .5); q = (1, -1)[i % 2]; b = hd(s) + q * rng.uniform(.13, .20); D = rng.uniform(15, 19); cp = path.P(s - 3.2, 0, 1.78); p = np.array([cp[0] + D * math.cos(b), cp[1] + D * math.sin(b), rng.uniform(3.6, 4.6)]); R = rng.uniform(2.6, 3.3)
+        sd = np.array([-math.sin(b), math.cos(b), 0]); dr = up * 1. + sd * q * .55 + np.array([math.cos(b), math.sin(b), 0]) * .5; dr /= np.linalg.norm(dr); o = bpy.data.objects.new('meteor', MM); c.sc.collection.objects.link(o); o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = Vector(dr).to_track_quat('Z', 'Y'); o.color = (1, .33, .035, 1)
+        for df, dd, k_ in ((-15, 24, 0), (-14, 22.4, 1.9), (0, 0, 1.9), (.5, 0, 0)): o.location = p + dr * dd; o.scale = (k_,) * 3; o.keyframe_insert('location', frame=fr + df); o.keyframe_insert('scale', frame=fr + df)
+        for me, col, seq in ((BM, (1, .30, .05), ((-.5, 0, 0), (0, .25, 1.6), (3, .72, 1.5), (7, 1., 1.0), (14, 1.25, .5), (24, 1.45, .16), (34, 1.55, 0), (35, 0, 0))), (SM, (1, .50, .14), ((-.5, 0, 0), (0, .2, 1.4), (4, .95, 1.3), (10, 1.5, .8), (20, 1.95, .25), (28, 2.1, 0), (29, 0, 0)))):
+            o = bpy.data.objects.new('fx', me); o.location = p; o.rotation_euler = (0, 0, rng.uniform(0, 6)); c.sc.collection.objects.link(o); keys(o, seq, col, fr, R)
+        l = bpy.data.lights.new('bl', 'POINT'); l.color = (1, .48, .16); l.shadow_soft_size = 1.5; o = bpy.data.objects.new('bl', l); o.location = p - np.array([math.cos(b), math.sin(b), 0]) * 3 + up * 1.5; c.sc.collection.objects.link(o)
+        for df, e in ((-15, 0), (-1, 200), (0, 2600), (4, 1500), (12, 450), (28, 0)): l.energy = e; l.keyframe_insert('energy', frame=fr + df)
+    flash_light(c, [x + .35 for x in c.song['dum']], (.7), (1, .62, .36))
 
 # ------------------------------------------------------------------ desert planet
 def desert(d):

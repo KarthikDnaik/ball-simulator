@@ -15,7 +15,7 @@ V = 5.0; R = 0.21; LANE = 0.46; ZT = 4.2; G = 10.0; T0 = 0.35; LIFT = 0.10; TAU 
 RAIL_DZ = math.sqrt((R + 0.028) ** 2 - 0.13 ** 2)
 
 # ------------------------------------------------------------------ song (public domain, J. Pierpont 1857)
-CH = {'B': (47, 54, 63), 'Bb': (46, 53, 62), 'C': (48, 55, 64), 'F': (53, 57, 60), 'G': (55, 59, 65), 'D': (50, 57, 66), 'E': (52, 56, 59), 'Am': (57, 60, 64), 'Dm': (50, 57, 65)}
+CH = {'B': (47, 54, 63), 'Bb': (46, 53, 62), 'C': (48, 55, 64), 'F': (53, 57, 60), 'G': (55, 59, 65), 'D': (50, 57, 66), 'E': (52, 56, 59), 'Am': (57, 60, 64), 'Cm': (48, 55, 63), 'Fm': (53, 56, 60), 'Dm': (50, 57, 65)}
 # melody: (midi, beats); chords per bar ("X" = one hit then a long chrome-rail ride, "X Y" / "X*" = hits on both halves). All loops last exactly 20.0 s.
 SONGS = {
  'Jingle Bells': (4, [(76,1),(76,1),(76,2),(76,1),(76,1),(76,2),(76,1),(79,1),(72,1.5),(74,.5),(76,4),(77,1),(77,1),(77,1.5),(77,.5),(77,1),(76,1),(76,1),(76,.5),(76,.5),(76,1),(74,1),(74,1),(76,1),(74,2),(79,2),
@@ -37,7 +37,25 @@ SONGS = {
     (79,1.5),(76,.5),(76,1),(72,1),(74,1.5),(72,.5),(74,1),(81,1),(79,1.5),(76,.5),(76,1),(79,1),(81,3),(81,1),(79,1.5),(76,.5),(76,1),(72,1),(74,1.5),(72,.5),(74,1),(76,1),(72,1.5),(69,.5),(69,1),(67,1),(72,3),(67,1)],
     'C|G|C|F|C|G|F G|C|C|G|C|F|C|G|F G|C'),
 }
+def fifth():
+    """Beethoven, Symphony No. 5, opening (first published 1809). unit = eighth note, 128 units = 20 s, close to concert tempo.
+    The famous da-da-da-DUM is played by both marbles together; 'dum' lists the big notes, where the doomsday world drops its meteors."""
+    M = []; A = []; u = 0; Cm, G = (48, 55, 63), (43, 59, 65)
+    def mot(n, last, low):                       # both marbles, an octave apart
+        nonlocal u
+        for k, (m, d) in enumerate([(n, 1)] * 3 + [(last, 9)]): M.append((u, m, d)); A.append((u, m - low, (m - low,), d)); u += d
+    def run(ns, ch, at):
+        nonlocal u
+        u0 = u
+        for m, d in ns: M.append((u, m, d)); u += d
+        for a, c in zip(at, ch): A.append((u0 + a, c[0], c, 4))
+    s3 = [(67,1)]*3 + [(63,1)] + [(68,1)]*3 + [(67,1)] + [(75,1)]*3 + [(72,5)]; s4 = [(67,1)]*3 + [(62,1)] + [(68,1)]*3 + [(67,1)] + [(77,1)]*3 + [(74,5)]
+    mot(67, 63, 12); mot(65, 62, 12); run(s3, (Cm,) * 3, (3, 7, 11)); run(s4, (G,) * 3, (3, 7, 11))
+    run([(79,1),(79,1),(77,1),(75,1),(67,1),(67,1),(65,1),(63,1),(79,1),(79,1),(77,1),(75,4),(72,4),(79,9)], (Cm, Cm, Cm, (53, 56, 60), (43, 55, 59)), (3, 7, 11, 15, 19))
+    mot(68, 65, 12); run(s3, (Cm,) * 3, (3, 7, 11)); run(s4, (G,) * 3, (3, 7, 11)); assert u == 128, u
+    q = 20.0 / u; return dict(name="Beethoven's 5th Symphony", T=20.0, mel=[(a * q, m, d * q) for a, m, d in M], acc=[(a * q, b, c, d * q) for a, b, c, d in A], q=q, dum=[x * q for x in (3, 15, 35, 51, 67, 75, 87, 107, 123)])
 def get_song(name):
+    if name == "Beethoven's 5th Symphony": return fifth()
     bt, M_, ch = SONGS[name]; tot = sum(d for _, d in M_); bars = ch.split('|'); assert tot == bt * len(bars), (name, tot, bt * len(bars))
     q = 20.0 / tot; b = 0; M = []
     for m, d in M_: M.append((b * q, m, d * q)); b += d
@@ -608,7 +626,7 @@ def build(work, seed=1, song_name='Jingle Bells', world='xmas'):
     c.use_fast_gi = True; c.fast_gi_method = 'REPLACE'; c.ao_bounces_render = 1; c.max_bounces = 5; c.diffuse_bounces = 1; c.glossy_bounces = 2; c.transmission_bounces = 4; c.transparent_max_bounces = 6; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 3; c.sample_clamp_direct = 12; c.use_light_tree = True; c.seed = 7
     sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = .30; sc.render.use_persistent_data = True
     sc.view_settings.view_transform = 'Khronos PBR Neutral'; sc.view_settings.look = 'None'; sc.view_settings.exposure = LK['exp']
-    json.dump(dict(engine='glassrun', world=world, song=song, T=T, nfr=NF, seed=seed, credits=used, hits=sorted([(t, k) for k in ev for t, _ in ev[k]])), open(os.path.join(work, 'plan.json'), 'w'))
+    json.dump(dict(engine='glassrun', whiteout=587 if world == 'storm' else None, world=world, song=song, T=T, nfr=NF, seed=seed, credits=used, hits=sorted([(t, k) for k in ev for t, _ in ev[k]])), open(os.path.join(work, 'plan.json'), 'w'))
     bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(work, 'scene.blend'), compress=True)
     print('built', NF, 'frames', len(bpy.data.objects), 'objects', sum(len(m.polygons) for m in bpy.data.meshes), 'faces; houses', ih)
 

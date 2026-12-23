@@ -3,31 +3,31 @@
  "days": {
   "2026-12-24": {
    "world": "storm",
-   "song": "In the Hall of the Mountain King"
+   "song": "Beethoven's 5th Symphony"
   },
   "2026-12-25": {
    "world": "xmas",
    "song": "We Wish You a Merry Christmas"
   },
   "2026-12-26": {
-   "world": "desert",
-   "song": "Für Elise"
+   "world": "xmas",
+   "song": "Deck the Halls"
   },
   "2026-12-27": {
-   "world": "storm",
-   "song": "Für Elise"
-  },
-  "2026-12-28": {
    "world": "newyear",
    "song": "Ode to Joy"
   },
-  "2026-12-29": {
+  "2026-12-28": {
    "world": "desert",
    "song": "In the Hall of the Mountain King"
   },
-  "2026-12-30": {
+  "2026-12-29": {
    "world": "newyear",
    "song": "Auld Lang Syne"
+  },
+  "2026-12-30": {
+   "world": "newyear",
+   "song": "Ode to Joy"
   },
   "2026-12-31": {
    "world": "newyear",
@@ -46,5 +46,6 @@
   "In the Hall of the Mountain King",
   "Für Elise",
   "Ode to Joy"
- ]
+ ],
+ "rule": "Karthik, 23 Dec: a trend video must be recognisable in the FIRST SECOND with the sound off (big readable word, real landmarks, a story such as a countdown), and the song must fit the theme. A moody backdrop is not enough."
 }

@@ -65,6 +65,50 @@
    "faces": 19306,
    "file": "c925bf96269e4d01a2c0c902e6107f38.glb",
    "role": "angel"
+  },
+  {
+   "uid": "84094e8d5e724b5c882cf576ca12e44e",
+   "name": "Statue Of Liberty",
+   "user": "Gravity Jack",
+   "username": "gravityjack",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-84094e8d5e724b5c882cf576ca12e44e",
+   "faces": 56931,
+   "file": "84094e8d5e724b5c882cf576ca12e44e.glb",
+   "role": "liberty"
+  },
+  {
+   "uid": "0c2a233eaacf48b184c5b3f5c8931ac5",
+   "name": "Tour Eiffel - Eiffel Tower",
+   "user": "Polskaball",
+   "username": "augustgamer1808",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-0c2a233eaacf48b184c5b3f5c8931ac5",
+   "faces": 63080,
+   "file": "0c2a233eaacf48b184c5b3f5c8931ac5.glb",
+   "role": "eiffel"
+  },
+  {
+   "uid": "9a1c691fac774bcca4e2ba565c4c9d9b",
+   "name": "Clock Tower (Big Ben)",
+   "user": "ManySince910",
+   "username": "noears6",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-9a1c691fac774bcca4e2ba565c4c9d9b",
+   "faces": 38540,
+   "file": "9a1c691fac774bcca4e2ba565c4c9d9b.glb",
+   "role": "bigben"
+  },
+  {
+   "uid": "92bbbc66709a4da9bfe902370f36a2fd",
+   "name": "Taj Mahal",
+   "user": "artsy_gamex",
+   "username": "mustaknaik",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-92bbbc66709a4da9bfe902370f36a2fd",
+   "faces": 42932,
+   "file": "92bbbc66709a4da9bfe902370f36a2fd.glb",
+   "role": "taj"
   }
  ],
  "paintings": []

@@ -108,3 +108,7 @@ Verify one with `curl -sIL <url> | grep -i -E "^HTTP|content-length"` (expect 20
   text = manifest description, assets `[{video:{url}}]`,
   metadata.youtube = {type: "short", title: manifest title, categoryId: "24", privacy: "public", madeForKids: false, notifySubscribers: true}.
 - Buffer free plan holds max 10 scheduled posts: check list_posts first; if the queue is full, schedule what fits and report.
+
+## Trend videos: recognisable in one second (Karthik, 23 Dec)
+He rejected the first doomsday video: "it's a normal video, not able to recognise what is there regarding doomsday ... the song doesn't even make sense". Before rendering, look at frame 0 and ask: would a stranger name the theme with the sound off? Use a big readable word on a sign, real famous landmarks, and a story that builds (countdown, growing asteroid). The song must mean something for the theme. Still no film characters, logos or film music.
+The `storm` world is now that doomsday video and only plays Beethoven's 5th (meteors are timed to its big notes).

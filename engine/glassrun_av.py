@@ -19,6 +19,9 @@ def pluck(m, g=1.):
     f = hz(m); y = _modal(f, [(1, 1., .75), (2, .55, .42), (3, .30, .25), (4, .16, .16), (5.02, .09, .09)], 2.2, .001); return .36 * g * y
 def drum(f0, g=1., d=.34):
     t = np.arange(int(SR * d * 2.2)) / SR; f = f0 * (1 + .9 * np.exp(-t / .022)); y = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / d); n = int(.02 * SR); y[:n] += .25 * np.random.default_rng(7).standard_normal(n) * np.exp(-np.arange(n) / (.004 * SR)); return .5 * g * y * np.minimum(1, t / .001)
+def boom(g=1.):
+    n = int(2.2 * SR); t = np.arange(n) / SR; y = np.sin(2 * np.pi * np.cumsum(34 + 46 * np.exp(-t / .07)) / SR) * np.exp(-t / .55); x = np.fft.rfft(np.random.default_rng(11).standard_normal(n)); f = np.fft.rfftfreq(n, 1 / SR); x = np.fft.irfft(x * np.exp(-f / 260), n); x /= abs(x).max()
+    return .62 * g * (y + .55 * x * np.exp(-t / .38)) * np.minimum(1, t / .002)
 def soundtrack(plan):
     import glassrun as G
     world = plan.get('world', 'xmas'); lead = pluck if world == 'desert' else glass
@@ -27,7 +30,7 @@ def soundtrack(plan):
         i = (int(round(t * SR)) + np.arange(len(y))) % N; a = (pan + 1) * np.pi / 4; np.add.at(out[:, 0], i, g * y * np.cos(a)); np.add.at(out[:, 1], i, g * y * np.sin(a))
     for j, (t, m, d) in enumerate(plan['song']['mel']):
         strong = abs((t / q) % 2) < 1e-3; add(t + T0, lead(m, 1. if strong else .86), .28); add(t + T0, glass(m + 12, .16), .5)
-        if world == 'storm': add(t + T0, marimba(m, .38), .2)
+        if world == 'storm': add(t + T0, marimba(m, .38), .2); add(t + T0, pluck(m - 12, .45), .1)
         if strong and world in ('xmas', 'newyear'): add(t + T0, sleigh(j % 5), .1)
     for t, m, ch, d in plan['song']['acc']:
         add(t + T0, marimba(m), -.32)
@@ -35,6 +38,7 @@ def soundtrack(plan):
         elif world == 'desert': add(t + T0, drum(92, .55, .20), -.1)
         elif world == 'newyear': add(t + T0, drum(64, .55, .22), -.1)
         for x in ch[1:]: add(t + T0, marimba(x, .30), -.15)
+    for t in plan['song'].get('dum', ()): add(t + T0, boom(.72), 0)          # a meteor lands on every big note
     ev = G.lane_events(plan['song']); rng = np.random.default_rng(3); roll = np.zeros((N, 2))
     for k, pan in (('L', -.4), ('R', .4)):
         for t, g in ev[k]:
@@ -51,11 +55,11 @@ def save(y, fn):
 
 # patterns copied from the most-viewed marble videos (YouTube search, 22 Dec 2026): 224M, 21M, 3.3M and 1.5M views
 TITLES = ['{SONG} Marble Music', '{song} - Marble Music #shorts', '2 Marbles Playing {song} in Harmony 🎵 #simulation #satisfying #shorts', '{song} - Marble Music #satisfying #christmas #music']
-COMPOSER = {'Jingle Bells': 'J. Pierpont, 1857', 'Ode to Joy': 'Beethoven', 'In the Hall of the Mountain King': 'Grieg', 'Für Elise': 'Beethoven'}
+COMPOSER = {"Beethoven's 5th Symphony": 'Beethoven, 1808', 'Jingle Bells': 'J. Pierpont, 1857', 'Ode to Joy': 'Beethoven', 'In the Hall of the Mountain King': 'Grieg', 'Für Elise': 'Beethoven'}
 _N = ' Original scene, not connected to any film: no film music, characters or footage.'
 WORLD_TEXT = dict(
  xmas=dict(place='a snowy Christmas village', emoji='🎄', ask='Did you recognise the song? Comment below!', tags='#christmas #christmasmusic', note='', titles=None),
- storm=dict(place='a city on its last day', emoji='🌩️', ask='Which marble would survive doomsday: green or orange? Comment below!', tags='#doomsday #apocalypse', note=_N, titles=['DOOMSDAY Marble Music 🌩️ {song}', 'Marble run at the end of the world 🌩️ {song} #satisfying #shorts']),
+ storm=dict(place='the last 10 seconds before the asteroid hits', emoji='☄️', ask='Which marble survives doomsday: BLUE or RED? Comment below!', tags='#doomsday #asteroid #beethoven', note=_N, titles=['DOOMSDAY Marble Music ☄️ {song}', '{song} - Marble Music ☄️ DOOMSDAY #satisfying #shorts']),
  desert=dict(place='the dunes of a two-moon desert planet', emoji='🏜️', ask='Did you recognise the song? Comment below!', tags='#desert #scifi', note=_N, titles=['DESERT PLANET Marble Music 🏜️ {song}', '{song} - Marble Music in the dunes 🏜️ #satisfying #shorts']),
  newyear=dict(place='a New Year skyline', emoji='🎆', ask='Where are you watching from? Wish everyone a happy new year below!', tags='#newyear #happynewyear #2027', note='', titles=['HAPPY NEW YEAR 2027 Marble Music 🎆', 'Happy New Year 2027 🎆 {song} - Marble Music #shorts']))
 def finish(img, handle, side):
@@ -75,7 +79,11 @@ def final(work, out, meta, frames='frames', title_idx=0):
     miss = [f for f in range(n) if not os.path.exists(os.path.join(work, frames, f'{f:04d}.png'))]; assert not miss, f'missing frames {miss[:5]}'
     p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', '1080x1920', '-r', str(FPS), '-i', '-', '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-maxrate', '26M', '-bufsize', '40M', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '256k', '-t', str(plan['T']), '-movflags', '+faststart', tmp], stdin=subprocess.PIPE)
     h = handle_img()
-    for f in range(n): p.stdin.write(finish(cv2.imread(os.path.join(work, frames, f'{f:04d}.png')), h, f < n // 2).tobytes())
+    wo = plan.get('whiteout')
+    for f in range(n):
+        im = finish(cv2.imread(os.path.join(work, frames, f'{f:04d}.png')), h, f < n // 2)
+        if wo and f > wo: k = ((f - wo) / (n - 1 - wo)) ** 1.6; im = cv2.addWeighted(im, 1 - k, np.full_like(im, (205, 238, 255)), k, 0)      # the asteroid lands, the loop restarts
+        p.stdin.write(im.tobytes())
     p.stdin.close(); assert p.wait() == 0; os.replace(tmp, out); ok = check(work, out); name = plan['song']['name']
     cr = '\n'.join(f"3D model: \"{m['name']}\" by {m['user']} ({m['license']}) {m['url']}" for m in plan['credits'])
     w = plan.get('world', 'xmas'); W = WORLD_TEXT[w]; T_ = W['titles'] or TITLES
