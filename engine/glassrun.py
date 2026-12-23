@@ -623,7 +623,7 @@ def build(work, seed=1, song_name='Jingle Bells', world='xmas'):
     cam.dof.use_dof = True; cam.dof.focus_distance = 3.6; cam.dof.aperture_fstop = 5.6
 
     sc.render.engine = 'CYCLES'; c = sc.cycles; c.device = 'CPU'; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.denoising_prefilter = 'FAST'; c.use_adaptive_sampling = False; c.adaptive_threshold = .03
-    c.use_fast_gi = True; c.fast_gi_method = 'REPLACE'; c.ao_bounces_render = 1; c.max_bounces = 5; c.diffuse_bounces = 1; c.glossy_bounces = 2; c.transmission_bounces = 4; c.transparent_max_bounces = 6; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 3; c.sample_clamp_direct = 12; c.use_light_tree = True; c.seed = 7
+    c.use_fast_gi = True; c.fast_gi_method = 'REPLACE'; c.ao_bounces_render = 1; c.max_bounces = 5; c.diffuse_bounces = 1; c.glossy_bounces = 2; c.transmission_bounces = 4; c.transparent_max_bounces = 160; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 3; c.sample_clamp_direct = 12; c.use_light_tree = True; c.seed = 7
     sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = .30; sc.render.use_persistent_data = True
     sc.view_settings.view_transform = 'Khronos PBR Neutral'; sc.view_settings.look = 'None'; sc.view_settings.exposure = LK['exp']
     json.dump(dict(engine='glassrun', whiteout=587 if world == 'storm' else None, world=world, song=song, T=T, nfr=NF, seed=seed, credits=used, hits=sorted([(t, k) for k in ev for t, _ in ev[k]])), open(os.path.join(work, 'plan.json'), 'w'))
