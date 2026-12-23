@@ -105,7 +105,7 @@ Verify one with `curl -sIL <url> | grep -i -E "^HTTP|content-length"` (expect 20
   A container restart mid-render lost no frames: just rerun `wall.py render` + `final`.
 - 23 Dec 2026: first glass marble run (Jingle Bells) made ahead of time and scheduled for 11:12 IST. Render took ~2.6 h (15.5 s/frame).
 - create_post: mode `customScheduled`, schedulingType `automatic`, `dueAt` e.g. `2026-11-28T08:00:00+05:30`,
-  text = manifest description, assets `[{video:{url}}]`,
+  text = manifest description, assets `[{video:{id}}]` (since 23 Dec 2026 Buffer wants an asset id: first `upload_asset` with organizationId and url = the raw github url, wait for status ready, then use its id),
   metadata.youtube = {type: "short", title: manifest title, categoryId: "24", privacy: "public", madeForKids: false, notifySubscribers: true}.
 - Buffer free plan holds max 10 scheduled posts: check list_posts first; if the queue is full, schedule what fits and report.
 
