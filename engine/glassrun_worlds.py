@@ -55,7 +55,7 @@ def sky_desert(hw, hh, rng, path):
     n = _noise(el * 3.2, ph, rng, 3, .07); b = np.clip(n * 1.8, 0, 1) * np.exp(-((el - 13) / 11) ** 2); sky += b[..., None] * np.array([.55, .20, .12]) * .6
     s_ = rng.random((hh, hw)) > .9993; sky += (s_ * np.clip((el - 22) / 25, 0, 1) * rng.uniform(.2, 1, (hh, hw)))[..., None]
     D = _dir(el, ph); h0 = _heading(path)
-    for az, e0, r, col in ((h0 + .01, 15, 7., (1., .80, .62)), (h0 + 1.75, 19, 8.5, (1., .74, .56)), (h0 + 2.12, 27, 3., (.72, .80, 1.)), (h0 + 3.9, 18, 9., (1., .74, .56)), (h0 + 4.3, 26, 3.2, (.72, .80, 1.))):
+    for az, e0, r, col in ((h0 - .02, 11.5, 6.5, (1., .84, .68)), (h0 + 1.75, 19, 8.5, (1., .74, .56)), (h0 + 2.12, 27, 3., (.72, .80, 1.)), (h0 + 3.9, 18, 9., (1., .74, .56)), (h0 + 4.3, 26, 3.2, (.72, .80, 1.))):
         c = _dir(np.array(float(e0)), np.array(az)); an = np.degrees(np.arccos(np.clip(D @ c, -1, 1))); q = an / r; m = np.clip((1 - q) * r * 3.2, 0, 1); e1 = np.array([-math.sin(az), math.cos(az), 0]); e2 = np.cross(c, e1); px, py = D @ e1 / math.sin(math.radians(r)), D @ e2 / math.sin(math.radians(r))
         nz = np.sqrt(np.clip(1 - px ** 2 - py ** 2, 0, 1)); sh = np.clip(.62 * px + .28 * py + .62 * nz, 0, 1) ** .8
         from glassrun import fbm
