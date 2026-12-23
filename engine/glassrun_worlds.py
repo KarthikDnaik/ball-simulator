@@ -145,6 +145,78 @@ def _flame_mat(c):
                         if 'default_value' in fc.data_path:
                             for kp in fc.keyframe_points: kp.interpolation = 'LINEAR'
     return m
+class Cast:
+    """real character models that keep their own animation (looped); every use is an instance"""
+    def __init__(s, c):
+        import json; s.c = c; s.dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets', 'themes', 'storm'); s.cr = {m['role']: m for m in json.load(open(os.path.join(s.dir, 'credits.json')))['models']}; s.lib = {}
+    def load(s, role):
+        if role in s.lib: return s.lib[role]
+        import bpy; from mathutils import Vector; sc = s.c.sc; m = s.cr[role]; bf = set(bpy.data.objects); ba = set(bpy.data.actions); bpy.ops.import_scene.gltf(filepath=os.path.join(s.dir, m['file'])); new = [o for o in bpy.data.objects if o not in bf]
+        for ac in set(bpy.data.actions) - ba:
+            for l in ac.layers:
+                for st in l.strips:
+                    for cb in st.channelbags:
+                        for fc in cb.fcurves:
+                            if len(fc.keyframe_points) > 1 and not fc.modifiers: fc.modifiers.new('CYCLES')
+        sc.frame_set(8); bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); P = []
+        for o in new:
+            if o.type == 'MESH' and not o.name.startswith('Icosphere'): e = o.evaluated_get(dg); me = e.to_mesh(); P += [e.matrix_world @ v.co for v in list(me.vertices)[::5]]; e.to_mesh_clear()
+        A = np.array([tuple(p) for p in P]); lo, hi = A.min(0), A.max(0); col = bpy.data.collections.new('C_' + role)
+        for o in new:
+            for z in list(o.users_collection): z.objects.unlink(o)
+            if o.type != 'MESH' or not o.name.startswith('Icosphere'): col.objects.link(o)
+        col.instance_offset = ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]); s.lib[role] = (col, hi - lo); sc.frame_set(0)
+        if m not in s.c.used: s.c.used.append(m)
+        return s.lib[role]
+    def put(s, role, p, h, face, bob=0., ph=0.):
+        """h = height; the model's front (-Y) looks along `face` - 90 deg"""
+        import bpy; col, d = s.load(role); o = bpy.data.objects.new('ch_' + role, None); o.instance_type = 'COLLECTION'; o.instance_collection = col; o.scale = (h / d[2],) * 3; o.location = tuple(p); o.rotation_euler = (0, 0, face); s.c.sc.collection.objects.link(o)
+        if bob:
+            for f in range(0, s.c.NF + 5, 5): t = f / 30; o.location = (p[0], p[1], p[2] + bob * abs(math.sin(2 * math.pi * 1.2 * t + ph))); o.rotation_euler = (0, 0, face + .16 * math.sin(2 * math.pi * .6 * t + ph)); o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_euler', frame=f)
+        return o
+def storm_cast(c, K, mb, stone, BR, GO):
+    """an original hero team on the sign, one suspicious character on every number, a reaper that comes closer, five ducks to find"""
+    import bpy; from glassrun import MB; path = c.path; up = c.up; rng = c.rng
+    cape = [c.mat(f'cape{i}', q, 0, .7, q, .18) for i, q in enumerate(((.75, .01, .01), (.02, .08, .70), (.80, .45, .02), (.35, .02, .55), (.02, .42, .12)))]
+    TURN = dict(duck=-.5, trex=0., robot=-.5)                                  # extra yaw so faces, not backs, look at the camera
+    def on(role, x, u, z, h, cp=None, bob=0., ph=0.):
+        p, t, l = c.frame_at(x); a = math.atan2(t[1], t[0]) - np.pi / 2; q = p + l * u + up * z; K.put(role, q + t * .06, h, a + TURN.get(role, 0.), bob, ph)
+        if cp is not None:                                                       # wind-blown cape
+            m = MB(); n = 14; w = 8; V_ = []
+            for i in range(n):
+                k = i / (n - 1)
+                for j in range(w): e = j / (w - 1) - .5; V_.append(q + t * (.10 + .16 * h * k + .05 * h * math.sin(6 * k + 3 * e)) + l * h * (e * (.26 + .40 * k) - .42 * k ** 1.3) + up * h * (.80 - .62 * k + .05 * math.sin(7 * k + 4 * e)))
+            m.add(V_, [(i * w + j, i * w + j + 1, (i + 1) * w + j + 1, (i + 1) * w + j) for i in range(n - 1) for j in range(w - 1)], 0); m.obj('cape', [cape[cp]])
+        return q, t
+    for i, (r, u, h) in enumerate((('strongk', 1.72, 1.35), ('biped', .88, 1.40), ('monkey', .02, 1.25), ('alien', -.80, 1.30), ('duck', -1.66, .85))): q, t = on(r, 11., u, 3.62, h, i, .05 if r == 'duck' else 0., i)
+    p, t, l = c.frame_at(11.); c.light(p - t * 2.0 + up * 4.7 + l * 1.2, 34, (1, .90, .78), .5); c.light(p - t * 2.0 + up * 4.7 - l * 1.2, 34, (1, .90, .78), .5)
+    for i, r in enumerate(('astro', 'monkey', 'zombie', 'cow', 'alien', 'reaper', 'strongk', 'biped', 'reaper', 'duck')):
+        x = 19.4 + 8.15 * i; sd_ = 1 if i % 2 else -1; w_ = 1.62; h = dict(cow=1.0, duck=.95, reaper=1.75).get(r, 1.4); q, t = on(r, x, sd_ * w_, 2.12, h, None, .06 if r in ('cow', 'duck') else 0., i)      # stands beside the number, on its own ledge
+        a_ = math.atan2(t[1], t[0]); mb.box(q - up * .06, (.9, 1.05, .10), BR, a_); mb.box(q - up * .12 - t * .46, (.05, 1.05, .16), GO, a_); mb.tube([q - up * .1, path.P(x, sd_ * w_, 0) * [1, 1, 0]], .09, GO, 8); c.light(q - t * 1.7 + up * 1.0, 60, (1, .92, .82), .4)
+    # characters on broken pillars at marble height, right beside the track
+    for x, q_, r, h in ((24.5, -1, 'duck', .9), (31.5, 1, 'zombie', 1.8), (40.5, -1, 'monkey', 1.8), (48., 1, 'duck', .9), (56.5, -1, 'reaper', 2.2), (64.5, 1, 'astro', 1.8), (72.5, -1, 'duck', .9), (80.5, 1, 'reaper', 2.6), (89., -1, 'alien', 1.7)):
+        p = c.spot(x, q_, 2.5, .7)
+        if p is None: print('no spot', r, x); continue
+        tz = path.P(x)[2] - .35; r_ = .62; mb.lathe([(r_ * 1.2, -.3), (r_, .5), (r_ * .9, tz - .3), (r_ * 1.12, tz - .15), (r_ * 1.12, tz), (0, tz)], (p[0], p[1], 0), BR, 12, [BR, BR, GO, GO, BR]); tt = path.T(x); fc = math.atan2(tt[1], tt[0]) - np.pi / 2 - q_ * .45
+        K.put(r, (p[0], p[1], tz), h, fc + TURN.get(r, 0.), .07 if r == 'duck' else 0., x); b = path.P(x - 2.0, q_ * 1.5, 1.2); c.light(b, 95, (1, .90, .80), .4)
+    # giants: placed where the camera looks for a few seconds
+    def giant(role, sc_, az, h, rad, turn, zz=-.3, D0=12, e=420):
+        cam = path.P(sc_ - 3.2); hv = path.P(sc_ + .9) - cam; h0 = math.atan2(hv[1], hv[0])
+        for da in (0, .05, -.05, .1, -.1, .16, -.16, .22, -.22, .3, -.3):
+            for D in np.arange(D0, 34, 1.):
+                b = h0 + az + da; q = cam[:2] + D * np.array([math.cos(b), math.sin(b)])
+                if path.dist(*q) > rad + 1.6 and clear(c, q[0], q[1], rad):
+                    o = K.put(role, (q[0], q[1], zz), h, b + np.pi / 2 + np.pi + turn); c.occ.append((q[0], q[1], rad)); bk = np.array([math.cos(b), math.sin(b), 0]); g = np.array([q[0], q[1], 0]); c.light(g - bk * (rad + 2) + up * h * .8, e, (1, .84, .68), .8); print('giant', role, 'dist', D); return o, g, b
+                
+        print('no place', role)
+    T_ = giant('trex', 26., .10, 2.7, 2.6, -.5, zz=3.5, D0=16, e=260); (mb.lathe([(2.7, -.4), (2.3, 1.2), (2.05, 3.2), (2.2, 3.35), (2.2, 3.5), (0, 3.5)], T_[1], BR, 16, [BR, BR, GO, GO, BR]) if T_ else None); giant('robot', 55., .05, 9.0, 2.2, -1.2, D0=19, e=1100); K_ = giant('ufo', 80., .10, 1.7, 1.6, 0., 7.6, D0=19)
+    if K_:                                                                       # the UFO steals a cow
+        o, g, b = K_; bm = MB(); bm.lathe([(1.7, 0.), (.55, 7.7)], (0, 0, 0), 0, 28); e = bm.obj('beam', [_fx_mat('beamm', .30, 0, .9)]); e.location = tuple(g); e.color = (.55, 1, .45, .5); cw = K.put('cow', g + up * 1., 1.7, b + np.pi / 2 + np.pi + .7)
+        for f in range(0, c.NF + 10, 10): t = f / 30; cw.location = tuple(g + up * (.6 + 5.6 * np.clip((t - 12.5) / 6, 0, 1))); cw.rotation_euler = (.35 * math.sin(t * 1.7), .3 * math.sin(t * 1.3), t * 1.1); cw.keyframe_insert('location', frame=f); cw.keyframe_insert('rotation_euler', frame=f)
+    # a dragon crosses the sky behind the numbers
+    dr = K.put('dragon', (0, 0, 40), 2.8, 0.)
+    for f in range(0, c.NF + 6, 6):
+        t = f / 30; w = (t % 6.67) / 6.67; s_ = 5. * t; cam = path.P(s_ - 3.2, 0, 1.78); hv = path.P(s_ + .9) - path.P(s_ - 3.2); h0 = math.atan2(hv[1], hv[0]); b = h0 + .62 - 1.24 * w; e_ = math.radians(8.5 + 2.5 * math.sin(6 * w)); D = 25.; dr.location = tuple(cam + D * np.array([math.cos(b) * math.cos(e_), math.sin(b) * math.cos(e_), math.sin(e_)])); dr.rotation_euler = (0, 0, b - np.pi / 2 + np.pi / 2 - .5 + np.pi); dr.keyframe_insert('location', frame=f); dr.keyframe_insert('rotation_euler', frame=f)
 def storm(d):
     c = C(d); import bpy; from mathutils import Vector, Quaternion; from glassrun import MB, fbm; rng = c.rng; path = c.path; up = c.up; GO, CO, CH, LA, SN, BU = 0, 1, 2, 3, 4, 5; ST = 7; BR = 11; DK = 12; NF = c.NF; V = 5.
     def cracks(m, scale, col, w, es, coord='Position'):
@@ -168,8 +240,10 @@ def storm(d):
             for i in range(int(w / .5)): u = -w / 2 + (i + .5) * w / int(w / .5); bb.box(p + l * u + up * (z + (0 if q > 0 else h)) - t * .045, (.02, .24, .085), 2, ax=R)
         bb.obj('board', [board, c.gold, hz]); cu = bpy.data.curves.new('n' + txt, 'FONT'); cu.body = txt; cu.font = FB; cu.size = 1; cu.align_x = 'CENTER'; cu.extrude = .03; o = bpy.data.objects.new('n' + txt, cu); c.sc.collection.objects.link(o); bpy.context.view_layer.update(); k = min((w - .30) / o.dimensions.x, (h - .26) / o.dimensions.y); cu.materials.append(m)
         bb_ = [Vector(v) for v in o.bound_box]; ym = (min(v.y for v in bb_) + max(v.y for v in bb_)) / 2; o.scale = (k,) * 3; o.rotation_euler = (np.pi / 2, 0, a - np.pi / 2); o.location = ce - up * ym * k - t * .02; c.light(ce - t * 1.3 - up * .5, 7, (1, .45, .20))
+    cast = Cast(c)
     s0 = 11.; gate('DOOMSDAY', s0, 4.3, 1.4, 2.15, digit)
     for i in range(10): gate(str(10 - i), 19.4 + 8.15 * i, 1.75, 1.5, 2.15, digit2 if i < 7 else digit)
+    storm_cast(c, cast, mb, stone, BR, GO)
     # ---- world landmarks, burning and falling, each placed where the camera looks for a few seconds
     def landmark(role, sc_, az, h, rad, turn, tilt, wd=None):
         cam = path.P(sc_ - 3.2); best = None

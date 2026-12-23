@@ -54,7 +54,7 @@ def job(i):
         else:                                                      # no trend entry: the world and song used longest ago
             lw = {x.get('theme'): k for k, x in enumerate(hist)}; ls = {x['songs'][0]: k for k, x in enumerate(hist)}
             world = min(plan['evergreen_worlds'], key=lambda n: lw.get(n, -1)); song = min(plan['evergreen_songs'], key=lambda n: ls.get(n, -1))
-        if world == 'storm': song = "Beethoven's 5th Symphony"     # the meteors are written to this song
+        if world == 'storm': song = 'Ride of the Valkyries'     # the meteors are written to this song
         w = os.path.join(outdir, f'work{i+1}'); g = [sys.executable, os.path.join(here, 'glassrun.py')]
         ti = sum(x.get('theme') == names.get(world, world) for x in hist) + i     # rotates that world's title patterns
         steps = [] if os.path.exists(os.path.join(w, 'scene.blend')) else [g + ['build', '--work', w, '--seed', str(base + i), '--world', world, '--song', song]]

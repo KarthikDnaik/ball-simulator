@@ -54,7 +54,18 @@ def fifth():
     run([(79,1),(79,1),(77,1),(75,1),(67,1),(67,1),(65,1),(63,1),(79,1),(79,1),(77,1),(75,4),(72,4),(79,9)], (Cm, Cm, Cm, (53, 56, 60), (43, 55, 59)), (3, 7, 11, 15, 19))
     mot(68, 65, 12); run(s3, (Cm,) * 3, (3, 7, 11)); run(s4, (G,) * 3, (3, 7, 11)); assert u == 128, u
     q = 20.0 / u; return dict(name="Beethoven's 5th Symphony", T=20.0, mel=[(a * q, m, d * q) for a, m, d in M], acc=[(a * q, b, c, d * q) for a, b, c, d in A], q=q, dum=[x * q for x in (3, 15, 35, 51, 67, 75, 87, 107, 123)])
+def valkyries():
+    """Wagner, Ride of the Valkyries (1856, public domain): 8 bars of 9/8 in 20 s. 'dum' = the long call notes, where meteors land."""
+    B, Fs, D, F5, A, A4, C6, As = 71, 66, 74, 78, 81, 69, 85, 82; Bm, Dm, Am, Fm = (47, 54, 62), (50, 57, 66), (45, 57, 64), (42, 58, 61)
+    bars = [((B, Fs, B, D, B), Bm), ((D, B, D, F5, D), Bm), ((F5, D, F5, A, A4), Dm), ((D, A4, D, F5, A4), Dm), ((D, A4, D, F5, D), Dm), ((F5, D, F5, A, F5), Dm), ((A, F5, A, C6, 73), Am), ((F5, 73, F5, As, F5), Fm)]
+    q = 20.0 / (18 * len(bars)); M = []; AC = []
+    for i, (n, ch) in enumerate(bars):
+        u = i * 18
+        for m, d in zip(n, (3, 1, 2, 6, 6)): M.append((u * q, m, d * q)); u += d
+        for k in (0, 6, 12): AC.append(((i * 18 + k) * q, ch[0] if k != 12 else ch[1], ch, 6 * q))
+    return dict(name='Ride of the Valkyries', T=20.0, mel=M, acc=AC, q=q, dum=[(i * 18 + 6) * q for i in range(8)] + [138 * q])
 def get_song(name):
+    if name == 'Ride of the Valkyries': return valkyries()
     if name == "Beethoven's 5th Symphony": return fifth()
     bt, M_, ch = SONGS[name]; tot = sum(d for _, d in M_); bars = ch.split('|'); assert tot == bt * len(bars), (name, tot, bt * len(bars))
     q = 20.0 / tot; b = 0; M = []
@@ -626,7 +637,7 @@ def build(work, seed=1, song_name='Jingle Bells', world='xmas'):
     c.use_fast_gi = True; c.fast_gi_method = 'REPLACE'; c.ao_bounces_render = 1; c.max_bounces = 5; c.diffuse_bounces = 1; c.glossy_bounces = 2; c.transmission_bounces = 4; c.transparent_max_bounces = 160; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 3; c.sample_clamp_direct = 12; c.use_light_tree = True; c.seed = 7
     sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = .30; sc.render.use_persistent_data = True
     sc.view_settings.view_transform = 'Khronos PBR Neutral'; sc.view_settings.look = 'None'; sc.view_settings.exposure = LK['exp']
-    json.dump(dict(engine='glassrun', whiteout=587 if world == 'storm' else None, world=world, song=song, T=T, nfr=NF, seed=seed, credits=used, hits=sorted([(t, k) for k in ev for t, _ in ev[k]])), open(os.path.join(work, 'plan.json'), 'w'))
+    json.dump(dict(engine='glassrun', whiteout=int((song['dum'][-1] + .35) * FPS) if world == 'storm' else None, captions=[(6, 84, 'ONE OF THEM DID THIS... WHO?'), (150, 235, 'HOW MANY DUCKS?')] if world == 'storm' else [], world=world, song=song, T=T, nfr=NF, seed=seed, credits=used, hits=sorted([(t, k) for k in ev for t, _ in ev[k]])), open(os.path.join(work, 'plan.json'), 'w'))
     bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(work, 'scene.blend'), compress=True)
     print('built', NF, 'frames', len(bpy.data.objects), 'objects', sum(len(m.polygons) for m in bpy.data.meshes), 'faces; houses', ih)
 

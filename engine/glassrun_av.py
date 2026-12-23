@@ -55,11 +55,11 @@ def save(y, fn):
 
 # patterns copied from the most-viewed marble videos (YouTube search, 22 Dec 2026): 224M, 21M, 3.3M and 1.5M views
 TITLES = ['{SONG} Marble Music', '{song} - Marble Music #shorts', '2 Marbles Playing {song} in Harmony 🎵 #simulation #satisfying #shorts', '{song} - Marble Music #satisfying #christmas #music']
-COMPOSER = {"Beethoven's 5th Symphony": 'Beethoven, 1808', 'Jingle Bells': 'J. Pierpont, 1857', 'Ode to Joy': 'Beethoven', 'In the Hall of the Mountain King': 'Grieg', 'Für Elise': 'Beethoven'}
+COMPOSER = {'Ride of the Valkyries': 'Wagner, 1856', "Beethoven's 5th Symphony": 'Beethoven, 1808', 'Jingle Bells': 'J. Pierpont, 1857', 'Ode to Joy': 'Beethoven', 'In the Hall of the Mountain King': 'Grieg', 'Für Elise': 'Beethoven'}
 _N = ' Original scene, not connected to any film: no film music, characters or footage.'
 WORLD_TEXT = dict(
  xmas=dict(place='a snowy Christmas village', emoji='🎄', ask='Did you recognise the song? Comment below!', tags='#christmas #christmasmusic', note='', titles=None),
- storm=dict(place='the last 10 seconds before the asteroid hits', emoji='☄️', ask='Which marble survives doomsday: BLUE or RED? Comment below!', tags='#doomsday #asteroid #beethoven', note=_N, titles=['DOOMSDAY Marble Music ☄️ {song}', '{song} - Marble Music ☄️ DOOMSDAY #satisfying #shorts']),
+ storm=dict(place='doomsday with a whole hero team watching', emoji='☄️', ask='One of the characters on the sign caused this. Who is SUS? 👀 And how many ducks did you find? Comment below!', tags='#doomsday #superhero #sus', note=_N, titles=['DOOMSDAY Marble Music ☄️ {song}', '{song} - Marble Music ☄️ DOOMSDAY #satisfying #shorts']),
  desert=dict(place='the dunes of a two-moon desert planet', emoji='🏜️', ask='Did you recognise the song? Comment below!', tags='#desert #scifi', note=_N, titles=['DESERT PLANET Marble Music 🏜️ {song}', '{song} - Marble Music in the dunes 🏜️ #satisfying #shorts']),
  newyear=dict(place='a New Year skyline', emoji='🎆', ask='Where are you watching from? Wish everyone a happy new year below!', tags='#newyear #happynewyear #2027', note='', titles=['HAPPY NEW YEAR 2027 Marble Music 🎆', 'Happy New Year 2027 🎆 {song} - Marble Music #shorts']))
 def finish(img, handle, side):
@@ -73,15 +73,22 @@ def finish(img, handle, side):
 def handle_img():
     from PIL import Image, ImageDraw, ImageFont
     f = next((os.path.join(d, n) for d, _, ns in os.walk(os.path.join(HERE, 'assets', 'fonts')) for n in ns if 'Comic' in n), None); f = ImageFont.truetype(f, 36); im = Image.new('L', (300, 54)); ImageDraw.Draw(im).text((4, 4), '@Ball_simulator', font=f, fill=255); return np.array(im)
+def caption(txt):
+    """white bold text with a black outline, as a (bgr, alpha) patch"""
+    from PIL import Image, ImageDraw, ImageFont
+    f = ImageFont.truetype(os.path.join(HERE, 'assets', 'fonts', 'Anton-Regular.ttf'), 84); b = ImageDraw.Draw(Image.new('L', (9, 9))).textbbox((0, 0), txt, font=f, stroke_width=8); w, h = b[2] - b[0] + 8, b[3] - b[1] + 8
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); ImageDraw.Draw(im).text((4 - b[0], 4 - b[1]), txt, font=f, fill=(255, 255, 255, 255), stroke_width=8, stroke_fill=(0, 0, 0, 255)); a = np.array(im); return a[..., :3][..., ::-1].astype(np.float32), a[..., 3:].astype(np.float32) / 255
 def final(work, out, meta, frames='frames', title_idx=0):
     import cv2
     plan = json.load(open(os.path.join(work, 'plan.json'))); n = plan['nfr']; wav = os.path.join(work, 'audio.wav'); y_ = soundtrack(plan); y_ = y_ * np.minimum(1, (len(y_) - np.arange(len(y_))) / (.045 * SR))[:, None] ** 1.5 if plan.get('whiteout') else y_; save(y_, wav); tmp = out + '.part.mp4'
     miss = [f for f in range(n) if not os.path.exists(os.path.join(work, frames, f'{f:04d}.png'))]; assert not miss, f'missing frames {miss[:5]}'
     p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', '1080x1920', '-r', str(FPS), '-i', '-', '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-maxrate', '26M', '-bufsize', '40M', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '256k', '-t', str(plan['T']), '-movflags', '+faststart', tmp], stdin=subprocess.PIPE)
     h = handle_img()
-    wo = plan.get('whiteout')
+    wo = plan.get('whiteout'); caps = [(a, b, *caption(t)) for a, b, t in plan.get('captions', ())]
     for f in range(n):
         im = finish(cv2.imread(os.path.join(work, frames, f'{f:04d}.png')), h, f < n // 2)
+        for a, b, rgb, al in caps:
+            if a <= f <= b: k = min(1, (f - a + 1) / 5, (b - f + 1) / 5); h_, w_ = al.shape[:2]; y0, x0 = 1400, (1080 - w_) // 2; r = im[y0:y0 + h_, x0:x0 + w_]; im[y0:y0 + h_, x0:x0 + w_] = (r * (1 - al * k) + rgb * al * k).astype(np.uint8)
         if wo and f > wo: k = ((f - wo) / (n - 1 - wo)) ** 1.25; im = cv2.addWeighted(im, 1 + .5 * k, np.full_like(im, (225, 246, 255)), k, 0)      # the asteroid lands, the loop restarts
         p.stdin.write(im.tobytes())
     p.stdin.close(); assert p.wait() == 0; os.replace(tmp, out); ok = check(work, out); name = plan['song']['name']

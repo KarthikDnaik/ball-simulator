@@ -45,28 +45,6 @@
    "role": "cars"
   },
   {
-   "uid": "7684d220b9cf49c9ba1bd6256aa0416f",
-   "name": "Meteorites",
-   "user": "George Hager",
-   "username": "adjective.george",
-   "license": "CC Attribution",
-   "url": "https://sketchfab.com/3d-models/none-7684d220b9cf49c9ba1bd6256aa0416f",
-   "faces": 7680,
-   "file": "7684d220b9cf49c9ba1bd6256aa0416f.glb",
-   "role": "rocks"
-  },
-  {
-   "uid": "c925bf96269e4d01a2c0c902e6107f38",
-   "name": "Broken Angel",
-   "user": "alroberts1",
-   "username": "alroberts1",
-   "license": "CC Attribution",
-   "url": "https://sketchfab.com/3d-models/none-c925bf96269e4d01a2c0c902e6107f38",
-   "faces": 19306,
-   "file": "c925bf96269e4d01a2c0c902e6107f38.glb",
-   "role": "angel"
-  },
-  {
    "uid": "84094e8d5e724b5c882cf576ca12e44e",
    "name": "Statue Of Liberty",
    "user": "Gravity Jack",
@@ -109,6 +87,149 @@
    "faces": 42932,
    "file": "92bbbc66709a4da9bfe902370f36a2fd.glb",
    "role": "taj"
+  },
+  {
+   "uid": "f72b0ce6dd374d68b3b44d02891fc354",
+   "name": "Dark Winged Demon Grim Reaper with Giant Scythe",
+   "user": "Pigcraft",
+   "username": "s8819296",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/dark-winged-demon-grim-reaper-with-giant-scythe-f72b0ce6dd374d68b3b44d02891fc354",
+   "faces": 35112,
+   "file": "f72b0ce6dd374d68b3b44d02891fc354.glb",
+   "role": "reaper"
+  },
+  {
+   "uid": "5bbcadb7d9274843abb5ada35767dba1",
+   "name": "Animated T-Rex Dinosaur Biting Attack Loop",
+   "user": "LasquetiSpice",
+   "username": "LasquetiSpice",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/animated-t-rex-dinosaur-biting-attack-loop-5bbcadb7d9274843abb5ada35767dba1",
+   "faces": 11938,
+   "file": "5bbcadb7d9274843abb5ada35767dba1.glb",
+   "role": "trex"
+  },
+  {
+   "uid": "991ad2e0a9fc44b18ad6fb91e8e714fc",
+   "name": "Dark Giant Robot Golem Steel Armor Pipes",
+   "user": "Pigcraft",
+   "username": "s8819296",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/dark-giant-robot-golem-steel-armor-pipes-991ad2e0a9fc44b18ad6fb91e8e714fc",
+   "faces": 71500,
+   "file": "991ad2e0a9fc44b18ad6fb91e8e714fc.glb",
+   "role": "robot"
+  },
+  {
+   "uid": "801d2a245e4a4405a0c2152b35b5e486",
+   "name": "Biped robot",
+   "user": "Willy Decarpentrie",
+   "username": "skudgee",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/biped-robot-801d2a245e4a4405a0c2152b35b5e486",
+   "faces": 16618,
+   "file": "801d2a245e4a4405a0c2152b35b5e486.glb",
+   "role": "biped"
+  },
+  {
+   "uid": "f8a9a4260e2f4576a8214af5e7c64885",
+   "name": "UFO",
+   "user": "Duznot",
+   "username": "duz_vr",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/ufo-f8a9a4260e2f4576a8214af5e7c64885",
+   "faces": 42960,
+   "file": "f8a9a4260e2f4576a8214af5e7c64885.glb",
+   "role": "ufo"
+  },
+  {
+   "uid": "f339a62af93d406caa64aad1c7851838",
+   "name": "Alien Walk",
+   "user": "ShaxerTakkuY",
+   "username": "ShaxerTakkuY",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/alien-walk-f339a62af93d406caa64aad1c7851838",
+   "faces": 52222,
+   "file": "f339a62af93d406caa64aad1c7851838.glb",
+   "role": "alien"
+  },
+  {
+   "uid": "e2c4b146e58141e4b87917456a9970b1",
+   "name": "Animated Floating Astronaut in Space Suit Loop",
+   "user": "LasquetiSpice",
+   "username": "LasquetiSpice",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/animated-floating-astronaut-in-space-suit-loop-e2c4b146e58141e4b87917456a9970b1",
+   "faces": 58312,
+   "file": "e2c4b146e58141e4b87917456a9970b1.glb",
+   "role": "astro"
+  },
+  {
+   "uid": "8a6e661916b74f9caa1c20dd6fdf77ad",
+   "name": "Cartoony Rubber Ducky",
+   "user": "Xabier Garcia",
+   "username": "XabS11",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/cartoony-rubber-ducky-8a6e661916b74f9caa1c20dd6fdf77ad",
+   "faces": 2476,
+   "file": "8a6e661916b74f9caa1c20dd6fdf77ad.glb",
+   "role": "duck"
+  },
+  {
+   "uid": "eca98cf6cd084c1596cecf716e110c29",
+   "name": "Animated Dragon Three Motion Loops",
+   "user": "LasquetiSpice",
+   "username": "LasquetiSpice",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/animated-dragon-three-motion-loops-eca98cf6cd084c1596cecf716e110c29",
+   "faces": 19544,
+   "file": "eca98cf6cd084c1596cecf716e110c29.glb",
+   "role": "dragon"
+  },
+  {
+   "uid": "165fd9342c364216bfdd8c2f1102223c",
+   "name": "Zombie Walk Test",
+   "user": "OSCAR CREATIVO",
+   "username": "oscar_creativo",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/zombie-walk-test-165fd9342c364216bfdd8c2f1102223c",
+   "faces": 32880,
+   "file": "165fd9342c364216bfdd8c2f1102223c.glb",
+   "role": "zombie"
+  },
+  {
+   "uid": "99d333e3b4e4470a8d7d38436489c001",
+   "name": "Cow",
+   "user": "Josué Boisvert",
+   "username": "JosueBoisvert",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/cow-99d333e3b4e4470a8d7d38436489c001",
+   "faces": 2454,
+   "file": "99d333e3b4e4470a8d7d38436489c001.glb",
+   "role": "cow"
+  },
+  {
+   "uid": "3ba199e0a78546598f868e86d78495a0",
+   "name": "Simio Monkey dancing",
+   "user": "pepetrincado",
+   "username": "pepetrincado",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/simio-monkey-dancing-3ba199e0a78546598f868e86d78495a0",
+   "faces": 23912,
+   "file": "3ba199e0a78546598f868e86d78495a0.glb",
+   "role": "monkey"
+  },
+  {
+   "uid": "9d912e0fedb44b619fbd2a083bbf174f",
+   "name": "Strong Knight",
+   "user": "DJMaesen",
+   "username": "bumstrum",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/strong-knight-9d912e0fedb44b619fbd2a083bbf174f",
+   "faces": 12944,
+   "file": "9d912e0fedb44b619fbd2a083bbf174f.glb",
+   "role": "strongk"
   }
  ],
  "paintings": []
