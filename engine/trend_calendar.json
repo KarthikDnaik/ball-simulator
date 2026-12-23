@@ -1,0 +1,50 @@
+{
+ "why": "What people are talking about that day. storm = doomsday mood (Avengers: Doomsday opened 18 Dec 2026), desert = dune-planet mood (Dune: Part Three opened 18 Dec), newyear = countdown. Original scenery only, never film characters, logos or music.",
+ "days": {
+  "2026-12-24": {
+   "world": "storm",
+   "song": "In the Hall of the Mountain King"
+  },
+  "2026-12-25": {
+   "world": "xmas",
+   "song": "We Wish You a Merry Christmas"
+  },
+  "2026-12-26": {
+   "world": "desert",
+   "song": "Für Elise"
+  },
+  "2026-12-27": {
+   "world": "storm",
+   "song": "Für Elise"
+  },
+  "2026-12-28": {
+   "world": "newyear",
+   "song": "Ode to Joy"
+  },
+  "2026-12-29": {
+   "world": "desert",
+   "song": "In the Hall of the Mountain King"
+  },
+  "2026-12-30": {
+   "world": "newyear",
+   "song": "Auld Lang Syne"
+  },
+  "2026-12-31": {
+   "world": "newyear",
+   "song": "Auld Lang Syne"
+  },
+  "2027-01-01": {
+   "world": "newyear",
+   "song": "Ode to Joy"
+  }
+ },
+ "evergreen_worlds": [
+  "storm",
+  "desert"
+ ],
+ "evergreen_songs": [
+  "In the Hall of the Mountain King",
+  "Für Elise",
+  "Ode to Joy"
+ ]
+}

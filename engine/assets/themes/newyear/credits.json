@@ -1,0 +1,71 @@
+{
+ "models": [
+  {
+   "uid": "b0035b8713b048bb8ddf311ee67c28c8",
+   "name": "Low Poly Night City Building Skyline",
+   "user": "99.Miles",
+   "username": "99.Miles",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-b0035b8713b048bb8ddf311ee67c28c8",
+   "faces": 6078,
+   "file": "b0035b8713b048bb8ddf311ee67c28c8.glb",
+   "role": "city"
+  },
+  {
+   "uid": "9f0343aff4814b758dc6e905aba5b5e0",
+   "name": "Asian Themed Low Poly Night City Buildings",
+   "user": "99.Miles",
+   "username": "99.Miles",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-9f0343aff4814b758dc6e905aba5b5e0",
+   "faces": 6435,
+   "file": "9f0343aff4814b758dc6e905aba5b5e0.glb",
+   "role": "city2"
+  },
+  {
+   "uid": "675ab80b477b40f280b7311f81fee730",
+   "name": "Ferris wheel",
+   "user": "David Aganov",
+   "username": "Aganov",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-675ab80b477b40f280b7311f81fee730",
+   "faces": 34522,
+   "file": "675ab80b477b40f280b7311f81fee730.glb",
+   "role": "ferris"
+  },
+  {
+   "uid": "0afe5cdc01954f0a9f501cd104a290a3",
+   "name": "Hot Air Balloons",
+   "user": "spacelynxcanfly",
+   "username": "spacelynxcanfly",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-0afe5cdc01954f0a9f501cd104a290a3",
+   "faces": 1524,
+   "file": "0afe5cdc01954f0a9f501cd104a290a3.glb",
+   "role": "balloons"
+  },
+  {
+   "uid": "e4c3b485680843c7a7a827d04ac28743",
+   "name": "Disco Ball",
+   "user": "araghon007",
+   "username": "araghon007",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-e4c3b485680843c7a7a827d04ac28743",
+   "faces": 31744,
+   "file": "e4c3b485680843c7a7a827d04ac28743.glb",
+   "role": "disco"
+  },
+  {
+   "uid": "b826e1c52d604c599b893967bed8a254",
+   "name": "Yatch I (second edition)",
+   "user": "dannzjs",
+   "username": "dannzjs",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-b826e1c52d604c599b893967bed8a254",
+   "faces": 26124,
+   "file": "b826e1c52d604c599b893967bed8a254.glb",
+   "role": "yacht"
+  }
+ ],
+ "paintings": []
+}

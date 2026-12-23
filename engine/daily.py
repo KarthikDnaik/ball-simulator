@@ -49,13 +49,14 @@ def job(i):
         sys.path.insert(0, here); import glassrun as gr
         try: hist = [x for x in json.load(open(os.path.join(here, '..', 'data', 'history.json'))) if x.get('songs')]
         except Exception: hist = []
-        last = {}
-        for k, x in enumerate(hist):
-            if x.get('theme') == 'christmas-village': last[x['songs'][0]] = k
-        order = sorted(gr.SONGS, key=lambda n: last.get(n, -1))        # song used longest ago (or never) first
-        song = order[i % len(order)]; w = os.path.join(outdir, f'work{i+1}'); g = [sys.executable, os.path.join(here, 'glassrun.py')]
-        ti = sum(x.get('theme') == 'christmas-village' for x in hist) + i     # rotates the 4 proven title patterns
-        steps = [] if os.path.exists(os.path.join(w, 'scene.blend')) else [g + ['build', '--work', w, '--seed', str(base + i), '--song', song]]
+        plan = json.load(open(os.path.join(here, 'trend_calendar.json'))); names = dict(xmas='christmas-village'); day = plan['days'].get(D.isoformat())
+        if day: world, song = day['world'], day['song']
+        else:                                                      # no trend entry: the world and song used longest ago
+            lw = {x.get('theme'): k for k, x in enumerate(hist)}; ls = {x['songs'][0]: k for k, x in enumerate(hist)}
+            world = min(plan['evergreen_worlds'], key=lambda n: lw.get(n, -1)); song = min(plan['evergreen_songs'], key=lambda n: ls.get(n, -1))
+        w = os.path.join(outdir, f'work{i+1}'); g = [sys.executable, os.path.join(here, 'glassrun.py')]
+        ti = sum(x.get('theme') == names.get(world, world) for x in hist) + i     # rotates that world's title patterns
+        steps = [] if os.path.exists(os.path.join(w, 'scene.blend')) else [g + ['build', '--work', w, '--seed', str(base + i), '--world', world, '--song', song]]
         steps += [g + ['render', '--work', w], g + ['final', '--work', w, '--out', v, '--meta', j, '--title-idx', str(ti)]]
         for st in steps:
             r = subprocess.run(st, capture_output=True, text=True)

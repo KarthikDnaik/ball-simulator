@@ -1,0 +1,82 @@
+{
+ "models": [
+  {
+   "uid": "44ef2ea4b50a49e395e5e3ebbdc99f98",
+   "name": "camel",
+   "user": "omarme37",
+   "username": "omarme37",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-44ef2ea4b50a49e395e5e3ebbdc99f98",
+   "faces": 23156,
+   "file": "44ef2ea4b50a49e395e5e3ebbdc99f98.glb",
+   "role": "camel"
+  },
+  {
+   "uid": "99af7daa5baf450ea7b809937937e6d5",
+   "name": "Camel",
+   "user": "eb78",
+   "username": "E.A.Cornell",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-99af7daa5baf450ea7b809937937e6d5",
+   "faces": 25914,
+   "file": "99af7daa5baf450ea7b809937937e6d5.glb",
+   "role": "camel2"
+  },
+  {
+   "uid": "26e787f2ff2e4c0fb004c3b0210805a3",
+   "name": "Coconut Palm",
+   "user": "evolveduk",
+   "username": "evolveduk",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-26e787f2ff2e4c0fb004c3b0210805a3",
+   "faces": 7432,
+   "file": "26e787f2ff2e4c0fb004c3b0210805a3.glb",
+   "role": "palm"
+  },
+  {
+   "uid": "fd439b0f82c34497aabb21c68ad2fb34",
+   "name": "Palm Tree Pack LOWPOLY",
+   "user": "sixonetwo",
+   "username": "evan4129",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-fd439b0f82c34497aabb21c68ad2fb34",
+   "faces": 8921,
+   "file": "fd439b0f82c34497aabb21c68ad2fb34.glb",
+   "role": "palms"
+  },
+  {
+   "uid": "76fe696447c54e9ca4fa97c591e75ccc",
+   "name": "Ancient Ruined Sandstone Archway & Gate",
+   "user": "mana5677",
+   "username": "mana5677",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-76fe696447c54e9ca4fa97c591e75ccc",
+   "faces": 17065,
+   "file": "76fe696447c54e9ca4fa97c591e75ccc.glb",
+   "role": "arch"
+  },
+  {
+   "uid": "412062440aec46a682fd4e7a1c1f9de5",
+   "name": "Abu Simbel Temples - Ancient Egypt 3D Landmark",
+   "user": "wallstreetgoat",
+   "username": "wallstreetgoat",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-412062440aec46a682fd4e7a1c1f9de5",
+   "faces": 3755,
+   "file": "412062440aec46a682fd4e7a1c1f9de5.glb",
+   "role": "temple"
+  },
+  {
+   "uid": "528d607cd625403dbe6222840d7a40f8",
+   "name": "gaiton Traditional Moroccan Tent",
+   "user": "Oussama Laabidate",
+   "username": "laabidate",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-528d607cd625403dbe6222840d7a40f8",
+   "faces": 17730,
+   "file": "528d607cd625403dbe6222840d7a40f8.glb",
+   "role": "tent"
+  }
+ ],
+ "paintings": []
+}

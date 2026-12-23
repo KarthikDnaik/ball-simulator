@@ -1,0 +1,71 @@
+{
+ "models": [
+  {
+   "uid": "184d70cc473540749206cc7d8f9917b8",
+   "name": "Ruin Building",
+   "user": "nermin",
+   "username": "nermin",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-184d70cc473540749206cc7d8f9917b8",
+   "faces": 33384,
+   "file": "184d70cc473540749206cc7d8f9917b8.glb",
+   "role": "ruin"
+  },
+  {
+   "uid": "05ad0ac87d954dd3abf7bd6f50163857",
+   "name": "Nyc Building",
+   "user": "David Buchmiller",
+   "username": "dwbuchmiller",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-05ad0ac87d954dd3abf7bd6f50163857",
+   "faces": 13702,
+   "file": "05ad0ac87d954dd3abf7bd6f50163857.glb",
+   "role": "ruin2"
+  },
+  {
+   "uid": "fdf39ca893a64368af45f82a6b6d68a4",
+   "name": "destroyed Bus 01",
+   "user": "o0ozexo0o",
+   "username": "dadndan0091",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-fdf39ca893a64368af45f82a6b6d68a4",
+   "faces": 41134,
+   "file": "fdf39ca893a64368af45f82a6b6d68a4.glb",
+   "role": "bus"
+  },
+  {
+   "uid": "701066df6b914fd08318524c7ccd96a7",
+   "name": "Burned-out Cars",
+   "user": "Renafox",
+   "username": "kryik1023",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-701066df6b914fd08318524c7ccd96a7",
+   "faces": 3451,
+   "file": "701066df6b914fd08318524c7ccd96a7.glb",
+   "role": "cars"
+  },
+  {
+   "uid": "7684d220b9cf49c9ba1bd6256aa0416f",
+   "name": "Meteorites",
+   "user": "George Hager",
+   "username": "adjective.george",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-7684d220b9cf49c9ba1bd6256aa0416f",
+   "faces": 7680,
+   "file": "7684d220b9cf49c9ba1bd6256aa0416f.glb",
+   "role": "rocks"
+  },
+  {
+   "uid": "c925bf96269e4d01a2c0c902e6107f38",
+   "name": "Broken Angel",
+   "user": "alroberts1",
+   "username": "alroberts1",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/none-c925bf96269e4d01a2c0c902e6107f38",
+   "faces": 19306,
+   "file": "c925bf96269e4d01a2c0c902e6107f38.glb",
+   "role": "angel"
+  }
+ ],
+ "paintings": []
+}

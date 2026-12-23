@@ -16,6 +16,12 @@ ffmpeg must be on PATH.
 I sent"). Two glass marbles race a brass track on two lanes through a snowy, lit Christmas village at night: chase camera,
 sprung glass bars they bounce on, chrome rails for held notes, clock gate, big tree, light tunnel, train, aurora. Real Sketchfab models
 (CC-BY, engine/assets/themes/xmas, credits go into the description automatically: keep them).
+- **Worlds and trends** (Karthik, 23 Dec: "understand the current trend ... make videos which are relatable"): `engine/glassrun_worlds.py` has storm
+  (doomsday city), desert (two-moon dune planet), newyear (2027 skyline + fireworks on the beat); xmas is the village in glassrun.py. Which world and
+  song each day gets is in `engine/trend_calendar.json`; days without an entry use the evergreen lists. When a daily run finds fewer than 3 days of entries
+  left, web-search what is trending (film releases, holidays, sport, memes), and add entries using the existing worlds. Mood only: never film
+  characters, logos, footage or film music, and never a title that pretends to be official.
+- Test any world with `glassrun.py build --world W --song S --work X`, then render single frames before a full run.
 - Right marble = melody, left marble = accompaniment. EVERY sound is an impact. Songs are public domain (`SONGS` in glassrun.py); daily.py
   picks the one used longest ago. The track is a closed loop, exactly 20.0 s / 600 frames, so the Short loops with no cut.
 - ONE video per day (Buffer's cap is 1 post per 24 h): run daily.py with count 1.

@@ -15,16 +15,25 @@ def sleigh(seed):
     r = np.random.default_rng(seed); n = int(.22 * SR); t = np.arange(n) / SR; y = 0
     for f in r.uniform(4200, 9800, 26): y = y + r.uniform(.3, 1) * np.sin(2 * np.pi * f * t + r.uniform(0, 6)) * np.exp(-t / r.uniform(.02, .07))
     return .010 * y * np.minimum(1, t / .001)
+def pluck(m, g=1.):
+    f = hz(m); y = _modal(f, [(1, 1., .75), (2, .55, .42), (3, .30, .25), (4, .16, .16), (5.02, .09, .09)], 2.2, .001); return .36 * g * y
+def drum(f0, g=1., d=.34):
+    t = np.arange(int(SR * d * 2.2)) / SR; f = f0 * (1 + .9 * np.exp(-t / .022)); y = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / d); n = int(.02 * SR); y[:n] += .25 * np.random.default_rng(7).standard_normal(n) * np.exp(-np.arange(n) / (.004 * SR)); return .5 * g * y * np.minimum(1, t / .001)
 def soundtrack(plan):
     import glassrun as G
+    world = plan.get('world', 'xmas'); lead = pluck if world == 'desert' else glass
     T = plan['T']; N = round(T * SR); out = np.zeros((N, 2)); q = plan['song']['q']
     def add(t, y, pan, g=1.):          # circular: tails wrap to the start, so the loop has no click
         i = (int(round(t * SR)) + np.arange(len(y))) % N; a = (pan + 1) * np.pi / 4; np.add.at(out[:, 0], i, g * y * np.cos(a)); np.add.at(out[:, 1], i, g * y * np.sin(a))
     for j, (t, m, d) in enumerate(plan['song']['mel']):
-        strong = abs((t / q) % 2) < 1e-3; add(t + T0, glass(m, 1. if strong else .86), .28); add(t + T0, glass(m + 12, .16), .5)
-        if strong: add(t + T0, sleigh(j % 5), .1)
+        strong = abs((t / q) % 2) < 1e-3; add(t + T0, lead(m, 1. if strong else .86), .28); add(t + T0, glass(m + 12, .16), .5)
+        if world == 'storm': add(t + T0, marimba(m, .38), .2)
+        if strong and world in ('xmas', 'newyear'): add(t + T0, sleigh(j % 5), .1)
     for t, m, ch, d in plan['song']['acc']:
         add(t + T0, marimba(m), -.32)
+        if world == 'storm': add(t + T0, drum(58, .95, .42), -.1)
+        elif world == 'desert': add(t + T0, drum(92, .55, .20), -.1)
+        elif world == 'newyear': add(t + T0, drum(64, .55, .22), -.1)
         for x in ch[1:]: add(t + T0, marimba(x, .30), -.15)
     ev = G.lane_events(plan['song']); rng = np.random.default_rng(3); roll = np.zeros((N, 2))
     for k, pan in (('L', -.4), ('R', .4)):
@@ -42,6 +51,13 @@ def save(y, fn):
 
 # patterns copied from the most-viewed marble videos (YouTube search, 22 Dec 2026): 224M, 21M, 3.3M and 1.5M views
 TITLES = ['{SONG} Marble Music', '{song} - Marble Music #shorts', '2 Marbles Playing {song} in Harmony 🎵 #simulation #satisfying #shorts', '{song} - Marble Music #satisfying #christmas #music']
+COMPOSER = {'Jingle Bells': 'J. Pierpont, 1857', 'Ode to Joy': 'Beethoven', 'In the Hall of the Mountain King': 'Grieg', 'Für Elise': 'Beethoven'}
+_N = ' Original scene, not connected to any film: no film music, characters or footage.'
+WORLD_TEXT = dict(
+ xmas=dict(place='a snowy Christmas village', emoji='🎄', ask='Did you recognise the song? Comment below!', tags='#christmas #christmasmusic', note='', titles=None),
+ storm=dict(place='a city on its last day', emoji='🌩️', ask='Which marble would survive doomsday: green or orange? Comment below!', tags='#doomsday #apocalypse', note=_N, titles=['DOOMSDAY Marble Music 🌩️ {song}', 'Marble run at the end of the world 🌩️ {song} #satisfying #shorts']),
+ desert=dict(place='the dunes of a two-moon desert planet', emoji='🏜️', ask='Did you recognise the song? Comment below!', tags='#desert #scifi', note=_N, titles=['DESERT PLANET Marble Music 🏜️ {song}', '{song} - Marble Music in the dunes 🏜️ #satisfying #shorts']),
+ newyear=dict(place='a New Year skyline', emoji='🎆', ask='Where are you watching from? Wish everyone a happy new year below!', tags='#newyear #happynewyear #2027', note='', titles=['HAPPY NEW YEAR 2027 Marble Music 🎆', 'Happy New Year 2027 🎆 {song} - Marble Music #shorts']))
 def finish(img, handle, side):
     import cv2
     im = cv2.resize(img, (1080, 1920), interpolation=cv2.INTER_LANCZOS4)
@@ -62,8 +78,9 @@ def final(work, out, meta, frames='frames', title_idx=0):
     for f in range(n): p.stdin.write(finish(cv2.imread(os.path.join(work, frames, f'{f:04d}.png')), h, f < n // 2).tobytes())
     p.stdin.close(); assert p.wait() == 0; os.replace(tmp, out); ok = check(work, out); name = plan['song']['name']
     cr = '\n'.join(f"3D model: \"{m['name']}\" by {m['user']} ({m['license']}) {m['url']}" for m in plan['credits'])
-    d = f"Two glass marbles race through a snowy Christmas village and play {name} 🎄 Every note is a marble hitting a glass bar.\n\nDid you recognise the song? Comment below! New marble music every day, subscribe!\n\nMusic: {name} (traditional, public domain), arranged and performed by the marbles.\n{cr}\n\n#marblerun #marblemusic #satisfying #christmas #jinglebells #simulation #shorts"
-    if meta: json.dump(dict(mode='marble', engine='glassrun', song=name, songs=[name], fams=['glassrun'], instruments=['glass bells', 'marimba'], theme='christmas-village', title_idx=title_idx, title=TITLES[title_idx % len(TITLES)].format(song=name, SONG=name.upper()), description=d, duration=plan['T'], sync_ok=ok), open(meta, 'w'), indent=1, ensure_ascii=False)
+    w = plan.get('world', 'xmas'); W = WORLD_TEXT[w]; T_ = W['titles'] or TITLES
+    d = f"Two glass marbles race through {W['place']} and play {name} {W['emoji']} Every note is a marble hitting a glass bar.\n\n{W['ask']} New marble music every day, subscribe!\n\nMusic: {name} ({COMPOSER.get(name, 'traditional')}, public domain), arranged and performed by the marbles.{W['note']}\n{cr}\n\n#marblerun #marblemusic #satisfying {W['tags']} #simulation #shorts"
+    if meta: json.dump(dict(mode='marble', engine='glassrun', song=name, songs=[name], fams=['glassrun'], instruments=['glass bells', 'marimba'], theme=dict(xmas='christmas-village').get(w, w), title_idx=title_idx, title=T_[title_idx % len(T_)].format(song=name, SONG=name.upper()), description=d, duration=plan['T'], sync_ok=ok), open(meta, 'w'), indent=1, ensure_ascii=False)
     return ok
 def check(work, video):
     """measured on the finished file: is there a sound at every impact, and an impact at every sound?"""
