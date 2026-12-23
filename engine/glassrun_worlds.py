@@ -100,7 +100,7 @@ def particles(c, mats, n, up_, size, spread=6, shape=0, name='p'):
     from glassrun import MB
     H = 7.; NF = c.NF; per = n // len(mats)
     for mi, m in enumerate(mats):
-        a = c.rng.uniform(0, c.path.L, per); u = c.rng.uniform(-spread, spread, per); u = np.where(np.abs(u) < 1.3, np.sign(u) * (1.3 + np.abs(u)), u) if shape else u; p = c.path.P(a, u)   # confetti stays out of the camera's lane; z = c.rng.uniform(0, H, per); mb = MB()
+        a = c.rng.uniform(0, c.path.L, per); u = c.rng.uniform(-spread, spread, per); u = np.where(np.abs(u) < 1.3, np.sign(u) * (1.3 + np.abs(u)), u) if shape else u; p = c.path.P(a, u); z = c.rng.uniform(0, H, per); mb = MB()
         for o in (0, H):
             q = np.stack([p[:, 0], p[:, 1], z + o], 1)
             if shape == 0: mb.blobs(q, c.rng.uniform(*size, per), 0, 0)
