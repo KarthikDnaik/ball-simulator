@@ -76,7 +76,7 @@ def handle_img():
 def caption(txt):
     """white bold text with a black outline, as a (bgr, alpha) patch"""
     from PIL import Image, ImageDraw, ImageFont
-    f = ImageFont.truetype(os.path.join(HERE, 'assets', 'fonts', 'Anton-Regular.ttf'), 84); b = ImageDraw.Draw(Image.new('L', (9, 9))).textbbox((0, 0), txt, font=f, stroke_width=8); w, h = b[2] - b[0] + 8, b[3] - b[1] + 8
+    f = ImageFont.truetype(os.path.join(HERE, 'assets', 'fonts', 'Anton-Regular.ttf'), 70); b = ImageDraw.Draw(Image.new('L', (9, 9))).textbbox((0, 0), txt, font=f, stroke_width=8); w, h = b[2] - b[0] + 8, b[3] - b[1] + 8
     im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); ImageDraw.Draw(im).text((4 - b[0], 4 - b[1]), txt, font=f, fill=(255, 255, 255, 255), stroke_width=8, stroke_fill=(0, 0, 0, 255)); a = np.array(im); return a[..., :3][..., ::-1].astype(np.float32), a[..., 3:].astype(np.float32) / 255
 def final(work, out, meta, frames='frames', title_idx=0):
     import cv2
