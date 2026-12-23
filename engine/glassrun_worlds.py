@@ -158,7 +158,7 @@ def storm(d):
     fl = MB(); pr = [(.0, 0.), (.30, .05), (.42, .35), (.36, .9), (.24, 1.4), (.10, 1.8), (.0, 2.05)]; fl.lathe(pr, (0, 0, 0), 0, 18); fo = fl.obj('flame', [fire]); FL = fo.data; bpy.data.objects.remove(fo)
     def flame(p, k, light=0.): o = bpy.data.objects.new('fl', FL); o.location = tuple(p); o.scale = (k * rng.uniform(.8, 1.1), k * rng.uniform(.8, 1.1), k * rng.uniform(.9, 1.4)); o.rotation_euler = (0, 0, rng.uniform(0, 6)); c.sc.collection.objects.link(o); (c.light((p[0], p[1], p[2] + .9 * k), light, (1, .36, .08), .4) if light else None)
     # ---- DOOMSDAY gate, then a board for every number of the countdown
-    fnt = next(os.path.join(dd, n) for dd, _, ns in os.walk(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets', 'fonts')) for n in ns if 'Anton' in n); FB = bpy.data.fonts.load(fnt); digit = c.mat('digit', (.35, .0, .0), 0, .6, (1, .035, .0), .85); digit2 = c.mat('digit2', (1, .8, .5), 0, .4, (1, .66, .16), 1.0); board = c.mat('board', (.010, .009, .009), .2, .45); hz = c.mat('hazard', (.9, .48, .02), 0, .5)
+    fnt = next(os.path.join(dd, n) for dd, _, ns in os.walk(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets', 'fonts')) for n in ns if 'Anton' in n); FB = bpy.data.fonts.load(fnt); digit = c.mat('digit', (.35, .0, .0), 0, .6, (1, .035, .0), .85); digit2 = c.mat('digit2', (.25, .15, .03), 0, .7, (1, .66, .16), 1.0); board = c.mat('board', (.004, .004, .004), 0, .8); hz = c.mat('hazard', (.9, .48, .02), 0, .5)
     def gate(txt, x, w, h, z, m):
         p, t, l = c.frame_at(x); a = math.atan2(t[1], t[0]); R = np.array([[t[0], t[1], 0], [l[0], l[1], 0], [0, 0, 1.]]); bb = MB(); ce = p + up * (z + h / 2)
         bb.box(ce + t * .10, (.16, w, h), 0, ax=R)
@@ -234,18 +234,19 @@ def storm(d):
     v /= np.linalg.norm(v, axis=1, keepdims=True); r = 1 + .16 * fbm(v[:, 0] * 1.6 + 9 + v[:, 2], v[:, 1] * 1.6 + 5 - v[:, 2] * .8, rng, 6)
     for _ in range(38): g = rng.normal(size=3); g /= np.linalg.norm(g); w = rng.uniform(.10, .36); q = np.linalg.norm(v - g, axis=1) / w; r += w * .22 * (np.clip(q, 0, 1) ** 2 - 1) * (q < 1) + w * .07 * np.exp(-((q - 1.05) / .16) ** 2)
     ab = MB(); ab.add(v * r[:, None], f, 0); am = c.mat('asteroid', (.085, .066, .058), 0, .95, var=.45, bscale=1., bump=1.); cracks(am, 2.6, (1, .46, .05), .055, 1.25, 'Object'); ast = ab.obj('asteroid', [am])
-    soft = _fx_mat('tailm', 1., 0, 3.2); ha = MB(); ha.blobs((0, 0, 0), 1., 0, 3 if 3 in ICO else 2); glow = _fx_mat('halo', 1., 0, 2.2); halo = ha.obj('halo', [glow]); halo.color = (1, .26, .02, .9); RA = 8.; aim = []
-    tail = []
-    for j in range(4):
-        tm = MB(); n_ = 12; x = np.linspace(0, 1, n_); tm.tube(np.c_[0 * x, 0 * x, x * (3.4 - .45 * j)], (1.02 - .13 * j) * (1 - x) ** .8 + .004, 0, 20, cap=False); o = tm.obj('tail', [soft]); o.color = (1, (.14, .20, .26, .32)[j], .02, (.30, .30, .30, .30)[j]); tail.append(o)
+    # comet glow: one soft painted card behind the rock, always facing the camera (x = tail direction, in rock radii)
+    RA = 8.; gh, gw_ = 384, 576; gy, gx = np.meshgrid(np.linspace(-3, 3, gh), np.linspace(-3, 6, gw_), indexing='ij'); rr = np.hypot(gx, gy); wd = np.clip(1.05 - gx * .13, .1, None); st = .75 + .5 * fbm(gx * .35 + 5, gy * 2.6 + 9, rng, 4)
+    I1 = np.exp(-np.clip(rr - .95, 0, None) / .42); I2 = np.exp(-1.6 * (gy / wd) ** 2) * np.clip(1 - gx / 5.6, 0, 1) ** 1.6 * np.clip(gx + .4, 0, 1) * st; ed = np.clip((3 - abs(gy)) / 1.2, 0, 1) * np.clip((gx + 3) / 1.2, 0, 1) * np.clip((6 - gx) / 1.2, 0, 1); I_ = np.clip(I1 + .8 * I2, 0, 1.2) * ed
+    px = np.stack([1.15 * I_, .52 * I_ ** 1.7, .10 * I_ ** 3.2, np.ones_like(I_)], -1).astype(np.float32); gi = bpy.data.images.new('comet', gw_, gh, float_buffer=True); gi.colorspace_settings.name = 'Linear Rec.709'; gi.pixels.foreach_set(px.ravel()); gi.filepath_raw = os.path.join(c.work, 'comet.exr'); gi.file_format = 'OPEN_EXR'; gi.save()
+    gm = bpy.data.materials.new('comet'); gm.use_nodes = True; nt = gm.node_tree; nt.nodes.clear(); N = nt.nodes.new; K = nt.links.new; O = N('ShaderNodeOutputMaterial'); em = N('ShaderNodeEmission'); tr = N('ShaderNodeBsdfTransparent'); ad = N('ShaderNodeAddShader'); ti = N('ShaderNodeTexImage'); ti.image = gi; ti.extension = 'CLIP'; tc = N('ShaderNodeTexCoord'); K(tc.outputs['UV'], ti.inputs[0]); K(ti.outputs[0], em.inputs[0]); K(em.outputs[0], ad.inputs[0]); K(tr.outputs[0], ad.inputs[1]); K(ad.outputs[0], O.inputs[0]); gm.cycles.emission_sampling = 'NONE'
+    me = bpy.data.meshes.new('card'); me.from_pydata([(-3, -3, 0), (6, -3, 0), (6, 3, 0), (-3, 3, 0)], [], [(0, 1, 2, 3)]); uv = me.uv_layers.new(); [setattr(uv.data[i], 'uv', q) for i, q in enumerate(((0, 0), (1, 0), (1, 1), (0, 1)))]; me.materials.append(gm); card = bpy.data.objects.new('comet', me); c.sc.collection.objects.link(card); card.rotation_mode = 'QUATERNION'; card.scale = (RA,) * 3
     tE = c.song['dum'][-1] + .35; l = bpy.data.lights.new('astl', 'POINT'); l.color = (1, .42, .14); l.shadow_soft_size = 3; al = bpy.data.objects.new('astl', l); c.sc.collection.objects.link(al)
     for fr in range(-2, NF + 3, 2):
         t = fr / 30; s = V * t; k = np.clip(t / tE, 0, 1.05); D = 78 * (1 - k) ** .8 + 15 if k < 1 else 15.; elv = math.radians(12.5 - 3.5 * k); az = hd(s) - math.radians(8.5 * (1 - k) + 1.5); cp = path.P(s - 3.2, 0, 1.78); dv = np.array([math.cos(az) * math.cos(elv), math.sin(az) * math.cos(elv), math.sin(elv)]); p = cp + dv * D
-        ast.location = p; ast.scale = (RA,) * 3; ast.rotation_euler = (.25 * t, .13 * t, az + .1 * t); halo.location = p + dv * RA * 1.2; halo.scale = (RA * 1.95,) * 3
-        sd = np.array([-math.sin(az), math.cos(az), 0]); td = up * .8 - sd * .75 + dv * .55; Q = Vector(td).to_track_quat('Z', 'Y').to_euler()
-        for o in (ast, halo): o.keyframe_insert('location', frame=fr); o.keyframe_insert('scale', frame=fr)
+        ast.location = p; ast.scale = (RA,) * 3; ast.rotation_euler = (.25 * t, .13 * t, az + .1 * t)
+        sd = np.array([-math.sin(az), math.cos(az), 0]); td = up * .8 - sd * .75 + dv * .55; from mathutils import Matrix; ex = td - dv * (td @ dv); ex = ex / np.linalg.norm(ex); ez = -dv; ey = np.cross(ez, ex); card.location = p + dv * RA * 1.25; card.rotation_quaternion = Matrix(np.stack([ex, ey, ez], 1).tolist()).to_quaternion(); card.keyframe_insert('location', frame=fr); card.keyframe_insert('rotation_quaternion', frame=fr)
+        for o in (ast,): o.keyframe_insert('location', frame=fr); o.keyframe_insert('scale', frame=fr)
         ast.keyframe_insert('rotation_euler', frame=fr)
-        for o in tail: o.location = p + dv * RA * .5; o.scale = (RA,) * 3; o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = Vector(td).to_track_quat('Z', 'Y'); o.keyframe_insert('location', frame=fr); o.keyframe_insert('scale', frame=fr); o.keyframe_insert('rotation_quaternion', frame=fr)
         al.location = cp + dv * max(D - RA - 3, 5); l.energy = 60 + 900 * k ** 2; al.keyframe_insert('location', frame=fr); l.keyframe_insert('energy', frame=fr)
     # ---- a meteor strikes on every big note
     fx = _fx_mat('blast', 1.8, 2.2, 1.2); fg = _fx_mat('blastglow', 2.2, 0, 1.8); mt = MB(); mt.blobs((0, 0, 0), .30, 0, 2, rng, .15); 
