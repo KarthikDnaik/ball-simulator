@@ -131,6 +131,61 @@
    "faces": 53502,
    "file": "52df21b7acba42b5b9ba97d2f228210a.glb",
    "role": "sleigh"
+  },
+  {
+   "uid": "322b5180a29c4513a5ee6a3e3bf0cf78",
+   "name": "Santa Salsa Dancing 2",
+   "user": "deveesreemurugan",
+   "username": "deveesreemurugan",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/santa-salsa-dancing-2-322b5180a29c4513a5ee6a3e3bf0cf78",
+   "faces": 10818,
+   "file": "322b5180a29c4513a5ee6a3e3bf0cf78.glb",
+   "role": "santa"
+  },
+  {
+   "uid": "9589ccefe735448f924ddbfef36e1d65",
+   "name": "Christmas Elf",
+   "user": "Horton",
+   "username": "Horton",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/christmas-elf-9589ccefe735448f924ddbfef36e1d65",
+   "faces": 49710,
+   "file": "9589ccefe735448f924ddbfef36e1d65.glb",
+   "role": "elf"
+  },
+  {
+   "uid": "bb182cd70cd244b291ba0e3020f132ce",
+   "name": "Nutcracker",
+   "user": "Julia Lemke",
+   "username": "julialemke",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/nutcracker-bb182cd70cd244b291ba0e3020f132ce",
+   "faces": 9876,
+   "file": "bb182cd70cd244b291ba0e3020f132ce.glb",
+   "role": "nutc"
+  },
+  {
+   "uid": "73e47e8d858f4d5992508da5987951b2",
+   "name": "Santa Hat",
+   "user": "3d-Pauer",
+   "username": "3d-Pauer",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/santa-hat-73e47e8d858f4d5992508da5987951b2",
+   "faces": 7248,
+   "file": "73e47e8d858f4d5992508da5987951b2.glb",
+   "role": "hat"
+  },
+  {
+   "uid": "b4dcf459298b43f19ccef6a999ca88ac",
+   "name": "Christmas elf",
+   "user": "Kwin Heikoop",
+   "username": "kwinheikoop",
+   "license": "CC Attribution",
+   "url": "https://sketchfab.com/3d-models/christmas-elf-b4dcf459298b43f19ccef6a999ca88ac",
+   "faces": 22852,
+   "file": "b4dcf459298b43f19ccef6a999ca88ac.glb",
+   "role": "elf2"
   }
  ],
  "paintings": []

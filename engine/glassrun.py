@@ -414,7 +414,7 @@ def build(work, seed=1, song_name='Jingle Bells', world='xmas'):
             for A, B in ((A1, A2), (A2, A1), (-A1, A2), (-A2, A1)): mbx.blobs([p + A * (w / 2 + .1) + B * w * x + up * (H * .68 - .14 - .22 * math.sin((x + .5) * np.pi * 2) ** 2) for x in np.linspace(-.5, .5, 12)], .04, BU, 1)
         p = path.P(s0 + .5, -4.0); occ.append((p[0], p[1], 1.6)); tower(p, math.atan2(t[1], t[0]), 7.2, 2.0, cg)
         p = path.P(s0 + 1.2, 4.9); occ.append((p[0], p[1], 1.5)); tower(p, math.atan2(t[1], t[0]), 5.6, 1.7, cg)
-        cg.obj('clock', MATS); light(path.P(s0 - 2, 0, 3.2), 160); light(path.P(s0 + 2, -1.6, 1.2), 90)
+        cg.obj('clock', MATS); light(path.P(s0 - 6, 0, 3.0), 110); light(path.P(s0 - 1.1, 0, 1.7), 60); light(path.P(s0 + 2, -1.6, 1.2), 90)
         for q, hh in ((-1, .9), (-1, 1.6)): put('bell', path.P(s0 - .55, q * 2.75, hh), .75, math.atan2(t[1], t[0]) + 1.57)
 
         def tree(H, lv, br, lights=True, sub=1, snowy=.8, cs=.052):
@@ -560,6 +560,7 @@ def build(work, seed=1, song_name='Jingle Bells', world='xmas'):
                 else: o = inst(HM[ih % 4], (p[0], p[1], z), 1.12 + rng.uniform(-.06, .12), fc)
                 if ih % 2 == 0: f = p + (path.P(x + q * .8) - p) * .45; light((f[0], f[1], 1.7), 45)
                 ih += 1
+        gw.xmas_cast(dict(locals()))
         # ---- lamps, decorated trees, characters close to the track
         for i, x in enumerate(np.arange(2., path.L, 4.6)):
             q = 1 if i % 2 else -1; p = path.P(x, q * 2.35, 0)
@@ -637,7 +638,7 @@ def build(work, seed=1, song_name='Jingle Bells', world='xmas'):
     c.use_fast_gi = True; c.fast_gi_method = 'REPLACE'; c.ao_bounces_render = 1; c.max_bounces = 5; c.diffuse_bounces = 1; c.glossy_bounces = 2; c.transmission_bounces = 4; c.transparent_max_bounces = 160; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 3; c.sample_clamp_direct = 12; c.use_light_tree = True; c.seed = 7
     sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = .30; sc.render.use_persistent_data = True
     sc.view_settings.view_transform = 'Khronos PBR Neutral'; sc.view_settings.look = 'None'; sc.view_settings.exposure = LK['exp']
-    json.dump(dict(engine='glassrun', whiteout=int((song['dum'][-1] + .35) * FPS) if world == 'storm' else None, captions=[(6, 84, 'ONE OF THEM DID THIS... WHO?'), (150, 235, 'HOW MANY DUCKS?')] if world == 'storm' else [], world=world, song=song, T=T, nfr=NF, seed=seed, credits=used, hits=sorted([(t, k) for k in ev for t, _ in ev[k]])), open(os.path.join(work, 'plan.json'), 'w'))
+    json.dump(dict(engine='glassrun', whiteout=int((song['dum'][-1] + .35) * FPS) if world == 'storm' else None, captions=[(6, 84, 'ONE OF THEM DID THIS... WHO?'), (150, 235, 'HOW MANY DUCKS?')] if world == 'storm' else [(6, 90, 'SOMEONE STOLE A GIFT... WHO?'), (120, 205, 'HOW MANY DUCKS?')] if world == 'xmas' else [], world=world, song=song, T=T, nfr=NF, seed=seed, credits=used, hits=sorted([(t, k) for k in ev for t, _ in ev[k]])), open(os.path.join(work, 'plan.json'), 'w'))
     bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(work, 'scene.blend'), compress=True)
     print('built', NF, 'frames', len(bpy.data.objects), 'objects', sum(len(m.polygons) for m in bpy.data.meshes), 'faces; houses', ih)
 

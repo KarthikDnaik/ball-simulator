@@ -58,7 +58,7 @@ TITLES = ['{SONG} Marble Music', '{song} - Marble Music #shorts', '2 Marbles Pla
 COMPOSER = {'Ride of the Valkyries': 'Wagner, 1856', "Beethoven's 5th Symphony": 'Beethoven, 1808', 'Jingle Bells': 'J. Pierpont, 1857', 'Ode to Joy': 'Beethoven', 'In the Hall of the Mountain King': 'Grieg', 'Für Elise': 'Beethoven'}
 _N = ' Original scene, not connected to any film: no film music, characters or footage.'
 WORLD_TEXT = dict(
- xmas=dict(place='a snowy Christmas village', emoji='🎄', ask='Did you recognise the song? Comment below!', tags='#christmas #christmasmusic', note='', titles=None),
+ xmas=dict(place='a snowy Christmas village', emoji='🎄', ask='One of the characters stole a Christmas present. Who is SUS? 👀 And how many ducks did you find? Comment below!', tags='#christmas #merrychristmas #sus', note='', titles=None),
  storm=dict(place='doomsday with a whole hero team watching', emoji='☄️', ask='One of the characters on the sign caused this. Who is SUS? 👀 And how many ducks did you find? Comment below!', tags='#doomsday #superhero #sus', note=_N, titles=['DOOMSDAY Marble Music ☄️ {song}', '{song} - Marble Music ☄️ DOOMSDAY #satisfying #shorts']),
  desert=dict(place='the dunes of a two-moon desert planet', emoji='🏜️', ask='Did you recognise the song? Comment below!', tags='#desert #scifi', note=_N, titles=['DESERT PLANET Marble Music 🏜️ {song}', '{song} - Marble Music in the dunes 🏜️ #satisfying #shorts']),
  newyear=dict(place='a New Year skyline', emoji='🎆', ask='Where are you watching from? Wish everyone a happy new year below!', tags='#newyear #happynewyear #2027', note='', titles=['HAPPY NEW YEAR 2027 Marble Music 🎆', 'Happy New Year 2027 🎆 {song} - Marble Music #shorts']))

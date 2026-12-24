@@ -147,11 +147,12 @@ def _flame_mat(c):
     return m
 class Cast:
     """real character models that keep their own animation (looped); every use is an instance"""
-    def __init__(s, c):
-        import json; s.c = c; s.dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets', 'themes', 'storm'); s.cr = {m['role']: m for m in json.load(open(os.path.join(s.dir, 'credits.json')))['models']}; s.lib = {}
+    def __init__(s, c, themes=('storm',)):
+        import json; s.c = c; s.dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets', 'themes'); s.cr = {}; s.lib = {}
+        for th in themes: s.cr.update({m['role']: dict(m, _p=os.path.join(s.dir, th, m['file'])) for m in json.load(open(os.path.join(s.dir, th, 'credits.json')))['models']})
     def load(s, role):
         if role in s.lib: return s.lib[role]
-        import bpy; from mathutils import Vector; sc = s.c.sc; m = s.cr[role]; bf = set(bpy.data.objects); ba = set(bpy.data.actions); bpy.ops.import_scene.gltf(filepath=os.path.join(s.dir, m['file'])); new = [o for o in bpy.data.objects if o not in bf]
+        import bpy; from mathutils import Vector; sc = s.c.sc; m = s.cr[role]; bf = set(bpy.data.objects); ba = set(bpy.data.actions); bpy.ops.import_scene.gltf(filepath=m['_p']); new = [o for o in bpy.data.objects if o not in bf]
         for ac in set(bpy.data.actions) - ba:
             for l in ac.layers:
                 for st in l.strips:
@@ -174,6 +175,28 @@ class Cast:
         if bob:
             for f in range(0, s.c.NF + 5, 5): t = f / 30; o.location = (p[0], p[1], p[2] + bob * abs(math.sin(2 * math.pi * 1.2 * t + ph))); o.rotation_euler = (0, 0, face + .16 * math.sin(2 * math.pi * .6 * t + ph)); o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_euler', frame=f)
         return o
+def xmas_cast(d):
+    """Christmas characters: a team on the MERRY CHRISTMAS sign, one on every ledge beside the track; the elf sits on a present; five ducks in Santa hats"""
+    c = C(d); import bpy; from mathutils import Vector; from glassrun import MB; path = c.path; up = c.up; K = Cast(c, ('storm', 'xmas')); red = c.mat('sgn', (.30, .008, .012), 0, .95); gold = c.gold; txt = c.mat('sgt', (.4, .3, .12), 0, .5, (1, .74, .30), 1.1); GO, BR = c.GO, c.BR; bulbm = c.mat('sgb', (1, .8, .5), 0, .5, (1, .72, .34), 2.2); snw = c.mat('sgs', (.85, .90, 1), 0, .8)
+    TURN = dict(duck=-.5)
+    def char(role, x, u, z, h, ph=0.):
+        p, t, l = c.frame_at(x); a = math.atan2(t[1], t[0]) - np.pi / 2; q = p + l * u + up * z; duck = role == 'duck'; o = K.put(role, q, h, a + TURN.get(role, 0.), 0., ph)
+        if duck: e = K.put('hat', q + up * h * .80 - t * h * .10 + l * h * .06, h * .46, a - .5); e.rotation_euler = (0, 0, a - .5)
+        return q, t, l
+    # sign
+    x0, w, h, z = 9.0, 4.5, 1.25, 2.15; p, t, l = c.frame_at(x0); a = math.atan2(t[1], t[0]); X = np.array([[t[0], t[1], 0], [l[0], l[1], 0], [0, 0, 1.]]); ce = p + up * (z + h / 2); bb = MB(); bb.box(ce + t * .1, (.16, w, h), 0, ax=X)
+    for zz in (z, z + h): bb.box(p + up * zz + t * .08, (.24, w + .16, .10), 1, ax=X)
+    bb.box(p + up * (z + h + .09) + t * .08, (.30, w + .24, .09), 3, ax=X)
+    for q in (1, -1): bb.box(ce + l * q * w / 2 + t * .08, (.24, .10, h + .1), 1, ax=X); g = p + l * q * (w / 2 + .12); bb.tube([g + up * (z + h), g - up * (p[2] + .3)], .10, 1, 8); c.occ.append((g[0], g[1], .4))
+    n = 26; bb.blobs(np.array([p + l * ((i + .5) / n - .5) * w + up * zz - t * .07 for i in range(n) for zz in (z, z + h)]), .045, 2, 1); bb.obj('sign', [red, gold, bulbm, snw])
+    fnt = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets', 'fonts', 'Anton-Regular.ttf'); cu = bpy.data.curves.new('mc', 'FONT'); cu.body = 'MERRY CHRISTMAS'; cu.font = bpy.data.fonts.load(fnt); cu.align_x = 'CENTER'; cu.extrude = .03; o = bpy.data.objects.new('mc', cu); c.sc.collection.objects.link(o); bpy.context.view_layer.update(); k = min((w - .35) / o.dimensions.x, (h - .30) / o.dimensions.y); cu.materials.append(txt); v = [Vector(q) for q in o.bound_box]; ym = (min(q.y for q in v) + max(q.y for q in v)) / 2; o.scale = (k,) * 3; o.rotation_euler = (np.pi / 2, 0, a - np.pi / 2); o.location = ce - up * ym * k - t * .02
+    for i, (r, u, hh) in enumerate((('nutc', 1.75, 1.45), ('elf', .90, 1.15), ('santa', 0., 1.55), ('elf2', -.88, 1.35), ('duck', -1.70, .85))): char(r, x0, u, z + h + .13, hh, i)
+    for q in (1.3, -1.3): c.light(p - t * 2.2 + up * 4.6 + l * q, 42, (1, .88, .72), .5)
+    # ledges beside the track
+    lb = MB()
+    for i, (x, r, hh) in enumerate(((18.2, 'nutc', 1.5), (27.3, 'duck', .95), (36.5, 'santa', 1.6), (59.5, 'elf2', 1.45), (68.7, 'duck', .95), (73.3, 'monkey', 1.5), (78., 'elf', 1.25), (82.5, 'duck', .95), (91.7, 'santa', 1.6), (96.3, 'duck', .95))):
+        sd = 1 if i % 2 else -1; q, t, l = char(r, x, sd * 1.72, 1.55, hh, i); a = math.atan2(t[1], t[0]); lb.box(q - up * .06, (.95, 1.05, .10), 3, a); lb.box(q - up * .14, (1.0, 1.10, .10), 1, a); g = path.P(x, sd * 1.72, 0); lb.tube([q - up * .1, g], .085, 1, 8); lb.blobs(np.array([q - up * .14 - t * .52 + l * e for e in np.linspace(-.5, .5, 7)]), .04, 2, 1); c.light(q - t * 1.7 + up * 1.1, 55, (1, .90, .76), .4)
+    lb.obj('ledges', [red, gold, bulbm, snw])
 def storm_cast(c, K, mb, stone, BR, GO):
     """an original hero team on the sign, one suspicious character on every number, a reaper that comes closer, five ducks to find"""
     import bpy; from glassrun import MB; path = c.path; up = c.up; rng = c.rng
