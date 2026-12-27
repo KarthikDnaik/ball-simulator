@@ -61,7 +61,7 @@ WORLD_TEXT = dict(
  xmas=dict(place='a snowy Christmas village', emoji='🎄', ask='One of the characters stole a Christmas present. Who is SUS? 👀 And how many ducks did you find? Comment below!', tags='#christmas #merrychristmas #sus', note='', titles=None),
  storm=dict(place='doomsday with a whole hero team watching', emoji='☄️', ask='One of the characters on the sign caused this. Who is SUS? 👀 And how many ducks did you find? Comment below!', tags='#doomsday #superhero #sus', note=_N, titles=['DOOMSDAY Marble Music ☄️ {song}', '{song} - Marble Music ☄️ DOOMSDAY #satisfying #shorts']),
  desert=dict(place='the dunes of a two-moon desert planet', emoji='🏜️', ask='Did you recognise the song? Comment below!', tags='#desert #scifi', note=_N, titles=['DESERT PLANET Marble Music 🏜️ {song}', '{song} - Marble Music in the dunes 🏜️ #satisfying #shorts']),
- newyear=dict(place='a New Year skyline', emoji='🎆', ask='Where are you watching from? Wish everyone a happy new year below!', tags='#newyear #happynewyear #2027', note='', titles=['HAPPY NEW YEAR 2027 Marble Music 🎆', 'Happy New Year 2027 🎆 {song} - Marble Music #shorts']))
+ newyear=dict(place='a New Year skyline', emoji='🎆', ask='One of the party guests is a time traveller from the future. Who is SUS? 👀 And how many ducks did you find? Comment below!', tags='#newyear #happynewyear #sus', note='', titles=['HAPPY NEW YEAR 2027 Marble Music 🎆', 'Happy New Year 2027 🎆 {song} - Marble Music #shorts']))
 def finish(img, handle, side):
     import cv2
     im = cv2.resize(img, (1080, 1920), interpolation=cv2.INTER_LANCZOS4)

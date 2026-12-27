@@ -18,34 +18,34 @@
    "song": "Ode to Joy"
   },
   "2026-12-28": {
-   "world": "desert",
-   "song": "In the Hall of the Mountain King"
+   "world": "newyear",
+   "song": "Auld Lang Syne"
   },
   "2026-12-29": {
    "world": "newyear",
-   "song": "Auld Lang Syne"
+   "song": "Ode to Joy"
   },
   "2026-12-30": {
    "world": "newyear",
-   "song": "Ode to Joy"
+   "song": "Auld Lang Syne"
   },
   "2026-12-31": {
    "world": "newyear",
-   "song": "Auld Lang Syne"
+   "song": "Ode to Joy"
   },
   "2027-01-01": {
    "world": "newyear",
-   "song": "Ode to Joy"
+   "song": "Auld Lang Syne"
   }
  },
  "evergreen_worlds": [
-  "storm",
-  "desert"
+  "storm"
  ],
  "evergreen_songs": [
   "In the Hall of the Mountain King",
   "Für Elise",
   "Ode to Joy"
  ],
- "rule": "Karthik, 23 Dec: a trend video must be recognisable in the FIRST SECOND with the sound off (big readable word, real landmarks, a story such as a countdown), and the song must fit the theme. A moody backdrop is not enough."
+ "rule": "Karthik, 23 Dec: a trend video must be recognisable in the FIRST SECOND with the sound off (big readable word, real landmarks, a story such as a countdown), and the song must fit the theme. A moody backdrop is not enough.",
+ "evergreen_note": "desert has no story or cast yet (27 Dec): rebuild it before using it again"
 }

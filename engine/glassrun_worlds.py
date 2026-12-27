@@ -197,6 +197,21 @@ def xmas_cast(d):
     for i, (x, r, hh) in enumerate(((18.2, 'nutc', 1.5), (27.3, 'duck', .95), (36.5, 'santa', 1.6), (59.5, 'elf2', 1.45), (68.7, 'duck', .95), (73.3, 'monkey', 1.5), (78., 'elf', 1.25), (82.5, 'duck', .95), (91.7, 'santa', 1.6), (96.3, 'duck', .95))):
         sd = 1 if i % 2 else -1; q, t, l = char(r, x, sd * 1.72, 1.55, hh, i); a = math.atan2(t[1], t[0]); lb.box(q - up * .06, (.95, 1.05, .10), 3, a); lb.box(q - up * .14, (1.0, 1.10, .10), 1, a); g = path.P(x, sd * 1.72, 0); lb.tube([q - up * .1, g], .085, 1, 8); lb.blobs(np.array([q - up * .14 - t * .52 + l * e for e in np.linspace(-.5, .5, 7)]), .04, 2, 1); c.light(q - t * 1.7 + up * 1.1, 55, (1, .90, .76), .4)
     lb.obj('ledges', [red, gold, bulbm, snw])
+def newyear_cast(c, neon):
+    """party guests on the 2027 sign and on neon ledges beside the track; five ducks in party hats"""
+    from glassrun import MB; path = c.path; up = c.up; K = Cast(c, ('storm',)); hatm = c.mat('phat', (1, .10, .45), 0, .5, (1, .10, .45), .5); dot = c.mat('phatd', (1, .85, .3), 0, .4, (1, .8, .3), 1.2); dark = c.mat('ledge', (.02, .015, .04), .3, .4); TURN = dict(duck=-.5)
+    def char(role, x, u, z, h):
+        p, t, l = c.frame_at(x); a = math.atan2(t[1], t[0]) - np.pi / 2; q = p + l * u + up * z; K.put(role, q, h, a + TURN.get(role, 0.))
+        if role == 'duck': o_ = q + up * h * .93 - t * h * .10 + l * h * .06; m = MB(); m.lathe([(h * .19, 0), (h * .02, h * .52), (0, h * .53)], o_, 0, 18); m.lathe([(h * .20, -.01), (h * .22, h * .03), (h * .19, h * .06)], o_, 1, 18); m.blobs(o_ + up * h * .55, h * .06, 1, 1); m.obj('phat', [hatm, dot])
+        return q, t, l
+    p, t, l = c.frame_at(11.)
+    import bpy; bpy.context.view_layer.update(); o = bpy.data.objects['2027']; top = o.dimensions.y + 2.45 + .34
+    for r, u, h in (('astro', 1.85, 1.35), ('biped', .92, 1.35), ('monkey', .02, 1.30), ('strongk', -.88, 1.30), ('duck', -1.80, .85)): char(r, 11., u, top, h)
+    for q in (1.2, -1.2): c.light(p - t * 2.2 + up * (top + 1.0) + l * q, 210, (1, .94, .88), .5)
+    lb = MB()
+    for i, (x, r, h) in enumerate(((18.5, 'monkey', 1.5), (27., 'duck', .95), (35.5, 'zombie', 1.55), (58., 'alien', 1.5), (70., 'duck', .95), (76.5, 'strongk', 1.5), (83., 'duck', .95), (90., 'astro', 1.5), (96.5, 'duck', .95))):
+        sd = 1 if i % 2 else -1; q, t, l = char(r, x, sd * 1.72, 1.55, h); a = math.atan2(t[1], t[0]); lb.box(q - up * .07, (.95, 1.05, .12), 0, a); lb.box(q - up * .07, (1.02, 1.12, .045), 1 + i % 5, a); lb.tube([q - up * .1, path.P(x, sd * 1.72, 0) * [1, 1, 0] - up * .3], .085, 6, 8); c.light(q - t * 1.7 + up * 1.1, 55 if r == 'duck' else 230, (1, .94, .88), .4)
+    lb.obj('ledges', [dark] + list(neon) + [c.gold])
 def storm_cast(c, K, mb, stone, BR, GO):
     """an original hero team on the sign, one suspicious character on every number, a reaper that comes closer, five ducks to find"""
     import bpy; from glassrun import MB; path = c.path; up = c.up; rng = c.rng
@@ -434,6 +449,7 @@ def newyear(d):
         mb.tube([path.P(x, width / 2, z - .15), path.P(x, -width / 2, z - .15)], .08, GO, 8); a = np.linspace(-width / 2, width / 2, int(width / .22)); mb.blobs(path.P(x - .1 + 0 * a, a, z - .15), .05, BU, 1); mb.blobs(path.P(x - .1 + 0 * a, a, z + H + .28), .05, BU, 1); mb.tube([path.P(x, width / 2, z + H + .28), path.P(x, -width / 2, z + H + .28)], .05, GO, 8); c.light(path.P(x - 1.6, 0, z + .6), 120, (1, .66, .3))
         for q in (1, -1): r_ = path.P(x, q * width / 2, 0); c.occ.append((r_[0], r_[1], .5))
     sign('2027', 11., 4.8, 2.45, face_m); sign('HAPPY NEW YEAR', 64., 7.4, 2.5, neon[0])
+    newyear_cast(c, neon)
     # skyline
     fac = [window_mat(c, f'city{i}', cc, (.02, .02, .035), lit, 1.35, sx, sz) for i, (cc, lit, sx, sz) in enumerate((((( 1, .62, .25), (1, .80, .5), (.45, .7, 1)), .5, 2.2, 2.2), (((.35, .65, 1), (.8, .9, 1)), .42, 1.6, 2.6), (((1, .42, .75), (1, .7, .35), (.5, .4, 1)), .5, 2.6, 1.8), (((1, .72, .36),), .6, 3.0, 2.4)))]; T_ = []
     for k in range(10):
@@ -477,7 +493,9 @@ def newyear(d):
         o = fb.obj('burst', [fm]); FM.append(o.data); bpy.data.objects.remove(o)
     cols = ((1, .55, .15), (1, .15, .45), (.20, .60, 1), (.30, 1, .45), (.75, .30, 1), (1, .85, .5)); q = c.song['q']; bl = c.song['T'] / 32; V = 5.
     for i in range(32):
-        t0 = .35 + i * bl; s_ = V * (t0 + .55); p = path.P(s_ - 3.2, 0, 1.78); hv = path.P(s_ + .9) - path.P(s_ - 3.2); h = math.atan2(hv[1], hv[0]) + (-1) ** i * rng.uniform(.06, .34); e = math.radians(rng.uniform(15, 31)); dist = rng.uniform(24, 34); pos = p + dist * np.array([math.cos(h) * math.cos(e), math.sin(h) * math.cos(e), math.sin(e)]); R0 = dist * rng.uniform(.13, .24); col = cols[int(rng.integers(6))]
+        t0 = .35 + i * bl; s_ = V * (t0 + .55); p = path.P(s_ - 3.2, 0, 1.78); hv = path.P(s_ + .9) - path.P(s_ - 3.2); h = math.atan2(hv[1], hv[0]) + (-1) ** i * rng.uniform(.06, .34); e = math.radians(rng.uniform(15, 31)); dist = rng.uniform(24, 34); pos = p + dist * np.array([math.cos(h) * math.cos(e), math.sin(h) * math.cos(e), math.sin(e)]); R0 = dist * rng.uniform(.13, .24)
+        if i < 4 or i > 29: h = math.atan2(hv[1], hv[0]) + (.27, .20, .33, .24)[i % 4]; e = math.radians((13, 17, 12, 16)[i % 4]); pos = p + dist * np.array([math.cos(h) * math.cos(e), math.sin(h) * math.cos(e), math.sin(e)]); R0 = dist * .11      # keep the guests on the 2027 sign clear
+        col = cols[int(rng.integers(6))]
         o = bpy.data.objects.new(f'fw{i}', FM[i % 3]); o.location = pos; o.rotation_euler = (0, 0, rng.uniform(0, 6)); c.sc.collection.objects.link(o)
         for w in (-NF, 0, NF):
             f = t0 * 30 + w

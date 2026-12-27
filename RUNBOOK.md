@@ -79,7 +79,7 @@ Verify one with `curl -sIL <url> | grep -i -E "^HTTP|content-length"` (expect 20
 ## Schedule in Buffer
 - Organization id `6b056e5720c50a222653dd91`; channel **Ball_simulator** id `6b0942f78541f09ecbbecb42`
   (re-check with list_channels; NEVER post to Nuke In Action).
-- SINCE 23 DEC: one post per day, due 11:00 IST or 24 h + 6 min after the previous sent post, whichever is later. (Older 2-per-day notes follow.)
+- SINCE 27 DEC: posting is automatic, one post per day, due 14:00 IST or 24 h + 6 min after the previous sent post, whichever is later. Never leave the day's video as a draft waiting for Karthik. (Older 2-per-day notes follow.)
 - Buffer allows only 2 YouTube posts per channel in any rolling 24 hours (it counts sent posts, not calendar days).
   Normal slots (IST, +05:30): 11:00 -> v1, 14:00 -> v2. Skip a slot already in the past.
   First list the channel's posts (scheduled + sent) for the last 48 h. If a post is already scheduled in today's slot, don't add another.
@@ -112,3 +112,5 @@ Verify one with `curl -sIL <url> | grep -i -E "^HTTP|content-length"` (expect 20
 ## Trend videos: recognisable in one second (Karthik, 23 Dec)
 He rejected the first doomsday video: "it's a normal video, not able to recognise what is there regarding doomsday ... the song doesn't even make sense". Before rendering, look at frame 0 and ask: would a stranger name the theme with the sound off? Use a big readable word on a sign, real famous landmarks, and a story that builds (countdown, growing asteroid). The song must mean something for the theme. Still no film characters, logos or film music.
 The `storm` world is now that doomsday video and only plays Ride of the Valkyries (meteors are timed to its long notes). Karthik, 23 Dec night: "add characters everywhere with some sus so we can attract comments": every trend video needs original characters, a suspicious detail and one question viewers can answer in a comment (who is SUS, how many ducks: 5). Sketchfab is full of fan copies of film and game characters marked CC-BY: read the model description and skip them.
+
+The desert world has no story, sign or cast yet: do not use it until it is rebuilt like storm, xmas and newyear (27 Dec).
