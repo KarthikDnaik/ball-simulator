@@ -163,8 +163,8 @@ def build(work):
     # camera: behind the marble, looking ahead
     cd = bpy.data.cameras.new('cam'); cam = bpy.data.objects.new('CAM', cd); sc.collection.objects.link(cam); sc.camera = cam; cd.sensor_fit = 'VERTICAL'; cd.angle_y = math.radians(56); cd.clip_end = 900; cam.rotation_mode = 'QUATERNION'; scr = []; zs = np.array([pos((f % NF) / FPS)[2] for f in range(NF)]); K_ = np.exp(-.5 * (np.arange(-40, 41) / 11.) ** 2); K_ /= K_.sum(); zf = np.convolve(np.r_[zs[-40:], zs, zs[:40]], K_, 'valid'); lq = None
     for f in range(-2, NF + 3):
-        t = f / FPS; x, y, z = pos(t); g_ = f % NF; low = math.exp(-.5 * ((t - 18.0) / .75) ** 2) + math.exp(-.5 * ((t + T - 18.0) / .75) ** 2); swg = math.sin(2 * math.pi * t / T * 3); cz = 1.75 + .55 * zf[g_] - .95 * low + .25 * swg; yc = .72 * yp(x - 3.6) + .5 * math.sin(2 * math.pi * t / T * 2)
-        cam.location = (x - 3.9, yc, cz); tg = Vector((x + 3.2, .62 * yp(x) + .38 * yp(x + 4), .55 + .55 * zf[g_] + 1.75 * low)); q_ = (tg - cam.location).to_track_quat('-Z', 'Y')
+        t = f / FPS; x, y, z = pos(t); g_ = f % NF; low = 1.05 * math.exp(-.5 * ((t - 8.35) / .62) ** 2) + math.exp(-.5 * ((t - 18.0) / .75) ** 2) + math.exp(-.5 * ((t + T - 18.0) / .75) ** 2); swg = math.sin(2 * math.pi * t / T * 3); cz = 1.75 + .55 * zf[g_] - .95 * low + .25 * swg; yc = .72 * yp(x - 3.6) + .5 * math.sin(2 * math.pi * t / T * 2)
+        cam.location = (x - 3.9, yc, cz); tg = Vector((x + 3.2, .62 * yp(x) + .38 * yp(x + 4), .55 + .55 * zf[g_] + 2.65 * low)); q_ = (tg - cam.location).to_track_quat('-Z', 'Y')
         if lq and q_.dot(lq) < 0: q_.negate()
         lq = q_; cam.rotation_quaternion = q_; cam.keyframe_insert('location', frame=f); cam.keyframe_insert('rotation_quaternion', frame=f)
         if 0 <= f < NF: M = Matrix.Translation(cam.location) @ q_.to_matrix().to_4x4(); v = M.inverted() @ Vector((x, y, z)); k = .5 / math.tan(cd.angle_y / 2); scr.append((540 + v.x / -v.z * k * 1920, 960 - v.y / -v.z * k * 1920))

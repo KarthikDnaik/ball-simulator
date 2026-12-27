@@ -51,8 +51,8 @@ def paste(im, p, cx, cy, sc=1., al=1.):
     rgb, a = p
     if abs(sc - 1) > .004: sz = (max(2, round(a.shape[1] * sc)), max(2, round(a.shape[0] * sc))); rgb = cv2.resize(rgb, sz, interpolation=cv2.INTER_LINEAR); a = cv2.resize(a, sz, interpolation=cv2.INTER_LINEAR)
     h, w = a.shape; x, y = round(cx - w / 2), round(cy - h / 2); x0, y0 = max(0, x), max(0, y); x1, y1 = min(1080, x + w), min(1920, y + h); a = a[y0 - y:y1 - y, x0 - x:x1 - x]; rgb = rgb[y0 - y:y1 - y, x0 - x:x1 - x]; m = cv2.merge([a] * 3).astype(np.float32) / 255 * al; r = im[y0:y1, x0:x1]; im[y0:y1, x0:x1] = (r * (1 - m) + rgb * m).astype(np.uint8)
-PIX = dict(e80=1, e85=9, e96=4)
-CAP = [(.0, .85, '47 YEARS OF GRAPHICS IN 19 SECONDS'), (2.9, 7.0, 'WHICH YEAR DID YOU START GAMING?'), (12.6, 16.6, 'ONE OF THEM NEVER UPGRADES... WHO?'), (17.4, 19.1, 'FOUND THE ONE WHO NEVER UPGRADED?')]
+PIX = dict(e80=1, e85=6, e96=3)
+CAP = [(-1., 1.6, '47 YEARS OF GRAPHICS IN 19 SECONDS'), (2.9, 7.0, 'WHICH YEAR DID YOU START GAMING?'), (12.6, 16.6, 'ONE OF THEM NEVER UPGRADES... WHO?'), (17.4, 19.1, 'FOUND THE ONE WHO NEVER UPGRADED?')]
 def hud(f):
     """drawn on its own layer so that it can be pixelated together with the 8-bit look"""
     e, prev, n = E.era_at(f); k = IDS.index(e); y, lab = E.ERAS[k][2], E.ERAS[k][3]; t = f / 30; start = n == 99 and t < 2; lay = np.zeros((1920, 1080, 4), np.uint8)
@@ -60,10 +60,10 @@ def hud(f):
     pop = 1 + .28 * math.exp(-n / 3.2) if n < 30 else 1.; col = {'e80': (90, 255, 120), 'e85': (255, 225, 60)}.get(e, (255, 255, 255)); col = (255, 205, 80) if e == 'e27' else col
     if n < 6 and prev: a = E.ERAS[k - 1][2]; y = round(a + (y - a) * (n + 1) / 6)
     def put(p, cx, cy, s): z = lay[..., :3].copy(); al = lay[..., 3].copy(); rgb, a = p; w_, h_ = max(2, round(a.shape[1] * s)), max(2, round(a.shape[0] * s)); rgb = cv2.resize(rgb, (w_, h_)); a = cv2.resize(a, (w_, h_)); x, y_ = round(cx - w_ / 2), round(cy - h_ / 2); lay[y_:y_ + h_, x:x + w_, :3] = rgb; lay[y_:y_ + h_, x:x + w_, 3] = np.maximum(lay[y_:y_ + h_, x:x + w_, 3], a)
-    put(text(str(y), 190, 11, col), 540, 300, pop); put(text(lab, 66, 8), 540, 445, 1 + .12 * math.exp(-n / 4) if n < 30 else 1.)
+    put(text(str(y), 190, 11, col), 540, 300, pop); put(text(lab, 76, 8), 540, 445, 1 + .12 * math.exp(-n / 4) if n < 30 else 1.)
     fr = 1. if start else (k + min(1, (t - (E.T0 + E.ERAS[k][0] * E.Q)) / ((E.ERAS[k + 1][0] if k < 8 else 29) - E.ERAS[k][0]) / E.Q)) / 9; q = BW / SEG
     for i in range(SEG):
-        x = int(X0 + i * q); on = min(1, max(0, fr * SEG - i)); cv2.rectangle(lay, (x, Y0), (int(x + q - 7), Y0 + BH), (0, 0, 0, 190), -1); u = i / (SEG - 1); c = (int(80 + 175 * (1 - u) ** 2), int(255 - 165 * u), 255)
+        x = int(X0 + i * q); on = min(1, max(0, fr * SEG - i)); cv2.rectangle(lay, (x, Y0), (int(x + q - 7), Y0 + BH), (0, 0, 0, 255), -1); cv2.rectangle(lay, (x + 3, Y0 + 3), (int(x + q - 10), Y0 + BH - 3), (95, 90, 85, 255), -1); u = i / (SEG - 1); c = (int(80 + 175 * (1 - u) ** 2), int(255 - 165 * u), 255)
         if on > .02: cv2.rectangle(lay, (x + 3, Y0 + 3), (int(x + 3 + (q - 13) * on), Y0 + BH - 3), (*c, 255), -1)
     p = PIX.get(e, 1)
     if p > 1: lay = cv2.resize(cv2.resize(lay, (1080 // p, 1920 // p), interpolation=cv2.INTER_AREA), (1080, 1920), interpolation=cv2.INTER_NEAREST)
