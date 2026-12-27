@@ -50,7 +50,7 @@ def job(i):
         try: hist = [x for x in json.load(open(os.path.join(here, '..', 'data', 'history.json'))) if x.get('songs')]
         except Exception: hist = []
         plan = json.load(open(os.path.join(here, 'trend_calendar.json'))); names = dict(xmas='christmas-village'); day = plan['days'].get(D.isoformat())
-        if day: world, song = day['world'], day['song']
+        if day and day.get('world'): world, song = day['world'], day['song']
         else:                                                      # no trend entry: the world and song used longest ago
             lw = {x.get('theme'): k for k, x in enumerate(hist)}; ls = {x['songs'][0]: k for k, x in enumerate(hist)}
             world = min(plan['evergreen_worlds'], key=lambda n: lw.get(n, -1)); song = min(plan['evergreen_songs'], key=lambda n: ls.get(n, -1))

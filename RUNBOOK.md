@@ -2,6 +2,10 @@
 
 Goal: render N satisfying ball-simulation Shorts and schedule them on the **Ball_simulator** YouTube channel through Buffer.
 
+## Read FORMATS.md first (27 Dec)
+Each day is a DIFFERENT kind of marble video, chosen after a search of what is trending that night. `engine/daily.py` only renders the `glassrun` format;
+for any other format in today's calendar entry run (or build) that format's own engine and write the same v1.mp4 + v1.json. Everything below about hosting, sync gate and Buffer applies to all formats.
+
 ## Setup
 ```bash
 git clone --depth 1 https://github.com/KarthikDnaik/ball-simulator /home/claude/ball-simulator

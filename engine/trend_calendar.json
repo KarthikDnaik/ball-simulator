@@ -3,39 +3,59 @@
  "days": {
   "2026-12-24": {
    "world": "storm",
-   "song": "Ride of the Valkyries"
+   "song": "Ride of the Valkyries",
+   "format": "glassrun"
   },
   "2026-12-25": {
    "world": "xmas",
-   "song": "We Wish You a Merry Christmas"
+   "song": "We Wish You a Merry Christmas",
+   "format": "glassrun"
   },
   "2026-12-26": {
    "world": "xmas",
-   "song": "Deck the Halls"
+   "song": "Deck the Halls",
+   "format": "glassrun"
   },
   "2026-12-27": {
    "world": "newyear",
-   "song": "Ode to Joy"
+   "song": "Ode to Joy",
+   "format": "glassrun"
   },
   "2026-12-28": {
-   "world": "newyear",
-   "song": "Auld Lang Syne"
+   "format": "upgrade",
+   "song": "Auld Lang Syne",
+   "note": "Evolution of graphics 1980-2027; finished file made by the main session on 27 Dec"
   },
   "2026-12-29": {
-   "world": "newyear",
-   "song": "Ode to Joy"
+   "format": "flagrace",
+   "song": "In the Hall of the Mountain King",
+   "note": "country flags = everyone comments their own country"
   },
   "2026-12-30": {
-   "world": "newyear",
-   "song": "Auld Lang Syne"
+   "format": "worldclock",
+   "song": "The Blue Danube",
+   "note": "which country gets 2027 first"
   },
   "2026-12-31": {
-   "world": "newyear",
-   "song": "Ode to Joy"
+   "format": "balldrop",
+   "song": "Auld Lang Syne",
+   "note": "countdown to midnight; Happy New Year searches peak"
   },
   "2027-01-01": {
+   "format": "glassrun",
    "world": "newyear",
-   "song": "Auld Lang Syne"
+   "song": "Ode to Joy",
+   "note": "Happy New Year day; change it if the trend search shows something bigger"
+  },
+  "2027-01-02": {
+   "format": "petrun",
+   "song": "Für Elise",
+   "note": "pets and babies were 17 of the top 25 Shorts in the week of 21 Dec"
+  },
+  "2027-01-03": {
+   "format": "shrink",
+   "song": "In the Hall of the Mountain King",
+   "note": "evergreen"
   }
  },
  "evergreen_worlds": [
@@ -47,5 +67,6 @@
   "Ode to Joy"
  ],
  "rule": "Karthik, 23 Dec: a trend video must be recognisable in the FIRST SECOND with the sound off (big readable word, real landmarks, a story such as a countdown), and the song must fit the theme. A moody backdrop is not enough.",
- "evergreen_note": "desert has no story or cast yet (27 Dec): rebuild it before using it again"
+ "evergreen_note": "desert has no story or cast yet (27 Dec): rebuild it before using it again",
+ "format_rule": "See FORMATS.md. Never the same format two days running."
 }
