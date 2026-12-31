@@ -50,14 +50,14 @@ def flag(i):
         a = im[..., 3:].astype(np.float32) / 255; z = p[12:-12, 12:-12]; z[:] = np.dstack([z[..., :3] * (1 - a) + im[..., :3] * a, np.maximum(z[..., 3], im[..., 3])]); _f[i] = (p[..., :3].copy(), p[..., 3].copy())
     return _f[i]
 def frame(work, plan, f, hd):
-    import eras_av as V; im = V.era_img(work, 'e27', f); t = f / 30; i = max([k for k, h in enumerate(E.HT) if h <= t + 1e-6], default=len(C) - 1); n = f - math.ceil(E.HT[i] * 30 - 1e-6) if t + 1e-6 >= E.HT[0] else 20; pop = 1 + .20 * math.exp(-n / 2.2); c = C[i]
+    import eras_av as V; im = V.era_img(work, 'e27', f); t = f / 30; i = max([k for k, h in enumerate(E.HT) if h <= t + 1e-6], default=0); n = f - math.ceil(E.HT[i] * 30 - 1e-6) if t + 1e-6 >= E.HT[0] else 20; pop = 1 + .20 * math.exp(-n / 2.2); c = C[i]
     V.paste(im, flag(i), 540, 250, pop); a = V.text(c[1], 124, 9, (255, 214, 92)); fit = min(1, 960 / a[1].shape[1]); V.paste(im, a, 540, 405, fit * (1 + .10 * math.exp(-n / 2.2)))
     V.paste(im, V.text(f'2027 IN {c[2]}  (UTC{c[3]})', 50, 6), 540, 505)
     q = 860 / len(C)
     for j in range(len(C)):
-        x = int(110 + j * q); on = j <= i if t >= E.HT[0] - 1e-6 else True; u = j / (len(C) - 1); col = (int(90 + 165 * (1 - u) ** 2), int(255 - 150 * u), 255) if on else (90, 86, 82); cv2.rectangle(im, (x, 560), (int(x + q - 3), 580), (0, 0, 0), -1); cv2.rectangle(im, (x + 2, 562), (int(x + q - 5), 578), col, -1)
+        x = int(110 + j * q); on = j <= i; u = j / (len(C) - 1); col = (int(90 + 165 * (1 - u) ** 2), int(255 - 150 * u), 255) if on else (90, 86, 82); cv2.rectangle(im, (x, 560), (int(x + q - 3), 580), (0, 0, 0), -1); cv2.rectangle(im, (x + 2, 562), (int(x + q - 5), 578), col, -1)
     for a_, b_, s in CAP:
-        if a_ <= t <= b_: z = min(1, (t - a_ + .034) / .12, (b_ - t + .034) / .12); w = V.text(s, 76, 9); V.paste(im, w, 540, 1480, min(1, 980 / w[1].shape[1]) * (.9 + .1 * z), z)
+        if a_ <= t <= b_: z = min(1, (t - a_ + .034) / .12, (b_ - t + .034) / .12); w = V.text(s, 76, 9); V.paste(im, w, 540, 668, min(1, 980 / w[1].shape[1]) * (.9 + .1 * z), z)
     h, w = hd.shape; y, x = 1590, (1080 - w) // 2; r = im[y:y + h, x:x + w]; al = hd[..., None].astype(np.float32) / 255 * .7; im[y:y + h, x:x + w] = (r * (1 - al) + 255 * al).astype(np.uint8); return im
 TITLE = 'First Countries to Celebrate New Year 2027 🎆 Marble Music #shorts'
 def final(work, out, meta):

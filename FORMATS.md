@@ -24,9 +24,9 @@ Learned from his reference of 27 Dec (a snow rally whose graphics upgrade step b
 |---|---|---|---|
 | glassrun | two glass marbles race a brass track through a themed village | engine/glassrun.py | 23-27 Dec. Rest it: at most once a week |
 | upgrade | one marble hops over keys on a lake, graphics jump 1980 -> 2027, sound upgrades too | engine/eras.py, eras_av.py | 28 Dec |
-| worldclock | same lake and keys at night, every key is a COUNTRY FLAG in the order midnight reaches it | build on eras.py | planned 30 Dec |
-| flagrace | 8 marbles painted as country flags race down a real physics course, last one out each lap, live ranking | new | planned 29 Dec |
-| balldrop | giant glass marble as the New Year ball: 10..1, each number is a hit that lights a floor of a tower, 2027 bursts | new | planned 31 Dec |
+| worldclock | same lake and keys at night, every key is a COUNTRY FLAG in the order midnight reaches it | engine/worldclock.py (uses eras.py) | built 31 Dec |
+| flagrace | 8 marbles painted as country flags race down a real physics course, last one out each lap, live ranking | new | not built yet |
+| balldrop | giant glass marble as the New Year ball: 10..1, each number is a hit that lights a floor of a tower, 2027 bursts | new | next New Year |
 | petrun | cute animals (dog, cat, penguin... own CC-BY models) push/ride the marble through a tiny house, each obstacle a note | new | planned 2 Jan |
 | shrink | the marble gets 2x smaller at each hit: city -> street -> table -> ant -> atoms (or bigger: atom -> planet) | build on eras.py | planned 3 Jan |
 

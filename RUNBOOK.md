@@ -2,6 +2,11 @@
 
 Goal: render N satisfying ball-simulation Shorts and schedule them on the **Ball_simulator** YouTube channel through Buffer.
 
+## Buffer no longer auto-posts to YouTube on the Free plan (since 29 Dec 2026)
+create_post answers "Automatic publishing to YouTube is not available on the Free plan right now". Try it once each day in case it is back or the plan was upgraded.
+If refused: still build the video, host it, send Karthik the FILE with title and description to post by hand, and say in the first line that Buffer blocked it.
+Other route: vidIQ (vidiq_social_account_list -> only if a YouTube account named Ball_simulator, UC-rsFHIoQxjABhaHOrXKS9Q, is there; never the Nuke In Action one).
+
 ## Read FORMATS.md first (27 Dec)
 Each day is a DIFFERENT kind of marble video, chosen after a search of what is trending that night. `engine/daily.py` only renders the `glassrun` format;
 for any other format in today's calendar entry run (or build) that format's own engine and write the same v1.mp4 + v1.json. Everything below about hosting, sync gate and Buffer applies to all formats.
