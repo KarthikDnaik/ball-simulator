@@ -2,10 +2,17 @@
 
 Goal: render N satisfying ball-simulation Shorts and schedule them on the **Ball_simulator** YouTube channel through Buffer.
 
-## Buffer no longer auto-posts to YouTube on the Free plan (since 29 Dec 2026)
-create_post answers "Automatic publishing to YouTube is not available on the Free plan right now". Try it once each day in case it is back or the plan was upgraded.
-If refused: still build the video, host it, send Karthik the FILE with title and description to post by hand, and say in the first line that Buffer blocked it.
-Other route: vidIQ (vidiq_social_account_list -> only if a YouTube account named Ball_simulator, UC-rsFHIoQxjABhaHOrXKS9Q, is there; never the Nuke In Action one).
+## Posting route since 31 Dec 2026: Windsor.ai, not Buffer (this beats every Buffer instruction below)
+Buffer's Free plan refuses automatic YouTube posts since 29 Dec. Post with Windsor.ai `execute_action`: connector youtube, action upload_video,
+account **304723** (Ball_simulator, channel UC-rsFHIoQxjABhaHOrXKS9Q). NEVER account 171547 (Karthik's other channel).
+params: video_url = raw github url (max 100 MB), title, description (all licence credits), made_for_kids false, category_id "24",
+privacy_status "private", publish_at = the day at 11:12 IST, e.g. 2027-01-02T11:12:00+05:30 (YouTube then makes it public by itself).
+Karthik, 31 Dec: same metadata and time as the 500k Short. That is JINGLE BELLS: title "JINGLE BELLS Marble Music" (NAME IN CAPITALS + Marble Music,
+no emoji, no hashtags), 11:12 IST, first line says what the marble does and plays, then "Did you recognise the song? Comment below! New marble music every day, subscribe!",
+credits, hashtags #marblerun #marblemusic #satisfying ... #simulation #shorts.
+One upload per day. Before uploading look in data/history.json for that date, so nothing goes up twice. A repeated call uploads a second copy: never retry blindly.
+Views: Windsor get_data, connector youtube, accounts ["304723"], fields channel_id, video, video_title, published_at, views, likes, average_view_percentage.
+Its shared YouTube quota can run out; it resets at 13:30 IST (midnight Pacific). If the upload is refused for quota, leave the hosted file and tell Karthik.
 
 ## Read FORMATS.md first (27 Dec)
 Each day is a DIFFERENT kind of marble video, chosen after a search of what is trending that night. `engine/daily.py` only renders the `glassrun` format;

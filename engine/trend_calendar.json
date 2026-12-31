@@ -42,10 +42,9 @@
    "note": "countdown to midnight; Happy New Year searches peak"
   },
   "2027-01-01": {
-   "format": "glassrun",
-   "world": "newyear",
-   "song": "Ode to Joy",
-   "note": "Happy New Year day; change it if the trend search shows something bigger"
+   "format": "worldclock",
+   "song": "The Blue Danube",
+   "note": "uploaded 31 Dec, goes public 1 Jan 11:12 IST: LGtmTvxbSSk. DONE"
   },
   "2027-01-02": {
    "format": "petrun",
