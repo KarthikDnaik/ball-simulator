@@ -12,6 +12,9 @@ CHORD = {0: (48,55,64), 4: (43,59,65), 8: (48,55,64), 12: (53,57,60), 15: (53,57
 ERAS = [(1.5, 'e80', 1980, 'VECTOR LINES', 540, 960, 6), (4, 'e85', 1985, '8-BIT', 108, 192, 4), (7, 'e96', 1996, 'LOW POLY', 270, 480, 4), (10, 'e01', 2001, 'TEXTURES', 432, 768, 6), (12, 'e05', 2005, 'SHADOWS', 540, 960, 6),
         (16, 'e10', 2010, 'HD DETAIL', 810, 1440, 4), (20, 'e15', 2015, 'REFLECTIONS', 810, 1440, 4), (24, 'e20', 2020, 'RAY TRACING', 810, 1440, 5), (28, 'e27', 2027, 'HAPPY NEW YEAR', 810, 1440, 6)]
 WIPE = 10
+# things another format may change before build()/look() (see worldclock.py)
+KEYIMG = None; KLX = .82; LOW = [(8.35, .62, 1.05), (18.0, .75, 1.)]; TILT = 0.; SUSCOW = True; FWB = ((28, 5), (31, 4), (0, 2)); FILL27 = 130; LMARK = []; EXTRA = ('storm',)
+CAST = [('dragon', 10.6, 1, 1.9), ('astro', 13, -1, 1.7), ('monkey', 18.5, 1, 1.5), ('trex', 24.5, -1, 2.3), ('robot', 30.5, 1, 2.4), ('alien', 36, -1, 1.6), ('strongk', 41.5, 1, 1.7), ('biped', 46.4, -1, 1.6), ('cow', 1.7, -1, 1.3), ('zombie', 48.6, 1, 1.7)]
 def notes():
     b = 0; o = []
     for m, d in MEL: o.append((b, m, d)); b += d
@@ -55,20 +58,23 @@ def build(work):
     g0 = cv2.cvtColor(cv2.imread(X + 'wood_table_worn_diff.jpg'), cv2.COLOR_BGR2GRAY).astype(np.float32); g0 = np.clip((g0 / g0.mean() - 1) * 1.1 + 1, .25, 1.35) * 185; cv2.imwrite(work + '/wood_grey.png', g0.astype(np.uint8)); wg = img(work + '/wood_grey.png')
     pd_, pn, pr = img(X + 'weathered_planks_diff.jpg'), img(X + 'weathered_planks_nor.jpg', 'Non-Color'), img(X + 'weathered_planks_rough.jpg', 'Non-Color')
     import colorsys
-    def bar(lx, ly, lz, bev=.05):
+    def bar(lx, ly, lz, bev=.05, flag=False):
         def fn(b):
             bmesh.ops.create_cube(b, size=1, matrix=Matrix.Diagonal((lx, ly, lz, 1)))
             bmesh.ops.bevel(b, geom=b.edges[:], offset=bev, segments=3, profile=.5, affect='EDGES'); uv = b.loops.layers.uv.new('UVMap')
             for f in b.faces:
                 ax = max(range(3), key=lambda i: abs(f.normal[i]))
-                for l in f.loops: c = l.vert.co; l[uv].uv = (c.y * .55 + .5, c.x * .55 + .5) if ax == 2 else ((c.y * .55, c.z * .55) if ax == 0 else (c.z * .55, c.x * .55))
+                for l in f.loops:
+                    c = l.vert.co
+                    if flag: l[uv].uv = (.5 - c.y / ly * .985, .5 + c.x / lx * .985); continue
+                    l[uv].uv = (c.y * .55 + .5, c.x * .55 + .5) if ax == 2 else ((c.y * .55, c.z * .55) if ax == 0 else (c.z * .55, c.x * .55))
         return mesh(fn)
     brass = src('brass', tint=(.95, .62, .20), rough=.25, metal=1.); post = src('post', img=pd_, nor=pn, rgh=pr); PM = sorted({m for _, m, _ in N_}); kmat = {}
     for i, m in enumerate(PM): c = colorsys.hsv_to_rgb((i / len(PM) * .92) % 1, .86, 1.); kmat[m] = c
     keys = []
     for i, (b, m, d) in enumerate(N_):
-        prv = N_[i - 1][2]; lx = min(.95, .82 * min(prv, d) * Q * V); x = b * Q * V; y = yp(x); ang = math.atan2(yp(x + .1) - yp(x - .1), .2); z = kz(m)
-        o = obj(f'KEY{i}', bar(lx, 1.5, .16), src(f'key{i}', img=wg, nor=wn, rgh=wr, tint=tuple(v ** 2 * 1.1 + .012 for v in kmat[m]), rough=.35, glow=True), loc=(x, y, z), rot=(0, 0, ang)); keys.append(o); o.color = (0, 0, 0, 1); t = HT[i] * FPS
+        prv = N_[i - 1][2]; lx = min(1.0, KLX * min(prv, d) * Q * V); x = b * Q * V; y = yp(x); ang = math.atan2(yp(x + .1) - yp(x - .1), .2); z = kz(m)
+        o = obj(f'KEY{i}', bar(lx, 1.5, .16, flag=bool(KEYIMG)), (src(f'key{i}', img=wg, nor=wn, rgh=wr, tint=tuple(v ** 2 * 1.1 + .012 for v in kmat[m]), rough=.35, glow=True) if not KEYIMG else src(f'key{i}', img=img(KEYIMG[i]), rough=.3, glow=True, emi=.16)), loc=(x, y, z), rot=(0, 0, ang)); keys.append(o); o.color = (0, 0, 0, 1); t = HT[i] * FPS
         for f, g_, dz in ((t - .6, 0, 0), (t, 1, -.03), (t + 3, .75, -.07), (t + 8, .3, .015), (t + 14, .08, 0), (t + 22, 0, 0)): o.color = (g_, g_, g_, 1); o.keyframe_insert('color', frame=f); o.location = (x, y, z + dz); o.keyframe_insert('location', frame=f)
         for s in (-1, 1):
             dx, dy = -math.sin(ang) * s * .56, math.cos(ang) * s * .56; me = mesh(lambda b_: bmesh.ops.create_cone(b_, cap_ends=True, segments=16, radius1=.10, radius2=.075, depth=2.)); uvs = me.uv_layers.new(name='UVMap')
@@ -91,13 +97,18 @@ def build(work):
     ROCK = ['namaqualand_boulder_02', 'namaqualand_boulder_05', 'boulder_01']
     # islets with the cast: they stand on a flat stone, facing the marble that comes towards them
     class Ctx: pass
-    c = Ctx(); c.sc = sc; c.used = []; c.NF = NF; K = Cast(c, ('storm',)); cast = [('dragon', 10.6, 1, 1.9), ('astro', 13, -1, 1.7), ('monkey', 18.5, 1, 1.5), ('trex', 24.5, -1, 2.3), ('robot', 30.5, 1, 2.4), ('alien', 36, -1, 1.6), ('strongk', 41.5, 1, 1.7), ('biped', 46.4, -1, 1.6), ('cow', 1.7, -1, 1.3), ('zombie', 48.6, 1, 1.7)]
+    c = Ctx(); c.sc = sc; c.used = []; c.NF = NF; K = Cast(c, EXTRA); cast = CAST
     occ = []
     for role, x, q, h in cast:
         u = 4.1 if role == 'dragon' else 2.25 if h < 2 else 2.9; y = yp(x) + q * u; st = put('namaqualand_boulder_05', (x, y, -.55), 2.6, rng.uniform(0, 6.28), 0, .9); occ.append((x, y, 1.5))
         zt = -.55 + max((lambda v: v[2] - of[2] if math.hypot(v[0] - of[0], v[1] - of[1]) * st.scale[0] < .28 else -9)(ob.matrix_world @ v_.co) for ob in lib['namaqualand_boulder_05'][2] if ob.type == 'MESH' for of in [lib['namaqualand_boulder_05'][0].instance_offset] for v_ in ob.data.vertices) * st.scale[2]
         o = K.put(role, (x, y, zt - .03), h, math.atan2(yp(x - 2.4) - y, -2.4) + math.pi / 2, .10 if role == 'strongk' else 0, x); sc.collection.objects.unlink(o); tile.objects.link(o)
     for x, q, u, z in ((1.4, 1, 1.55, 0), (7.4, -1, 1.5, 0), (21.6, 1, 1.7, 0), (28., -1, 1.7, 0), (39., -1, 1.6, 0), (45.3, 1, 1.6, 0), (50.4 - L + L, -1, 1.6, 0)): put('rubber_duck_toy', (x % L, yp(x) + q * u, -.04), .55, math.atan2(-q, -1.2) + math.pi / 2)
+    for role, x, q, u, h, rad, turn in LMARK:                              # famous buildings standing in the lake, each with its own flood lights
+        y = yp(x) + q * u; o = K.put(role, (x, y, -.12), h, -math.pi / 2 + math.atan2(-y, -9.) + math.pi + turn, 0, x); sc.collection.objects.unlink(o); tile.objects.link(o); occ.append((x, y, rad + .5)); occ += [(x - k * 1.6, y - q * k * .25, .9) for k in range(1, 7)]
+        for tl in (0, 1):
+            for dx, dy, dz, en in ((-rad - 2.6, -q * 1.4, .7, 260), (-rad - 1.6, q * 1.6, h * .75, 170)):
+                pl = bpy.data.lights.new('LMK', 'POINT'); pl.color = (1, .74, .46); pl.energy = en; pl.shadow_soft_size = .5; lo2 = bpy.data.objects.new('LMK', pl); lo2.location = (x + dx + tl * L, y + dy, dz); lo2.visible_glossy = False; sc.collection.objects.link(lo2)
     for i in range(46):
         x = rng.uniform(0, L); q = rng.choice((-1, 1)); u = rng.uniform(3.2, 11); s = rng.uniform(.9, 2.6) * (1 + .08 * u); y = yp(x) + q * u
         if any(math.hypot(x - a, y - b) < r + s * .55 for a, b, r in occ): continue
@@ -158,13 +169,13 @@ def build(work):
     COL = [(1, .42, .04), (.08, .42, 1), (1, .04, .16), (.10, 1, .25), (1, .70, .22), (.62, .10, 1)]
     def fw(t, k, big=1.): xc = xt(t); burst(f'fw{len(FX)}', t, (xc + rng.uniform(17, 27), yp(xc) + rng.uniform(-6.5, 6.5), rng.uniform(8.5, 15)), 8.5 * big, 120, .085 * big, COL[k % 6], 1.9, 1.2, 14., X28, 9, .035)
     k = 0
-    for b, n in ((28, 5), (31, 4), (0, 2)):
-        for _ in range(n): fw(T0 + b * Q + (T if b == 0 else 0), k, rng.uniform(.8, 1.25)); k += 1
+    for b, n in FWB:
+        for _ in range(n): fw(T0 + b * Q + (T if b * Q < 1.9 else 0), k, rng.uniform(.8, 1.25)); k += 1
     # camera: behind the marble, looking ahead
     cd = bpy.data.cameras.new('cam'); cam = bpy.data.objects.new('CAM', cd); sc.collection.objects.link(cam); sc.camera = cam; cd.sensor_fit = 'VERTICAL'; cd.angle_y = math.radians(56); cd.clip_end = 900; cam.rotation_mode = 'QUATERNION'; scr = []; zs = np.array([pos((f % NF) / FPS)[2] for f in range(NF)]); K_ = np.exp(-.5 * (np.arange(-40, 41) / 11.) ** 2); K_ /= K_.sum(); zf = np.convolve(np.r_[zs[-40:], zs, zs[:40]], K_, 'valid'); lq = None
     for f in range(-2, NF + 3):
-        t = f / FPS; x, y, z = pos(t); g_ = f % NF; low = 1.05 * math.exp(-.5 * ((t - 8.35) / .62) ** 2) + math.exp(-.5 * ((t - 18.0) / .75) ** 2) + math.exp(-.5 * ((t + T - 18.0) / .75) ** 2); swg = math.sin(2 * math.pi * t / T * 3); cz = 1.75 + .55 * zf[g_] - .95 * low + .25 * swg; yc = .72 * yp(x - 3.6) + .5 * math.sin(2 * math.pi * t / T * 2)
-        cam.location = (x - 3.9, yc, cz); tg = Vector((x + 3.2, .62 * yp(x) + .38 * yp(x + 4), .55 + .55 * zf[g_] + 2.65 * low)); q_ = (tg - cam.location).to_track_quat('-Z', 'Y')
+        t = f / FPS; x, y, z = pos(t); g_ = f % NF; low = sum(a_ * math.exp(-.5 * ((t + k_ * T - c_) / w_) ** 2) for c_, w_, a_ in LOW for k_ in (-1, 0, 1)); swg = math.sin(2 * math.pi * t / T * 3); cz = 1.75 + .55 * zf[g_] - .95 * low + .25 * swg; yc = .72 * yp(x - 3.6) + .5 * math.sin(2 * math.pi * t / T * 2)
+        cam.location = (x - 3.9, yc, cz); tg = Vector((x + 3.2, .62 * yp(x) + .38 * yp(x + 4), .55 + .55 * zf[g_] + 2.65 * low + TILT)); q_ = (tg - cam.location).to_track_quat('-Z', 'Y')
         if lq and q_.dot(lq) < 0: q_.negate()
         lq = q_; cam.rotation_quaternion = q_; cam.keyframe_insert('location', frame=f); cam.keyframe_insert('rotation_quaternion', frame=f)
         if 0 <= f < NF: M = Matrix.Translation(cam.location) @ q_.to_matrix().to_4x4(); v = M.inverted() @ Vector((x, y, z)); k = .5 / math.tan(cd.angle_y / 2); scr.append((540 + v.x / -v.z * k * 1920, 960 - v.y / -v.z * k * 1920))
@@ -177,7 +188,7 @@ def build(work):
             pl = bpy.data.lights.new('LAMP', 'POINT'); pl.color = (1, .55, .2); pl.energy = 30; pl.shadow_soft_size = .08; o = bpy.data.objects.new('LAMP', pl); o.location = (p[0] + tl * L, p[1], p[2]); sc.collection.objects.link(o)
     pl = bpy.data.lights.new('FWL', 'AREA'); pl.size = 14; o = bpy.data.objects.new('FWL', pl); sc.collection.objects.link(o)
     fl_ = bpy.data.lights.new('FILL', 'AREA'); fl_.size = 5; fl_.energy = 420; fl_.color = (1, .82, .66); fo = bpy.data.objects.new('FILL', fl_); fo.parent = cam; fo.location = (-2.5, 4.5, 2.5); fo.rotation_euler = (-.75, -.25, 0); fo.visible_glossy = False; sc.collection.objects.link(fo)
-    for f in range(0, NF): t = f / FPS; e_ = sum(math.exp(-max(0, (t - (T0 + b * Q)) % T) / .45) for b in (28, 31, 0)); o.location = (xt(t) + 9, 0, 13); o.rotation_euler = (0, -.6, 0); pl.energy = 5200 * e_; o.keyframe_insert('location', frame=f); pl.keyframe_insert('energy', frame=f)
+    for f in range(0, NF): t = f / FPS; e_ = sum(math.exp(-max(0, (t - (T0 + b * Q)) % T) / .45) for b, _ in FWB); o.location = (xt(t) + 9, 0, 13); o.rotation_euler = (0, -.6, 0); pl.energy = 5200 * e_; o.keyframe_insert('location', frame=f); pl.keyframe_insert('energy', frame=f)
     # imported materials -> source descriptions
     def up(sock, typ):
         st = [l.from_node for l in sock.links]; seen = set()
@@ -256,7 +267,7 @@ def look(e, plan, S, work):
             Lk(col, b.inputs['Emission Color']); es = M('ADD', M('MULTIPLY', glow, 1.7), s['emi'] if ee == 'e27' or s['emi'] < 1 else 0.); Lk(es, b.inputs['Emission Strength']); sf = b.outputs[0]
         if alpha: tr = N('ShaderNodeBsdfTransparent'); mx = N('ShaderNodeMixShader'); Lk(M('GREATER_THAN', alpha, .5), mx.inputs[0]); Lk(tr.outputs[0], mx.inputs[1]); Lk(sf, mx.inputs[2]); sf = mx.outputs[0]
         Lk(sf, out.inputs[0])
-    cowm = {s.material.name for o in bpy.data.collections['C_cow'].all_objects if o.type == 'MESH' for s in o.material_slots if s.material}      # the sus one never upgrades
+    cowm = {s.material.name for o in bpy.data.collections['C_cow'].all_objects if o.type == 'MESH' for s in o.material_slots if s.material} if SUSCOW else set()      # the sus one never upgrades
     for name, s in S.items():
         if name in bpy.data.materials: make(bpy.data.materials[name], s, name in cowm)
     for m in bpy.data.materials:
@@ -318,14 +329,14 @@ def look(e, plan, S, work):
         elif n.startswith(('M_glass', 'M_core')): o.hide_render = k < 7
         elif n.startswith('X27_inst') or n.startswith('fw'): o.hide_render = e != 'e27'
         elif n.startswith('spk'): o.hide_render = k < 1
-        elif o.type == 'LIGHT': o.hide_render = not {'SUN': k >= 4, 'LAMP': k >= 6, 'FWL': e == 'e27', 'FILL': k >= 5}[n.split('.')[0]]
+        elif o.type == 'LIGHT': o.hide_render = not {'SUN': k >= 4, 'LAMP': k >= 6, 'FWL': e == 'e27', 'FILL': k >= 5, 'LMK': k >= 6}[n.split('.')[0]]
         md = o.modifiers.get('LOD') if o.type == 'MESH' else None
         if md:
-            np_ = o['np']; cow = o.name in {q.name for q in bpy.data.collections['C_cow'].all_objects}; tgt = (260 if k <= 2 else 1500 if k <= 4 else 1e9); tgt = 200 if cow and k > 2 else tgt; md.ratio = min(1, max(tgt / np_, .0005)); md.show_render = md.show_viewport = md.ratio < 1
+            np_ = max(1, o['np']); cow = SUSCOW and o.name in {q.name for q in bpy.data.collections['C_cow'].all_objects}; tgt = (260 if k <= 2 else 1500 if k <= 4 else 1e9); tgt = 200 if cow and k > 2 else tgt; md.ratio = min(1, max(tgt / np_, .0005)); md.show_render = md.show_viewport = md.ratio < 1
         if o.type == 'MESH' and k == 5: o.visible_glossy = False
         elif o.type == 'MESH': o.visible_glossy = True
     ld = bpy.data.lights['SUN']; ld.energy = dict(e05=3.0, e10=4.5, e15=4.5, e20=4.5, e27=.35).get(e, 0); ld.color = (1, .80, .55) if e == 'e05' else (1, .62, .34); ld.angle = 0 if k <= 5 else math.radians(1.6)
-    bpy.data.lights['FILL'].energy = 130 if e == 'e27' else 420
+    bpy.data.lights['FILL'].energy = FILL27 if e == 'e27' else 420
     for l in bpy.data.lights:
         if l.name.startswith('LAMP'): l.energy = 10 if k < 8 else 24
     c = sc.cycles; c.device = 'CPU'; c.use_denoising = k >= 3; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.denoising_prefilter = 'FAST'; c.use_adaptive_sampling = False; c.use_fast_gi = k >= 5; c.fast_gi_method = 'REPLACE'; c.ao_bounces_render = 1; c.max_bounces = 0 if k <= 4 else (2 if k == 5 else 6); c.diffuse_bounces = 0 if k <= 4 else 1; c.glossy_bounces = 0 if k <= 4 else (1 if k == 5 else 3); c.transmission_bounces = 0 if k < 7 else 5; c.transparent_max_bounces = 24; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 4; w.light_settings.distance = 4
