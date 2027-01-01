@@ -48,13 +48,23 @@
   },
   "2027-01-02": {
    "format": "petrun",
-   "song": "Für Elise",
-   "note": "pets and babies were 17 of the top 25 Shorts in the week of 21 Dec"
+   "song": "Flea Waltz (Cat Dance)",
+   "note": "pets stay the safest topic; the tune is called cat dance / dog waltz / pig waltz / cutlets around the world, so one song = 8 countries = 8 animals and an easy comment. Engine petrun.py. Song changed from Für Elise because this one is ABOUT the animals"
   },
   "2027-01-03": {
    "format": "shrink",
    "song": "In the Hall of the Mountain King",
-   "note": "evergreen"
+   "note": "tie it to the Quadrantid meteor shower (peak night 3-4 Jan 2027): grow from marble -> street -> city -> planet with shooting stars, or shrink the other way"
+  },
+  "2027-01-04": {
+   "format": "flagrace",
+   "song": "Can-Can",
+   "note": "country flags = everyone comments their own country"
+  },
+  "2027-01-05": {
+   "format": "petrun",
+   "song": "Für Elise",
+   "note": "US National Bird Day is 5 Jan: same engine, 8 new birds (owl, parrot, penguin, duck, chick, flamingo...). Only if the 2 Jan petrun did well, otherwise build something new"
   }
  },
  "evergreen_worlds": [

@@ -27,7 +27,7 @@ Learned from his reference of 27 Dec (a snow rally whose graphics upgrade step b
 | worldclock | same lake and keys at night, every key is a COUNTRY FLAG in the order midnight reaches it | engine/worldclock.py (uses eras.py) | built 31 Dec |
 | flagrace | 8 marbles painted as country flags race down a real physics course, last one out each lap, live ranking | new | not built yet |
 | balldrop | giant glass marble as the New Year ball: 10..1, each number is a hit that lights a floor of a tower, 2027 bursts | new | next New Year |
-| petrun | cute animals (dog, cat, penguin... own CC-BY models) push/ride the marble through a tiny house, each obstacle a note | new | planned 2 Jan |
+| petrun | glass marble hops over the heads of furry animals on a giant floor piano; every 2 s a new room, country, animal and name of the same tune | engine/petrun.py, petrun_av.py | 2 Jan |
 | shrink | the marble gets 2x smaller at each hit: city -> street -> table -> ant -> atoms (or bigger: atom -> planet) | build on eras.py | planned 3 Jan |
 
 ### worldclock, ready to build
@@ -42,3 +42,11 @@ Everything repeats every L units, so the loop has no cut. Poly Haven (CC0 models
 engine/assets/themes are enough. Emission above ~4 goes white under AgX: keep glowing things at 2-4.
 Render about 2 h on 2 cores; keep `render` resumable.
 If a new format is not good enough by 10:00 IST, post the glassrun world that was used longest ago instead of missing the day.
+
+### petrun (built 1 Jan 2027)
+`petrun.py fetch --assets DIR` (Poly Haven CC0 furniture), then `build`, `render` (810x1440, ~38 s/frame on 2 cores, 480 frames = 5 h, resumable), `final`. 16.0 s loop.
+Animals are made in code (`animal()` shape, `coat()` colours, real hair curves), so new ones cost ~10 lines each and need no credits. Change `ROOMS`, `COATS`, `N_` for a new version.
+Learned: colour per object does NOT work inside instanced collections (every key glowed white): animate one material per key instead. `use_light_tree = False` is a third faster with the same picture. Give each room its own key colour.
+
+### What the numbers said on 1 Jan 2027
+Jingle Bells 490k (107 % watched), Christmas song 11.7k (121 %), New Year glassrun 10.4k (153 %, best retention of all), Doomsday 3.9k, graphics evolution 3.4k (97 %). A tune everybody knows + capitals title + warm, full, colourful world wins; abstract 2D sims stay at 1-2k.

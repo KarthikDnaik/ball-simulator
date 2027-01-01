@@ -49,7 +49,7 @@ def picture(p):
 def hud(im, f, hd):
     t = f / 30; i = 0 if t < E.T0 else E.room_at(t); t0 = E.T0 + i * 2.; n = (t - t0) * 30 if t >= E.T0 else 30; e = math.exp(-max(n, 0) / 2.4); cc, land, name, _, _ = E.ROOMS[i]
     g = cv2.GaussianBlur(im[:620], (0, 0), 3); m = np.clip(1 - np.arange(620) / 620, 0, 1)[:, None, None] * .30; im[:620] = (im[:620] * (1 - m)).astype(np.uint8)
-    V.paste(im, flag(cc), 540, 215, 1 + .25 * e); V.paste(im, V.text(land, 74, 8), 540, 352); q = V.text(f'"{name}"', 122, 10, (255, 214, 70)); V.paste(im, q, 540, 468, min(1, 990 / q[1].shape[1]) * (1 + .13 * e))
+    V.paste(im, flag(cc), 540, 203, 1 + .22 * e); V.paste(im, V.text(land, 74, 8), 540, 352); q = V.text(f'"{name}"', 122, 10, (255, 214, 70)); V.paste(im, q, 540, 468, min(min(1, 930 / q[1].shape[1]) * (1 + .13 * e), 1030 / q[1].shape[1]))
     for j in range(8): x = 540 + (j - 3.5) * 74; on = j <= i; cv2.circle(im, (int(x), 566), 19, (0, 0, 0), -1, cv2.LINE_AA); c = tuple(int(255 * min(1, .25 + v)) for v in E.ROOMS[j][4][::-1]) if on else (96, 92, 88); cv2.circle(im, (int(x), 566), int(14 + (6 * e if j == i else 0)), c, -1, cv2.LINE_AA)
     for a_, b_, s in CAP:
         if a_ <= t <= b_: z = min(1, (t - a_ + .034) / .12, (b_ - t + .034) / .12); w = V.text(s, 78, 9); V.paste(im, w, 540, 1500, min(1, 960 / w[1].shape[1]) * (.9 + .1 * z), z)

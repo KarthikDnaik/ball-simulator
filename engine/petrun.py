@@ -175,7 +175,7 @@ def build(work, assets):
         for k in (-1, 0, 1):
             for f, v in seq:
                 fr = f + k * NF
-                if -40 < fr < NF + 40: setattr(ob, prop, v); ob.keyframe_insert(prop, frame=fr)
+                if -NF <= fr <= 2 * NF: setattr(ob, prop, v); ob.keyframe_insert(prop, frame=fr)
     for i in range(64):
         x = i * S; o = link(f'KEY{i}', wks[i // 8], None, tile, (x, .45, KZ - .15))
         if i % 7 not in (2, 6): link(f'BK{i}', bk, None, tile, (x + S / 2, 1.52, KZ + .02))
@@ -190,7 +190,7 @@ def build(work, assets):
         for o, on in ((o1, True), (o2, False)):
             for k in (-1, 0, 1):
                 for f, v in ((math.floor(t) - 12, not on), (math.ceil(t), on), (math.ceil(t) + 22, not on)):
-                    if -40 < f + k * NF < NF + 40: o.hide_render = v; o.keyframe_insert('hide_render', frame=f + k * NF)
+                    if -NF <= f + k * NF <= 2 * NF: o.hide_render = v; o.keyframe_insert('hide_render', frame=f + k * NF)
     # ---- rooms
     X = assets + '/tex/'; fl = mat('floor', img=X + 'herringbone_parquet_diff.jpg', nor=X + 'herringbone_parquet_nor.jpg', rgh=X + 'herringbone_parquet_rough.jpg', scale=(11 / L,) * 3, mul=(.85, .62, .45)); link('FLOOR', mesh(lambda b: bmesh.ops.create_grid(b, x_segments=1, y_segments=1, size=1)), fl, tile, (L / 2, 0, 0), sc_=(L / 2, 6, 1))
     rug = mat('rug', img=X + 'quatrefoil_jacquard_fabric_diff.jpg', nor=X + 'quatrefoil_jacquard_fabric_nor.jpg', rough=.95, scale=(26 / L,) * 3, mul=(.9, .55, .45)); link('RUG', mesh(bev(L, 6.4, .05, .01)), rug, tile, (L / 2, .4, .02)); W2 = 5.6; H = 5.4; RL = 8 * S; x0 = -.5 * S - .1
@@ -235,7 +235,7 @@ def build(work, assets):
             o = bpy.data.objects.new('ROOM', la); o.location = (xs + RL / 2 + j * L, 0, H - .1); sc.collection.objects.link(o); o.visible_camera = False
         # spectators beside the piano
         cs = COATS[kind]
-        for k, (dx, y, s) in enumerate(((1.6, -2.35, .8), (3.4, -2.8, 1.05), (5.2, -2.3, .7), (2.6, 3.25, .95), (4.6, 3.1, .75))): op, sh = AN[kind, cs[(k * 2 + 1) % len(cs)]]; tt = T0 + (xs + dx) / V; ph = tt * FPS; o = inst(f'SPEC{i}_{k}', op, (xs + dx, y, .045), (0, 0, 0), s); a0 = math.atan2(y, 2.6); cyc(o, 'rotation_euler', [(ph - 34, (0, 0, a0 * .55)), (ph - 8, (0, 0, a0 * 1.0)), (ph + 14, (0, 0, a0 * 1.9))]); cyc(o, 'location', [(ph - 30 + 15 * q + e, (xs + dx, y, .045 + (.16 if e else 0))) for q in range(4) for e in (0, 5)])
+        for k, (dx, y, s) in enumerate(((1.6, -2.35, .8), (3.4, -2.8, 1.05), (5.2, -2.3, .7), (2.6, 3.25, .95), (4.6, 3.1, .75))): op, sh = AN[kind, cs[(k * 2 + 1) % len(cs)]]; tt = T0 + (xs + dx) / V; ph = tt * FPS; o = inst(f'SPEC{i}_{k}', op, (xs + dx, y, .045), (0, 0, 0), s); a0 = math.atan2(y, 2.6); cyc(o, 'rotation_euler', [(ph - 34, (0, 0, a0 * .55)), (ph - 8, (0, 0, a0 * 1.0)), (ph + 14, (0, 0, a0 * 1.9)), (ph + 40, (0, 0, a0 * 1.9)), (ph + 46, (0, 0, a0 * .55))]); cyc(o, 'location', [(ph - 30 + 15 * q + e, (xs + dx, y, .045 + (.16 if e else 0))) for q in range(4) for e in (0, 5)])
     # follow light: soft key from behind the camera so the faces are always lit
     # ---- marble (glass, twisted ribbons)
     A = bpy.data.objects.new('MARBLE', None); sc.collection.objects.link(A); gm = bpy.data.materials.new('GLASS'); gm.use_nodes = True; nt = gm.node_tree; nt.nodes.clear(); g = nt.nodes.new('ShaderNodeBsdfGlass'); g.inputs['Roughness'].default_value = 0; g.inputs['IOR'].default_value = 1.45; ou = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(g.outputs[0], ou.inputs[0]); link('M_glass', mesh(lambda b: ell(b, (0, 0, 0), (R,) * 3, seg=72)), gm, sc.collection).parent = A
