@@ -1,6 +1,6 @@
 {
  "date": "2027-01-02",
- "why": "Windsor 1 upload a day. Refused 1 Jan 07:15 IST and again 1 Jan about 13:55 IST (after the stated 13:30 reset). NOT uploaded yet. Next try 1 Jan 17:05 IST, then the night run. Check get_action_history (youtube, 304723) before every try: it shows every upload, also private ones",
+ "why": "Windsor 1 upload a day. Refused 1 Jan at 07:15, 13:49 and 17:06 IST. NOT uploaded yet. Night run of 2 Jan: try once at the start, and if refused once more after 05:35 IST (new UTC day). Before every try check get_action_history (youtube, 304723) for a successful upload, and history.json: Karthik was told to upload it by hand if it is not scheduled by 09:00 IST on 2 Jan, so do NOT try after 09:00 IST",
  "connector": "youtube",
  "action": "upload_video",
  "account": "304723",

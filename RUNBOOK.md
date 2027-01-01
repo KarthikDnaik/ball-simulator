@@ -13,7 +13,7 @@ credits, hashtags #marblerun #marblemusic #satisfying ... #simulation #shorts.
 One upload per day. Before uploading look in data/history.json for that date, so nothing goes up twice. A repeated call uploads a second copy: never retry blindly.
 **Windsor's free plan allows 1 YouTube upload a day; the count resets at 13:30 IST (midnight Pacific).** Found 1 Jan 2027. So a night run that starts at 00:37 IST cannot upload if anything went up
 after 13:30 the afternoon before. Work one day ahead: build tomorrow's video at night, upload it after 13:30 IST with publish_at the next day 11:12 (if refused, use send_later for 13:40 IST).
-1 Jan: still refused about 25 min AFTER that reset, although the last successful upload was 31 Dec 13:32 IST, so the real reset moment is unknown: note here when an upload works. Scheduled/private videos do not show in get_data;
+1 Jan: still refused about 25 min AFTER that reset, although the last successful upload was 31 Dec 13:32 IST, and again at 17:06 IST, so the real reset moment is unknown: note here when an upload works. Scheduled/private videos do not show in get_data;
 use `get_action_history` (connector youtube, account 304723) to see whether an upload went through.
 `data/pending_upload.json`, if it exists, is a finished, hosted video that still has to be uploaded: FIRST check the channel and history.json for it, then upload it with exactly those params, add its `history` entry with the
 video_id and delete the file. Never force-push `media` while that file exists unless you keep its video on the branch.
