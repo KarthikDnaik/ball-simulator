@@ -1,6 +1,6 @@
 {
  "date": "2027-01-02",
- "why": "Windsor: 1 upload a day, reset 13:30 IST. Refused 1 Jan 07:16 IST, NOT uploaded yet",
+ "why": "Windsor 1 upload a day. Refused 1 Jan 07:15 IST and again 1 Jan about 13:55 IST (after the stated 13:30 reset). NOT uploaded yet. Next try 1 Jan 17:05 IST, then the night run. Check get_action_history (youtube, 304723) before every try: it shows every upload, also private ones",
  "connector": "youtube",
  "action": "upload_video",
  "account": "304723",
