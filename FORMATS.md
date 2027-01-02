@@ -28,7 +28,8 @@ Learned from his reference of 27 Dec (a snow rally whose graphics upgrade step b
 | flagrace | 8 marbles painted as country flags race down a real physics course, last one out each lap, live ranking | new | not built yet |
 | balldrop | giant glass marble as the New Year ball: 10..1, each number is a hit that lights a floor of a tower, 2027 bursts | new | next New Year |
 | petrun | glass marble hops over the heads of furry animals on a giant floor piano; every 2 s a new room, country, animal and name of the same tune | engine/petrun.py, petrun_av.py | 2 Jan |
-| shrink | the marble gets 2x smaller at each hit: city -> street -> table -> ant -> atoms (or bigger: atom -> planet) | build on eras.py | planned 3 Jan |
+| doubler | glass marble doubles in size with EVERY hit: die 1 cm -> you -> Eiffel -> Everest -> Moon -> Sun -> Arcturus, true sizes, camera pulls back for ever | engine/doubler.py, doubler_av.py | 3 Jan |
+| shrink | the other way: doubler.py with a line-up of small things (die -> ant -> hair -> cell -> atom) | new OBJ list in doubler.py | idea |
 
 ### worldclock, ready to build
 Keys = flag panels (public-domain flag images, e.g. github.com/hampusborgos/country-flags png), about 24 hits, order of midnight: Kiribati, New Zealand, Fiji, Australia (Sydney),
@@ -47,6 +48,12 @@ If a new format is not good enough by 10:00 IST, post the glassrun world that wa
 `petrun.py fetch --assets DIR` (Poly Haven CC0 furniture), then `build`, `render` (810x1440, ~38 s/frame on 2 cores, 480 frames = 5 h, resumable), `final`. 16.0 s loop.
 Animals are made in code (`animal()` shape, `coat()` colours, real hair curves), so new ones cost ~10 lines each and need no credits. Change `ROOMS`, `COATS`, `N_` for a new version.
 Learned: colour per object does NOT work inside instanced collections (every key glowed white): animate one material per key instead. `use_light_tree = False` is a third faster with the same picture. Give each room its own key colour.
+
+### doubler (built 2 Jan 2027)
+`doubler.py fetch --assets DIR` (Poly Haven CC0 + Solar System Scope CC BY 4.0), `build` (20 s), `render` (810x1440, ~38 s/frame on the ground, ~22 s in space, 646 frames = 5.5 h, resumable), `final`. 21.0 s loop.
+Object n must be 0.7-2 x 2^n cm high (an assert checks it); change `OBJ` + `LIB` for a new line-up (animals, buildings, money, planets only). Everything is in view units on a log spiral, so the camera barely moves and nothing gets imprecise.
+Frames -16..-1 are the opening scene again: `shot()` shrinks the last picture (the universe) into the marble of frame 0. Check any camera change with the marble's screen position in plan.json: it must stay between y 480 and 1450 at every hit, the label is at 1478.
+Learned: hide_render on an empty does not hide its instanced children (key the children too); test frames with negative numbers need `--frames=-16,0`.
 
 ### What the numbers said on 1 Jan 2027
 Jingle Bells 490k (107 % watched), Christmas song 11.7k (121 %), New Year glassrun 10.4k (153 %, best retention of all), Doomsday 3.9k, graphics evolution 3.4k (97 %). A tune everybody knows + capitals title + warm, full, colourful world wins; abstract 2D sims stay at 1-2k.

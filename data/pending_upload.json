@@ -1,6 +1,6 @@
 {
  "date": "2027-01-02",
- "why": "Windsor 1 upload a day. Refused 1 Jan at 07:15, 13:49 and 17:06 IST. NOT uploaded yet. Night run of 2 Jan: try once at the start, and if refused once more after 05:35 IST (new UTC day). Before every try check get_action_history (youtube, 304723) for a successful upload, and history.json: Karthik was told to upload it by hand if it is not scheduled by 09:00 IST on 2 Jan, so do NOT try after 09:00 IST",
+ "why": "Windsor slot was used by the other channel (see RUNBOOK). Karthik was told on 2 Jan 05:40 IST to upload it by hand before 11:12. If it is not on the channel, it is kept for 5 JAN: then set publish_at 2027-01-05T11:12:00+05:30 and the history date/slot to match. Check the channel before every try",
  "connector": "youtube",
  "action": "upload_video",
  "account": "304723",

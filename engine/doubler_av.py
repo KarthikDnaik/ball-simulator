@@ -62,7 +62,7 @@ def hud(im, f, hd):
     x0, x1, y = 130, 950, 458; cv2.rectangle(im, (x0 - 5, y - 15), (x1 + 5, y + 15), (0, 0, 0), -1); p = (i + 1) / 42; cv2.rectangle(im, (x0, y - 10), (x1, y + 10), (80, 74, 70), -1); cv2.rectangle(im, (x0, y - 10), (int(x0 + (x1 - x0) * p), y + 10), (60, 200, 255), -1)
     for k, c in ((7, (255, 255, 255)), (30, (255, 150, 60)), (37, (40, 190, 255))): xx = int(x0 + (x1 - x0) * (k + .5) / 42); cv2.circle(im, (xx, y), 21, (0, 0, 0), -1, cv2.LINE_AA); cv2.circle(im, (xx, y), 16, c if i >= k else (110, 104, 98), -1, cv2.LINE_AA)
     for k, s in ((7, 'YOU'), (30, 'EARTH'), (37, 'SUN')): V.paste(im, V.text(s, 36, 5), int(x0 + (x1 - x0) * (k + .5) / 42), y + 46)
-    nx = E.HT[i + 1] if i < 41 else 99; j = i + 1 if t > nx - .19 else i; lit = j == i and i >= 0 and t - E.HT[i] < 1. and f < E.NF - IR
+    nx = E.HT[i + 1] if i < 41 else 99; j = i + 1 if t > nx - .21 else i; lit = j == i and i >= 0 and t - E.HT[i] < 1. and f < E.NF - IR
     if 0 <= j < 42 and (j > i or lit): o = E.OBJ[j]; w = V.text(o[1], 86, 9); V.paste(im, w, 540, 1478, min(1, 940 / w[1].shape[1]) * (1 + (.12 * e if j == i else 0))); V.paste(im, V.text(o[2], 60, 7, (150, 225, 255)), 540, 1562)
     for a_, b_, s in CAP:
         if a_ <= t <= b_: z = min(1, (t - a_ + .034) / .12, (b_ - t + .034) / .12); w = V.text(s, 74, 9, (255, 255, 255)); V.paste(im, w, 540, 590, min(1, 960 / w[1].shape[1]) * (.9 + .1 * z), z)

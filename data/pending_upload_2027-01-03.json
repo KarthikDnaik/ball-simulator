@@ -1,0 +1,39 @@
+{
+ "date": "2027-01-03",
+ "why": "Finished 2 Jan 06:59 IST, hosted, QA done, sync PASS. Waiting for a free Windsor slot (1 upload a day for BOTH channels). Check get_action_history WITHOUT the account filter and the channel first. If 3 Jan 11:12 has passed, set publish_at 15 minutes ahead",
+ "connector": "youtube",
+ "action": "upload_video",
+ "account": "304723",
+ "params": {
+  "video_url": "https://raw.githubusercontent.com/KarthikDnaik/ball-simulator/media/media/2027-01-03/v1.mp4",
+  "title": "TWINKLE TWINKLE LITTLE STAR Marble Music",
+  "description": "One glass marble doubles its size with every hit and plays Twinkle Twinkle Little Star. It starts at 1 cm beside a die, passes you, the Eiffel Tower, Mount Everest and the Moon... and 42 hits later it is bigger than a giant star. Every note is the marble landing on something, and all sizes are real (rounded).\n\nDid you recognise the song? Which hit made it bigger than the Sun? Comment below! New marble music every day, subscribe!\n\nLook up tonight: the Quadrantid meteor shower peaks on the night of 3-4 January 2027.\n\nMusic: Twinkle Twinkle Little Star (Ah! vous dirai-je, maman, traditional, 1761), arranged and performed by the marble.\nPlanet and sky textures: Solar System Scope (CC BY 4.0, solarsystemscope.com/textures), some recoloured. Small models and ground textures: Poly Haven (CC0).\n3D models (CC BY 4.0, Sketchfab): Animated Floating Astronaut in Space Suit Loop by LasquetiSpice; Animated T-Rex Dinosaur Biting Attack Loop by LasquetiSpice; Cozy Sweet Shop – Stylized 3D Candy Store by mata; Pirate Ship by Oleg Muzyka; Taj Mahal by artsy_gamex; Statue Of Liberty by Gravity Jack; Tour Eiffel - Eiffel Tower by Polskaball.\n\n#marblerun #marblemusic #satisfying #sizecomparison #space #planets #stars #quadrantids #twinkletwinklelittlestar #simulation #shorts",
+  "made_for_kids": false,
+  "category_id": "24",
+  "privacy_status": "private",
+  "publish_at": "2027-01-03T11:12:00+05:30"
+ },
+ "history": {
+  "date": "2027-01-03",
+  "slot": "11:12",
+  "post_id": null,
+  "video_id": null,
+  "via": "windsor",
+  "mode": "marble",
+  "songs": [
+   "Twinkle Twinkle Little Star"
+  ],
+  "fams": [
+   "glass bells",
+   "piano",
+   "marimba"
+  ],
+  "title_idx": null,
+  "title": "TWINKLE TWINKLE LITTLE STAR Marble Music",
+  "theme": "size-comparison-space",
+  "fmt": "doubler",
+  "views": null,
+  "likes": null,
+  "age_h": 0
+ }
+}

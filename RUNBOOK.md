@@ -13,9 +13,12 @@ credits, hashtags #marblerun #marblemusic #satisfying ... #simulation #shorts.
 One upload per day. Before uploading look in data/history.json for that date, so nothing goes up twice. A repeated call uploads a second copy: never retry blindly.
 **Windsor's free plan allows 1 YouTube upload a day; the count resets at 13:30 IST (midnight Pacific).** Found 1 Jan 2027. So a night run that starts at 00:37 IST cannot upload if anything went up
 after 13:30 the afternoon before. Work one day ahead: build tomorrow's video at night, upload it after 13:30 IST with publish_at the next day 11:12 (if refused, use send_later for 13:40 IST).
-1 Jan: still refused about 25 min AFTER that reset, although the last successful upload was 31 Dec 13:32 IST, and again at 17:06 IST, so the real reset moment is unknown: note here when an upload works. Scheduled/private videos do not show in get_data;
+**SOLVED 2 Jan 2027: the limit is per Windsor TEAM, so Karthik's history channel (171547, Nuke In Action) and Ball_simulator share ONE upload a day.** The reset at 13:30 IST is real: on 1 Jan the history channel
+took the slot at 13:35, so our try at 13:49 was refused, and so were all others until the next 13:30. Always call get_action_history WITHOUT the account filter: if any upload_video succeeded since the last 13:30 IST, do not try at all.
+Do not take the slot from the other channel's scheduled upload unless Karthik has said that ball_simulator gets it (write his decision here). Every video without a slot waits in data/pending_upload*.json.
+Scheduled/private videos do not show in get_data;
 use `get_action_history` (connector youtube, account 304723) to see whether an upload went through.
-`data/pending_upload.json`, if it exists, is a finished, hosted video that still has to be uploaded: FIRST check the channel and history.json for it, then upload it with exactly those params, add its `history` entry with the
+Every `data/pending_upload*.json` is a finished, hosted video (its date counts as BUILT: do not build that day again) that still has to be uploaded: FIRST check the channel and history.json for it, then upload it with exactly those params, add its `history` entry with the
 video_id and delete the file. Never force-push `media` while that file exists unless you keep its video on the branch.
 Views: Windsor get_data, connector youtube, accounts ["304723"], fields channel_id, video, video_title, published_at, views, likes, average_view_percentage.
 Its shared YouTube quota can run out; it resets at 13:30 IST (midnight Pacific). If the upload is refused for quota, leave the hosted file and tell Karthik.

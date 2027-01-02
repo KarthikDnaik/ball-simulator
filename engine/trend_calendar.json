@@ -63,8 +63,8 @@
   },
   "2027-01-05": {
    "format": "petrun",
-   "song": "Für Elise",
-   "note": "US National Bird Day is 5 Jan: same engine, 8 new birds (owl, parrot, penguin, duck, chick, flamingo...). Only if the 2 Jan petrun did well, otherwise build something new"
+   "song": "Flea Waltz (Cat Dance)",
+   "note": "CAT DANCE, finished for 2 Jan, if Karthik has not uploaded it by hand (data/pending_upload.json). If he has: petrun with 8 birds and Für Elise for US National Bird Day, or something new"
   },
   "2027-01-06": {
    "format": "doubler",
