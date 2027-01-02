@@ -59,17 +59,22 @@
   "2027-01-04": {
    "format": "flagrace",
    "song": "Can-Can",
-   "note": "country flags = everyone comments their own country"
+   "note": "BUILT 3 Jan (see data/pending_upload_2027-01-04.json). Searched 3 Jan: no single topic bigger; a week full of national-team sport (World Juniors semi-finals 4 Jan and final 5 Jan, India-Zimbabwe ODIs, Australia-New Zealand Test). Six flags, one drops out every few bars, FRANCE wins"
   },
   "2027-01-05": {
    "format": "petrun",
    "song": "Für Elise",
-   "note": "CAT DANCE already went out on 2 Jan. 8 birds for US National Bird Day, or something new"
+   "note": "US National Bird Day: 8 birds (new COATS/ROOMS in petrun.py) instead of the cat row"
   },
   "2027-01-06": {
    "format": "doubler",
    "song": "Ode to Joy",
    "note": "Only if the 3 Jan doubler did well: same engine the other way or a new line-up (animals from ant to blue whale). Otherwise a new format"
+  },
+  "2027-01-07": {
+   "format": "glassrun",
+   "song": "Turkish March (Mozart)",
+   "note": "glassrun is still the format with the best numbers (Jingle Bells 560k) and has rested since 27 Dec. New world: golden red-carpet night, Golden Globes are on Sunday 10 Jan. Generic awards look only, no logos, statues or names"
   }
  },
  "evergreen_worlds": [

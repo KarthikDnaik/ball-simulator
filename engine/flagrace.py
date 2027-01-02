@@ -261,13 +261,13 @@ def frame(f, cache={}):
     if not cache:
         cache['tc'] = collapse(); H = {}
         for k, h in enumerate(HT):
-            for i in alive(c, k) + [c['gone'][j] for j, b in enumerate(OUT) if b == HB[k]]: H.setdefault(round(HB[k] * 2 + c['d'][i, k]), []).append(h)
+            for i in alive(c, k) + [c['gone'][j] for j, b in enumerate(OUT) if b == HB[k]]: q = H.setdefault(round(HB[k] * 2 + c['d'][i, k]), []); h in q or q.append(h)
         cache['H'] = H; cache['ob'] = {n: bpy.data.objects[f'K{n}'] for n in range(-12, NK + 62)}; cache['out'] = {round(b * 2 + c['d'][g, HB.index(b)]) for b, g in zip(OUT, c['gone'])}
     for n, o in cache['ob'].items():
         m, j = n % NK, n // NK; g = 0.; dz = 0.
         for h in [q + s for s in (0,) for q in cache['H'].get(m, [])] + ([h + T for h in cache['H'].get(m - NK, [])] + [h - T for h in cache['H'].get(m + NK, [])]):
             s = t - j * T - h
-            if -.017 <= s < 1.2: g += math.exp(-max(0, s) / .16); dz -= .10 * math.exp(-max(0, s) / .09) * math.cos(max(0, s) * 24)
+            if -.017 <= s < 1.2: g += math.exp(-max(0, s) / .16); dz -= .055 * math.exp(-max(0, s) / .09) * math.cos(max(0, s) * 24)
         s = t - j * T - cache['tc'][m]; col = colorsys.hsv_to_rgb((m / NK * 3) % 1, .97, .86); rz = 0.
         if s > 0: dz -= min(9., (3.6 if m not in cache['out'] else 11.) * s * s); rz = (.16 if m % 2 else -.16) * min(1, s * 1.6)
         o.location = (n * P, 0, dz); o.rotation_euler = (rz, 0, 0); o.color = (*[v ** 2.2 for v in col], .05 + 3.1 * min(1.2, g)); o.hide_render = bool(s > 1.6)
