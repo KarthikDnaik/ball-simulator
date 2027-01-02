@@ -17,6 +17,7 @@ after 13:30 the afternoon before. Work one day ahead: build tomorrow's video at 
 took the slot at 13:35, so our try at 13:49 was refused, and so were all others until the next 13:30. Always call get_action_history WITHOUT the account filter: if any upload_video succeeded since the last 13:30 IST, do not try at all.
 Do not take the slot from the other channel's scheduled upload unless Karthik has said that ball_simulator gets it (write his decision here). Every video without a slot waits in data/pending_upload*.json.
 DECISION for 2 Jan 2027 (Karthik, 12:34 IST, main chat): the 13:30 slot of 2 Jan goes to Ball_simulator, CAT DANCE, public at 13:45 IST. The main chat uploads it; no other run should.
+3 Jan: TWINKLE (data/pending_upload_2027-01-03.json) is uploaded by Karthik by hand, or by the night run's follow-up at 13:36 IST on 3 Jan if the slot is free. Other runs: leave it alone.
 Scheduled/private videos do not show in get_data;
 use `get_action_history` (connector youtube, no account filter) to see whether an upload went through.
 Every `data/pending_upload*.json` is a finished, hosted video (its date counts as BUILT: do not build that day again) that still has to be uploaded: FIRST check the channel and history.json for it, then upload it with exactly those params, add its `history` entry with the
