@@ -17,7 +17,7 @@ after 13:30 the afternoon before. Work one day ahead: build tomorrow's video at 
 took the slot at 13:35, so our try at 13:49 was refused, and so were all others until the next 13:30. Always call get_action_history WITHOUT the account filter: if any upload_video succeeded since the last 13:30 IST, do not try at all.
 Do not take the slot from the other channel's scheduled upload unless Karthik has said that ball_simulator gets it (write his decision here). Every video without a slot waits in data/pending_upload*.json.
 Scheduled/private videos do not show in get_data;
-use `get_action_history` (connector youtube, account 304723) to see whether an upload went through.
+use `get_action_history` (connector youtube, no account filter) to see whether an upload went through.
 Every `data/pending_upload*.json` is a finished, hosted video (its date counts as BUILT: do not build that day again) that still has to be uploaded: FIRST check the channel and history.json for it, then upload it with exactly those params, add its `history` entry with the
 video_id and delete the file. Never force-push `media` while that file exists unless you keep its video on the branch.
 Views: Windsor get_data, connector youtube, accounts ["304723"], fields channel_id, video, video_title, published_at, views, likes, average_view_percentage.
